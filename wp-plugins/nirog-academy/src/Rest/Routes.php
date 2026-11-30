@@ -80,6 +80,17 @@ final class Routes {
     ]);
   }
 
+  /**
+   * Progress and page reports arrive every few seconds from everyone who is
+   * watching or reading. Counting them is cheap with a memory cache (Redis,
+   * Memcached); without one each count is two writes to the options table,
+   * so it is skipped: the watch-time budget in Progress::heartbeat() already
+   * refuses to credit more time than has passed. Filterable.
+   */
+  private static function limit_reports(): bool {
+    return (bool) apply_filters('nba_rate_limit_reports', wp_using_ext_object_cache());
+  }
+
   private static function guard(int $lesson_id): \WP_Error|int {
     $access = nba()->gate->check_lesson(get_current_user_id(), $lesson_id, false);
     if (!$access->allowed) {
@@ -90,7 +101,7 @@ final class Routes {
 
   public static function progress(\WP_REST_Request $r): \WP_REST_Response|\WP_Error {
     $user_id = get_current_user_id();
-    if (!RateLimiter::hit('progress', (string) $user_id, 40, MINUTE_IN_SECONDS)) {
+    if (self::limit_reports() && !RateLimiter::hit('progress', (string) $user_id, 40, MINUTE_IN_SECONDS)) {
       return new \WP_Error('nba_rate', 'Slow down', ['status' => 429]);
     }
     $lesson_id = (int) $r['id'];
@@ -119,7 +130,7 @@ final class Routes {
 
   public static function pages(\WP_REST_Request $r): \WP_REST_Response|\WP_Error {
     $user_id = get_current_user_id();
-    if (!RateLimiter::hit('pages', (string) $user_id, 120, MINUTE_IN_SECONDS)) {
+    if (self::limit_reports() && !RateLimiter::hit('pages', (string) $user_id, 120, MINUTE_IN_SECONDS)) {
       return new \WP_Error('nba_rate', 'Slow down', ['status' => 429]);
     }
     $lesson_id = (int) $r['id'];

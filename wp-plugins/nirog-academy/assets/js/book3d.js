@@ -92,8 +92,16 @@ export function createBook(opts) {
   const sound = new Paper();
   sound.on = opts.sound !== false;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Phones have very dense screens: drawing every physical pixel costs a lot
+  // and is not visible on a moving page. Cap the resolution, skip MSAA where
+  // the screen is dense anyway, and lower it further if frames are slow.
+  const deviceRatio = window.devicePixelRatio || 1;
+  // Sharp while reading (still pages), lighter while a page moves.
+  let readRatio = Math.min(deviceRatio, 2);
+  let moveRatio = Math.min(readRatio, window.innerWidth < 820 ? 1.25 : 1.5);
+  let pixelRatio = readRatio;
+  const renderer = new THREE.WebGLRenderer({ antialias: deviceRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   host.appendChild(renderer.domElement);
@@ -140,9 +148,9 @@ export function createBook(opts) {
   const coverColor = new THREE.Color(opts.coverColor || 0x4f6b55);
 
   const makeBlock = () => {
-    const edge = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 1 });
-    const top = new THREE.MeshStandardMaterial({ color: paperColor, roughness: 1 });
-    const back = new THREE.MeshStandardMaterial({ color: coverColor, roughness: 0.8 });
+    const edge = new THREE.MeshLambertMaterial({ map: edgeTex });
+    const top = new THREE.MeshLambertMaterial({ color: paperColor });
+    const back = new THREE.MeshLambertMaterial({ color: coverColor });
     // Box faces: +x, -x, +y, -y, +z, -z
     const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [edge, edge, edge, edge, top, back]);
     m.visible = false;
@@ -154,9 +162,8 @@ export function createBook(opts) {
 
   /* ---------- textures */
   const tex = {};            // page -> { t: Texture, h: px }
-  const wanted = {};         // page -> px wanted
   let drawing = false;
-  const queue = [];
+  let gatePages = [1];       // pages that must be ready before the book arrives
 
   function drawPage(n, hpx) {
     return pdf.getPage(n).then((pg) => {
@@ -167,7 +174,8 @@ export function createBook(opts) {
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       const g = c.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-      return pg.render({ canvasContext: g, viewport: vp }).promise.then(() => {
+      task = pg.render({ canvasContext: g, viewport: vp, annotationMode: 0 });
+      return task.promise.then(() => {
         // A soft shadow in the gutter, on the spine side of the page.
         const spineLeft = n % 2 === 1;          // odd pages sit on the right
         const gw = c.width * 0.07;
@@ -190,33 +198,65 @@ export function createBook(opts) {
       });
     });
   }
-  // Each page is drawn once at the largest size asked for; a page asked for
-  // again while it is being drawn is queued once more at the new size.
-  function want(n, hpx) {
+  // Pages are drawn by PDF.js on the main thread, which can take a few
+  // hundred milliseconds for a page full of photos. So:
+  //  - nothing is drawn while a page is turning or the camera moves; a
+  //    drawing in progress is cancelled when a turn starts and redone later;
+  //  - quick, smaller versions of the next pages are drawn first (so they are
+  //    ready before the reader gets there), sharp versions afterwards.
+  // Priority: 0 = visible page (quick), 1 = coming pages (quick), 2 = sharp.
+  const jobs = {};             // page -> { hpx, pri }
+  let task = null, animating = false, stillSince = 0, sharpTimer = 0;
+  function want(n, hpx, pri = 1) {
     if (n < 1 || n > total) { return; }
     hpx = clamp(Math.round(hpx), 256, maxTex);
-    if ((tex[n] && tex[n].h >= hpx * 0.9) || (wanted[n] && wanted[n] >= hpx * 0.9)) { return; }
-    wanted[n] = Math.max(wanted[n] || 0, hpx);
-    if (queue.indexOf(n) === -1) { queue.push(n); }
-    pump();
+    if (tex[n] && tex[n].h >= hpx * 0.9) { return; }
+    const j = jobs[n];
+    if (j && j.hpx >= hpx * 0.9) { j.pri = Math.min(j.pri, pri); return; }
+    jobs[n] = { hpx: Math.max(hpx, j ? j.hpx : 0), pri: Math.min(pri, j ? j.pri : 9) };
+    schedule();
+  }
+  let idleHandle = 0;
+  function schedule() {
+    if (drawing || idleHandle || destroyed) { return; }
+    const go = () => { idleHandle = 0; pump(); };
+    idleHandle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 250 }) : setTimeout(go, 40);
   }
   function pump() {
-    if (drawing || !queue.length) { return; }
-    // Nearest pages first.
-    const focus = 2 * k + 1;
-    queue.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-    const n = queue.shift();
-    const hpx = wanted[n];
-    if (!hpx) { pump(); return; }
-    delete wanted[n];
+    if (drawing || destroyed) { return; }
+    if (animating) { return; }              // frame() calls schedule() when motion stops
+    const keys = Object.keys(jobs).map(Number);
+    if (!keys.length) { return; }
+    const focusPage = 2 * k + 1;
+    keys.sort((x, y) => (jobs[x].pri - jobs[y].pri) || (Math.abs(x - focusPage) - Math.abs(y - focusPage)));
+    const n = keys[0];
+    const job = jobs[n];
+    // Sharp versions wait until the reader has stopped on a page for a
+    // moment, so quick page turns are never slowed down by them.
+    const still = performance.now() - stillSince;
+    if (job.pri >= 2 && still < 700) {
+      clearTimeout(sharpTimer);
+      sharpTimer = setTimeout(schedule, 720 - still);
+      return;
+    }
+    delete jobs[n];
+    if (tex[n] && tex[n].h >= job.hpx * 0.9) { schedule(); return; }
     drawing = true;
-    drawPage(n, hpx).then((t) => {
-      if (!t.image || !t.image.width) { t.dispose(); return; }
+    drawPage(n, job.hpx).then((t) => {
+      if (!t || !t.image || !t.image.width) { if (t) { t.dispose(); } return; }
+      if (tex[n] && tex[n].h > job.hpx) { t.dispose(); return; }
       if (tex[n]) { tex[n].t.dispose(); }
-      tex[n] = { t, h: hpx };
+      tex[n] = { t, h: job.hpx };
       applyTextures();
       dirty = true;
-    }).catch(() => {}).then(() => { drawing = false; pump(); });
+      kick();
+    }).catch(() => {
+      // Cancelled because a turn started: put it back.
+      if (!destroyed && (!jobs[n] || jobs[n].hpx < job.hpx)) { jobs[n] = job; }
+    }).then(() => { drawing = false; task = null; schedule(); });
+  }
+  function interruptDrawing() {
+    if (task) { try { task.cancel(); } catch (e) { /* already done */ } }
   }
   function dropFar() {
     Object.keys(tex).forEach((key2) => {
@@ -230,8 +270,8 @@ export function createBook(opts) {
   for (let i = 0; i < L; i++) {
     const geo = new THREE.PlaneGeometry(W, H, SEG, 1);
     geo.translate(W / 2, 0, 0);
-    const front = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, side: THREE.FrontSide });
-    const back = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, side: THREE.BackSide });
+    const front = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.FrontSide });
+    const back = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.BackSide });
     const mf = new THREE.Mesh(geo, front);
     const mb = new THREE.Mesh(geo, back);
     const g = new THREE.Group();
@@ -347,12 +387,15 @@ export function createBook(opts) {
   }
 
   function wantNear() {
-    const pagePx = (size.h * 0.86) * Math.min(window.devicePixelRatio || 1, 2);
+    const pagePx = (size.h * 0.86) * readRatio;
     const z = Math.max(zoom, zoomTarget);
     const sharp = clamp(pagePx * (z > 1.05 ? Math.min(z, 2.6) : 1), 512, maxTex);
+    const quick = Math.min(sharp, 900);
     const sp = spread();
-    [sp.left, sp.right].forEach((n) => { if (n) { want(n, sharp); } });
-    for (let n = 2 * k - 3; n <= 2 * k + 4; n++) { want(n, Math.min(sharp, 1024)); }
+    [sp.left, sp.right].forEach((n) => { if (n) { want(n, quick, 0); } });
+    // The reader usually goes forward: prepare more pages ahead than behind.
+    for (let n = 2 * k - 2; n <= 2 * k + 6; n++) { want(n, quick, 1); }
+    [sp.left, sp.right].forEach((n) => { if (n) { want(n, sharp, 2); } });
   }
 
   let lastReported = '', reportedOnce = false;
@@ -377,6 +420,7 @@ export function createBook(opts) {
       for (let i = newK; i < k; i++) { const lf = leaves[i]; lf.target = 0; lf.dir = -1; }
     }
     k = newK;
+    interruptDrawing();
     focus = forward ? (k >= L ? 'left' : (k === 0 ? 'right' : 'left')) : (k === 0 ? 'right' : 'right');
     sound.turn(strength);
     dropFar();
@@ -449,6 +493,13 @@ export function createBook(opts) {
 
   /* ---------- animation */
   let lastT = 0;
+  const slow = [];
+  function setRatio(r) {
+    if (Math.abs(r - pixelRatio) < 0.01) { return; }
+    pixelRatio = r;
+    renderer.setPixelRatio(r);
+    renderer.setSize(size.w, size.h, false);
+  }
   function frame(now) {
     raf = 0;
     if (destroyed) { return; }
@@ -457,7 +508,7 @@ export function createBook(opts) {
     let busy = false;
 
     // Arrival: the closed book glides in from the side, turning to face you.
-    if (arrive < 1 && !arriveStart && !tex[1] && now - openedAt < 2500) {
+    if (arrive < 1 && !arriveStart && gatePages.some((n) => !tex[n]) && now - openedAt < 4000) {
       book.visible = false;
       kick();
       return;
@@ -500,6 +551,28 @@ export function createBook(opts) {
       layoutStacks();
       renderer.render(scene, camera);
       dirty = false;
+    }
+    // Slow device: draw fewer pixels while moving (never below 1 per CSS pixel).
+    if (busy && lastT && dt > 0) {
+      slow.push(dt);
+      if (slow.length > 24) { slow.shift(); }
+      const avg = slow.reduce((x, y) => x + y, 0) / slow.length;
+      if (slow.length === 24 && avg > 0.028 && moveRatio > 1) {
+        moveRatio = Math.max(1, moveRatio * 0.8);
+        setRatio(moveRatio);
+        slow.length = 0;
+      }
+    }
+    const wasAnimating = animating;
+    animating = busy;
+    if (!wasAnimating && busy) { setRatio(moveRatio); }
+    if (wasAnimating && !busy) {
+      stillSince = performance.now();
+      // Still again: draw the page sharply for reading.
+      setRatio(readRatio);
+      layoutStacks();
+      renderer.render(scene, camera);
+      schedule();
     }
     if (!reportedOnce) { reportedOnce = true; report(); }
     if (busy) { kick(); }
@@ -579,6 +652,7 @@ export function createBook(opts) {
           gesture.leaf = leaves[idx];
           gesture.forward = forward;
           gesture.leaf.dragging = true;
+          interruptDrawing();
           gesture.leaf.dir = forward ? 1 : -1;
           gesture.leaf.lift = 0;
           gesture.lastX = x; gesture.lastT = performance.now(); gesture.v = 0;
@@ -597,10 +671,16 @@ export function createBook(opts) {
       kick();
     }
     if (gesture.type === 'turn') {
-      const sx = spineScreenX(), pw = pageScreenWidth();
-      const rel = clamp((x - sx) / Math.max(1, pw), -1, 1);
       const lf = gesture.leaf;
-      lf.theta = clamp(Math.acos(rel), 0, Math.PI);
+      if (portrait()) {
+        // On a phone the finger crosses the whole screen.
+        const prog = clamp((gesture.forward ? gesture.x0 - x : x - gesture.x0) / (size.w * 0.7), 0, 1);
+        lf.theta = gesture.forward ? prog * Math.PI : Math.PI * (1 - prog);
+      } else {
+        const sx = spineScreenX(), pw = pageScreenWidth();
+        const rel = clamp((x - sx) / Math.max(1, pw), -1, 1);
+        lf.theta = clamp(Math.acos(rel), 0, Math.PI);
+      }
       const now = performance.now();
       gesture.v = (x - gesture.lastX) / Math.max(1, now - gesture.lastT);
       gesture.lastX = x; gesture.lastT = now;
@@ -698,7 +778,11 @@ export function createBook(opts) {
   for (let i = 0; i < Math.max(0, startLeaf - 1); i++) { leaves[i].theta = leaves[i].target = Math.PI; }
   k = Math.max(0, startLeaf - 1);
   resize();
-  want(1, 1024);
+  // The cover and the first spread are drawn before the book arrives, so
+  // nothing has to be drawn while it glides in and opens.
+  const openAt = Math.min(maxK, Math.max(1, startLeaf));
+  gatePages = [2 * k + 1, 2 * openAt, 2 * openAt + 1].filter((n) => n >= 1 && n <= total);
+  gatePages.forEach((n) => want(n, 900, 0));
   wantNear();
   kick();
   // After arriving, open the cover (or the last remembered page).
@@ -718,6 +802,9 @@ export function createBook(opts) {
     page: () => spread(),
     destroy() {
       destroyed = true;
+      interruptDrawing();
+      clearTimeout(sharpTimer);
+      if (idleHandle) { (window.cancelIdleCallback || clearTimeout)(idleHandle); }
       if (raf) { cancelAnimationFrame(raf); }
       window.removeEventListener('resize', onResize);
       if (ro) { ro.disconnect(); }

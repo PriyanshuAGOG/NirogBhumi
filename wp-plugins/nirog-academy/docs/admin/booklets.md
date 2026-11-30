@@ -9,7 +9,7 @@ related: admin-create-a-programme
 ---
 # In short
 
-A booklet is a PDF that participants read on the course pages as a book: on the shelf it appears as a 3D book (its real cover, a spine in the cover's colour, page edges whose thickness follows the page count), and tapping it opens the booklet full screen as a 3D book: it glides in, the cover opens, and pages curl over the spine when turned — by tapping, dragging with a finger or mouse, or the arrow keys — with a soft paper sound. On phones the camera shows one page at a time. The only controls are Back, page arrows, a magnifier, sound on/off and full screen. Phones and computers without 3D graphics (rare) get a simple scrolling view instead. Their name sits faintly on each page. It counts as done when they have read about 90% of the pages.
+A booklet is a PDF that participants read on the course pages as a book: on the shelf it appears as a 3D book (its real cover, a spine in the cover's colour, page edges whose thickness follows the page count), and tapping it opens the booklet full screen. Laptops and computers get an interactive 3D book: it glides in, the cover opens, and pages curl over the spine when turned, with a soft paper sound. Phones, tablets and lighter devices get a simple, fast reader instead: one page at a time, swiped like photos, so it stays smooth on any phone and loads less. The only controls are Back, page arrows, a magnifier, full screen (and sound on/off for the 3D book). Their name sits faintly on each page. It counts as done when they have read about 90% of the pages.
 
 # Prepare the PDF
 

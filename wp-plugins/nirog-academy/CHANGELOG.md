@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 — 2026-11-30
+
+- **Two booklet readers, chosen per device.** Laptops and computers get the interactive 3D book. Phones, tablets and lighter devices get a simple, fast reader: one page at a time, swiped like photos (the browser does the movement), only nearby pages kept in memory, and the 3D library is never downloaded. Measured on an emulated phone with a 4× slower processor and a 40-page photo booklet: 60 frames per second while swiping, first page in about half a second.
+- **Smoother 3D book.** Pages are no longer drawn while a page is turning (this caused the stutter); upcoming pages are prepared in advance in a quick version, sharpened once the reader stops on a page; fewer pixels while moving, full sharpness when still; lighter paper material; automatic resolution drop on slow devices. Measured frame time during turns on an emulated phone: 217 ms → 33 ms.
+- **Faster under load.** The frequent lesson reports (watch progress, pages read, playing now) are answered by a fast lane before WordPress builds every plugin's REST routes: about 104 ms → 29 ms each. Watch progress is sent every 30 s instead of 15 s (pause, end and leaving the page still report straight away). The per-report rate counter is kept only when a memory cache (Redis/Memcached) is available, removing two database writes per report.
+- Load-tested with 2,000 enrolled participants (see docs/developer/testing-and-release.md).
+
+
 ## 1.5.0 — 2026-11-30
 
 - **Booklets as real 3D books.** Opening a booklet now shows it full screen as a book: it glides in sideways, settles, and the cover opens. Pages curl over the spine when turned — tap the page edge, drag the page with a finger or the mouse, use the ‹ › buttons or the arrow keys — with a soft paper sound (made in the browser; can be turned off). On phones one page at a time, tapping moves to the facing page and then turns. A magnifier zooms in with sharper pages (drag or pinch to move; double-tap also zooms). The only controls are Back, page arrows, magnifier, sound and full screen, and they fade while reading. Devices without 3D graphics get a simple scrolling view.

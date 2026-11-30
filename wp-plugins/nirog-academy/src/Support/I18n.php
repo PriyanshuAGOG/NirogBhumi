@@ -90,7 +90,7 @@ final class I18n {
   }
 
   public static function current(): string {
-    $locale = is_locale_switched() ? get_locale() : determine_locale();
+    $locale = !empty($GLOBALS['wp_locale_switcher']) && is_locale_switched() ? get_locale() : determine_locale();
     return $locale === 'hi_IN' ? 'hi_IN' : 'en_US';
   }
 

@@ -438,13 +438,19 @@ html.nba-reading, html.nba-reading body { overflow: hidden; overscroll-behavior:
 .nba-rd-endpill[hidden] { display: none; }
 .nba-rd-endpill a { color: var(--rd-ink) !important; background: #fff; border-radius: 999px; padding: 8px 14px; text-decoration: none; font-weight: 600; }
 
-/* Fallback (no 3D): pages one under another. */
-.nba-rd-scroll { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(72px + env(safe-area-inset-top)) 0 110px; display: none; }
-.nba-reader[data-mode="scroll"] .nba-rd-scroll { display: block; }
-.nba-rd-pages { width: calc(min(820px, 100% - 24px) * var(--nba-zoom, 1)); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.nba-rd-page { position: relative; width: 100%; background: #fff; border-radius: 2px; box-shadow: 0 1px 2px rgba(40, 35, 25, .15), 0 10px 30px rgba(40, 35, 25, .12); overflow: hidden; }
-.nba-rd-page canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.nba-rd-page .nba-watermark { color: rgba(48, 69, 53, .14); text-shadow: none; font-size: 12px; }
+/* Simple reader (phones, tablets, lighter devices): swipe between pages;
+   the browser does the movement, so it stays smooth on any phone. */
+.nba-rd-scroll { position: absolute; inset: 0; display: none; overflow: hidden; }
+.nba-reader[data-mode="simple"] .nba-rd-scroll { display: block; }
+.nba-reader[data-mode="simple"] [data-act="sound"] { display: none; }
+.nba-rd-pager { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pinch-zoom; }
+.nba-rd-pager::-webkit-scrollbar { display: none; }
+.nba-rd-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding: calc(64px + env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.nba-rd-sheet { position: relative; flex: none; background: #fff; border-radius: 2px; box-shadow: 0 1px 2px rgba(40, 35, 25, .15), 0 12px 32px rgba(40, 35, 25, .14); overflow: hidden; contain: strict; }
+.nba-rd-sheet canvas { position: absolute; inset: 0; display: block; }
+.nba-rd-sheet .nba-watermark { color: rgba(48, 69, 53, .14); text-shadow: none; font-size: 12px; }
+.nba-rd-zoomlayer { position: absolute; inset: 0; z-index: 3; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #ece6d8; padding: 70px 16px 100px; touch-action: pan-x pan-y pinch-zoom; }
+.nba-rd-zoomlayer .nba-rd-sheet { margin: 0 auto; }
 
 @media (max-width: 719px) {
   .nba-rd-back { padding: 0 14px 0 12px; }

@@ -229,7 +229,7 @@
     var pdf = null, total = 0, ratio = 1.414, loading = null;
     var book = null, mode = '', current = Math.max(1, conf.resume || 1);
     var sent = {}, queue = [], sending = false, isOpen = false, lastFocus = null;
-    var zoomed = false, observer = null, hideTimer = null;
+    var zoomed = false, hideTimer = null;
 
     function store(key, value) { try { if (value === undefined) { return localStorage.getItem(key); } localStorage.setItem(key, value); } catch (e) { return null; } return null; }
     var soundOn = store('nba-book-sound') !== '0';
@@ -272,17 +272,28 @@
     root.addEventListener('pointermove', wake);
     root.addEventListener('pointerdown', wake);
 
-    /* ---------- fallback: scroll view (no WebGL) */
-    function renderInto(holder, n, cssWidth) {
+    /* ---------- simple reader: phones, tablets and lighter devices
+     * Pages side by side; the browser itself does the swipe (smooth on any
+     * phone). Only the current page and its neighbours are drawn, one at a
+     * time, and pages far away are released to keep memory low. */
+    var pager = null, sheets = [], drawn = {}, drawQueue = [], drawingNow = false, scrollTimer = 0, zoomLayer = null;
+    function sheetSize() {
+      var w = scrollHost.clientWidth - 24, h = scrollHost.clientHeight - 150;
+      var sw = Math.min(w, h / ratio);
+      return { w: Math.floor(sw), h: Math.floor(sw * ratio) };
+    }
+    function drawPageInto(holder, n, cssW, cssH) {
       return pdf.getPage(n).then(function (pg) {
         var unit = pg.getViewport({ scale: 1 });
-        var vp = pg.getViewport({ scale: (cssWidth / unit.width) * dpr });
+        var vp = pg.getViewport({ scale: (cssW / unit.width) * dpr });
         var canvas = document.createElement('canvas');
         canvas.width = Math.floor(vp.width);
         canvas.height = Math.floor(vp.height);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
         canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        return pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise.then(function () {
-          holder.querySelectorAll('canvas').forEach(function (c) { c.remove(); });
+        return pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp, annotationMode: 0 }).promise.then(function () {
+          holder.querySelectorAll('canvas').forEach(function (c) { c.width = 0; c.remove(); });
           holder.insertBefore(canvas, holder.firstChild);
           if (cfg.watermark && !holder.querySelector('.nba-watermark')) {
             var mark = document.createElement('div');
@@ -295,39 +306,114 @@
         });
       });
     }
-    function buildScroll() {
-      mode = 'scroll';
-      root.dataset.mode = 'scroll';
-      scrollHost.innerHTML = '';
-      var list = document.createElement('div');
-      list.className = 'nba-rd-pages';
-      list.style.setProperty('--nba-zoom', zoomed ? '1.8' : '1');
-      for (var i = 1; i <= total; i++) {
-        var d = document.createElement('div');
-        d.className = 'nba-rd-page';
-        d.dataset.page = String(i);
-        d.style.aspectRatio = '1 / ' + ratio;
-        list.appendChild(d);
-      }
-      scrollHost.appendChild(list);
-      var drawn = {}, ratios = {};
-      observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          var n = parseInt(en.target.dataset.page, 10);
-          ratios[n] = en.intersectionRatio;
-          if (en.isIntersecting && !drawn[n]) { drawn[n] = true; renderInto(en.target, n, en.target.clientWidth).catch(function () { drawn[n] = false; }); }
-        });
-        var best = current, bestRatio = -1;
-        Object.keys(ratios).forEach(function (k) { if (ratios[k] > bestRatio) { bestRatio = ratios[k]; best = parseInt(k, 10); } });
-        if (bestRatio > 0) { showPages(best); if (best >= total) { showEnd(); } }
-      }, { root: scrollHost, rootMargin: '120% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] });
-      Array.prototype.forEach.call(list.querySelectorAll('.nba-rd-page'), function (el2) { observer.observe(el2); });
-      goScroll(current);
+    function pumpDraw() {
+      if (drawingNow || !drawQueue.length || !pager) { return; }
+      var n = drawQueue.shift();
+      if (drawn[n]) { pumpDraw(); return; }
+      drawingNow = true;
+      drawn[n] = true;
+      var s2 = sheetSize();
+      drawPageInto(sheets[n - 1], n, s2.w, s2.h).catch(function () { drawn[n] = false; }).then(function () { drawingNow = false; pumpDraw(); });
     }
-    function goScroll(n) {
-      var el2 = scrollHost.querySelector('.nba-rd-page[data-page="' + n + '"]');
-      if (el2) { scrollHost.scrollTo({ top: el2.offsetTop - 12 }); }
-      showPages(n);
+    function setPage(n) {
+      n = Math.max(1, Math.min(total, n));
+      if (n !== current || !count.textContent) { showPages(n); }
+      if (n >= total) { showEnd(); }
+      // Draw this page first, then the next ones, then the one before.
+      drawQueue = [n, n + 1, n + 2, n - 1].filter(function (x) { return x >= 1 && x <= total && !drawn[x]; });
+      // Release pages that are far away (keeps phones light).
+      Object.keys(drawn).forEach(function (key) {
+        var x = parseInt(key, 10);
+        if (drawn[x] && Math.abs(x - n) > 3) {
+          sheets[x - 1].querySelectorAll('canvas').forEach(function (c) { c.width = 0; c.remove(); });
+          drawn[x] = false;
+        }
+      });
+      pumpDraw();
+    }
+    function buildPager() {
+      mode = 'simple';
+      root.dataset.mode = 'simple';
+      scrollHost.innerHTML = '';
+      pager = document.createElement('div');
+      pager.className = 'nba-rd-pager';
+      sheets = []; drawn = {};
+      var s2 = sheetSize();
+      for (var i = 1; i <= total; i++) {
+        var slide = document.createElement('div');
+        slide.className = 'nba-rd-slide';
+        var sheet = document.createElement('div');
+        sheet.className = 'nba-rd-sheet';
+        sheet.style.width = s2.w + 'px';
+        sheet.style.height = s2.h + 'px';
+        sheet.dataset.page = String(i);
+        slide.appendChild(sheet);
+        pager.appendChild(slide);
+        sheets.push(sheet);
+      }
+      scrollHost.appendChild(pager);
+      pager.addEventListener('scroll', function () {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(function () { setPage(Math.round(pager.scrollLeft / pager.clientWidth) + 1); }, 90);
+      }, { passive: true });
+      // Tap the left or right part of the page to turn.
+      pager.addEventListener('click', function (e) {
+        var x = e.clientX / window.innerWidth;
+        if (x > 0.66) { goPage(current + 1); } else if (x < 0.34) { goPage(current - 1); }
+      });
+      pager.scrollLeft = (current - 1) * pager.clientWidth;
+      setPage(current);
+    }
+    function goPage(n, instant) {
+      n = Math.max(1, Math.min(total, n));
+      if (!pager) { return; }
+      pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior: instant ? 'auto' : 'smooth' });
+      setPage(n);
+    }
+    function relayoutPager() {
+      if (!pager) { return; }
+      var keep = current, s2 = sheetSize();
+      sheets.forEach(function (sh) { sh.style.width = s2.w + 'px'; sh.style.height = s2.h + 'px'; sh.querySelectorAll('canvas').forEach(function (c) { c.width = 0; c.remove(); }); });
+      drawn = {};
+      pager.scrollLeft = (keep - 1) * pager.clientWidth;
+      setPage(keep);
+    }
+    // Magnifier (simple reader): the page drawn larger in a layer you can
+    // move around with your finger.
+    function toggleSimpleZoom() {
+      if (zoomLayer) { zoomLayer.remove(); zoomLayer = null; zoomed = false; }
+      else {
+        zoomed = true;
+        zoomLayer = document.createElement('div');
+        zoomLayer.className = 'nba-rd-zoomlayer';
+        var holder = document.createElement('div');
+        holder.className = 'nba-rd-sheet';
+        var w = Math.round(Math.min(window.innerWidth * 2.2, 2000)), h = Math.round(w * ratio);
+        holder.style.width = w + 'px'; holder.style.height = h + 'px';
+        zoomLayer.appendChild(holder);
+        scrollHost.appendChild(zoomLayer);
+        drawPageInto(holder, current, w, h).then(function () {
+          zoomLayer.scrollLeft = (w - zoomLayer.clientWidth) / 2 * 0.2;
+        }).catch(function () {});
+      }
+      btnZoom.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      root.classList.toggle('is-zoomed', zoomed);
+    }
+    var resizeT = 0;
+    window.addEventListener('resize', function () { if (mode === 'simple' && isOpen) { clearTimeout(resizeT); resizeT = setTimeout(relayoutPager, 200); } });
+
+    /* Which reader? The 3D book on laptops and computers (wide screen, mouse
+     * or trackpad, enough memory and processor); the simple reader on
+     * phones, tablets and lighter devices. */
+    function wants3D() {
+      var forced = store('nba-reader');
+      if (forced === '3d') { return true; }
+      if (forced === 'simple') { return false; }
+      var mm = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+      var conn = navigator.connection || {};
+      return window.innerWidth >= 900 && Math.min(screen.width, screen.height) >= 700 &&
+        mm('(pointer: fine)') && !mm('(prefers-reduced-motion: reduce)') && !conn.saveData &&
+        (navigator.hardwareConcurrency || 4) >= 4 && (navigator.deviceMemory || 8) >= 4;
     }
 
     /* ---------- the 3D book */
@@ -400,7 +486,8 @@
       root.querySelector('.nba-rd-back').focus({ preventScroll: true });
       wake();
       load().then(function () {
-        return buildBook().catch(function () { buildScroll(); });
+        if (!wants3D()) { buildPager(); return null; }
+        return buildBook().catch(function () { buildPager(); });
       }).catch(function () {});
     }
     function close(fromHistory) {
@@ -409,9 +496,11 @@
       root.hidden = true;
       document.documentElement.classList.remove('nba-reading');
       if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
-      if (observer) { observer.disconnect(); observer = null; }
       if (book) { book.destroy(); book = null; }
+      if (zoomLayer) { zoomLayer.remove(); zoomLayer = null; }
+      scrollHost.querySelectorAll('canvas').forEach(function (c) { c.width = 0; });
       scrollHost.innerHTML = '';
+      pager = null; sheets = []; drawn = {}; drawQueue = [];
       zoomed = false; root.classList.remove('is-zoomed');
       btnZoom.setAttribute('aria-pressed', 'false');
       if (!fromHistory && location.hash === '#read') {
@@ -436,11 +525,10 @@
       var act = el2.dataset.act;
       wake();
       if (act === 'close') { close(false); }
-      if (act === 'prev') { if (book) { book.prev(); } else { goScroll(Math.max(1, current - 1)); } }
-      if (act === 'next') { if (book) { book.next(); } else { goScroll(Math.min(total, current + 1)); } }
+      if (act === 'prev') { if (book) { book.prev(); } else { if (zoomLayer) { toggleSimpleZoom(); } goPage(current - 1); } }
+      if (act === 'next') { if (book) { book.next(); } else { if (zoomLayer) { toggleSimpleZoom(); } goPage(current + 1); } }
       if (act === 'zoom') {
-        if (book) { book.toggleZoom(); }
-        else { zoomed = !zoomed; el2.setAttribute('aria-pressed', zoomed ? 'true' : 'false'); root.classList.toggle('is-zoomed', zoomed); var keep = current; if (observer) { observer.disconnect(); } buildScroll(); goScroll(keep); }
+        if (book) { book.toggleZoom(); } else if (pager) { toggleSimpleZoom(); }
       }
       if (act === 'sound') {
         soundOn = !soundOn;
@@ -460,7 +548,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (!isOpen) { return; }
-      if (e.key === 'Escape') { if (zoomed && book) { book.toggleZoom(); } else if (!document.fullscreenElement) { close(false); } return; }
+      if (e.key === 'Escape') { if (zoomed && book) { book.toggleZoom(); } else if (zoomLayer) { toggleSimpleZoom(); } else if (!document.fullscreenElement) { close(false); } return; }
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); btnNext.click(); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); btnPrev.click(); }
       if (e.key === 'z' || e.key === '+') { btnZoom.click(); }
@@ -637,7 +725,7 @@
 
   /*
    * Watch tracking: collects the ranges actually played (not skipped) and
-   * reports them every 15 seconds, on pause, at the end, and when the page
+   * reports them every 30 seconds, on pause, at the end, and when the page
    * is hidden. The server decides when a lesson counts as watched.
    */
   function createTracker(media, lessonId, onResult) {
@@ -680,7 +768,7 @@
     });
     setInterval(function () {
       if (!media.paused) { closeRange(); current = [media.currentTime, media.currentTime]; flush(); }
-    }, 15000);
+    }, 30000);
 
     function closeRange() {
       if (current && current[1] - current[0] >= 0.5) { ranges.push([current[0], current[1]]); }
