@@ -134,6 +134,13 @@ function nirog_bhumi_consultation_product_id() {
 }
 
 function nirog_bhumi_cart_is_consultation_only() {
+  // WooCommerce (e.g. its Admin Coupons class) can trigger cart-dependent filters
+  // during `init`, before the cart is loaded. Reading the cart then logs a
+  // "get_cart was called incorrectly" notice, so only inspect it once
+  // `wp_loaded` has fired, and never on plain wp-admin page loads.
+  if (!did_action('wp_loaded') || (is_admin() && !wp_doing_ajax())) {
+    return false;
+  }
   if (!function_exists('WC') || !WC()->cart || WC()->cart->is_empty()) {
     return false;
   }
@@ -182,6 +189,9 @@ function nirog_bhumi_consultation_checkout_fields($fields) {
 add_filter('woocommerce_checkout_fields', 'nirog_bhumi_consultation_checkout_fields', 30);
 
 function nirog_bhumi_consultation_coupons_enabled($enabled) {
+  if (!$enabled) {
+    return $enabled;
+  }
   return nirog_bhumi_cart_is_consultation_only() ? false : $enabled;
 }
 add_filter('woocommerce_coupons_enabled', 'nirog_bhumi_consultation_coupons_enabled', 30);
