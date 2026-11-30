@@ -407,5 +407,8 @@ return [
     'Playback speed' => 'चलाने की रफ़्तार',
     'Forward 10 seconds' => '10 सेकंड आगे',
     'The session opens in Google Meet. On a phone, install the Google Meet app first. Keep your microphone off unless you are asked to speak.' => 'सेशन Google Meet में खुलेगा। फ़ोन पर पहले Google Meet ऐप इंस्टॉल कर लें। जब तक बोलने को न कहा जाए, माइक बंद रखें।',
+    'Back' => 'वापस',
+    'Magnify' => 'बड़ा करके देखें',
+    'Page sound' => 'पेज पलटने की आवाज़',
   ],
 ];

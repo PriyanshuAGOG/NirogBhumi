@@ -93,7 +93,7 @@ final class Router {
       'hls' => NBA_URL . 'assets/vendor/hls.light.min.js?ver=1.5.20',
       'pdfjs' => NBA_URL . 'assets/vendor/pdfjs/pdf.min.js?ver=4.10.38',
       'pdfWorker' => NBA_URL . 'assets/vendor/pdfjs/pdf.worker.min.js?ver=4.10.38',
-      'pageflip' => NBA_URL . 'assets/vendor/page-flip.browser.js?ver=2.0.7',
+      'book3d' => NBA_URL . 'assets/js/book3d.js?ver=' . NBA_VERSION,
       'watermark' => self::watermark_text(),
       'i18n' => [
         'saved' => __('Saved', 'nirog-academy'),
@@ -479,6 +479,7 @@ final class Router {
         'url' => nba()->stream->booklet_url($lesson->ID),
         'name' => $file['name'],
         'download' => get_post_meta($lesson->ID, '_nba_allow_download', true) === '1',
+        'cover' => (string) wp_get_attachment_image_url((int) get_post_meta($lesson->ID, '_nba_cover_id', true), 'medium'),
       ];
     }
     View::page('lesson', [

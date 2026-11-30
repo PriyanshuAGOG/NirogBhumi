@@ -25,12 +25,13 @@ Quality adjusts to your internet speed. On slow mobile data the picture may look
 
 # Booklets
 
-1. Open the booklet from its week, from **Today**, or from **Library → Booklets**, then tap the book or **Start reading**. The booklet opens over the whole screen.
-2. Choose how to read with the buttons at the top:
-   - **Scroll** (the usual choice on a phone): pages one under another — just scroll down. Use **−** and **+** at the bottom to make the text larger.
-   - **Book** (the usual choice on a computer or tablet): pages turn like a real book. Tap the edge of the page, swipe, or use the arrow keys.
-3. **Pages** jumps to any page. **← Close** (or your phone's back button) takes you back.
-4. The booklet is done when you have read it to the end. Next time, it opens on the page where you stopped.
+1. Open the booklet from its week, from **Today**, or from **Library → Booklets**, then tap the book or **Start reading**. The booklet comes in as a real book and opens.
+2. Turn pages by tapping the right or left side of the page, by dragging a page with your finger (or the mouse), with the **‹ ›** buttons at the bottom, or with the arrow keys. You hear a soft paper sound; the speaker button turns it off.
+3. On a phone you see one page at a time: tapping the right side moves to the facing page, then turns.
+4. The **magnifier** makes the page bigger — drag to move around, or pinch. Double-tap does the same. Press the magnifier again to go back.
+5. The **full screen** button gives the book the whole screen (on computers and Android phones). **← Back** (or your phone's back button) returns to the lesson.
+6. The buttons fade while you read; touch the screen to bring them back.
+7. The booklet is done when you have read it to the end. Next time, it opens where you stopped.
 
 Some booklets have a **Download** button; others can only be read on the course pages.
 

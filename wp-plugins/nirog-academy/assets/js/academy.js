@@ -194,13 +194,10 @@
 
   /*
    * Booklet reader. The booklet page shows the book; tapping it (or "Start
-   * reading") opens a full-screen reader on top of the page:
-   *  - Scroll view (default on phones): pages one under another, sharp at
-   *    any width, drawn only when near the screen; zoom buttons.
-   *  - Book view (default on larger screens): real page turns, two-page
-   *    spreads when there is room.
-   * The phone's back button closes it. Every page seen is reported once,
-   * and the reader reopens on the page where the participant stopped.
+   * reading") opens it full screen as a 3D book (book3d.js): it glides in,
+   * the cover opens, pages turn with a paper sound. Only Back, page arrows,
+   * magnifier, sound and full screen are on screen. Devices without WebGL
+   * get a simple scroll reader instead. The phone's back button closes it.
    */
   var readerEl = page.querySelector('.nba-reader');
   if (readerEl) { tracker = initReader(readerEl); }
@@ -218,34 +215,30 @@
 
   function initReader(root) {
     var conf = JSON.parse(root.dataset.config || '{}');
-    var body = root.querySelector('.nba-rd-body');
-    var bookHost = root.querySelector('.nba-rd-book');
+    var stage = root.querySelector('.nba-rd-stage');
     var scrollHost = root.querySelector('.nba-rd-scroll');
     var msg = root.querySelector('.nba-rd-msg');
     var count = root.querySelector('.nba-rd-count');
-    var bar = root.querySelector('.nba-rd-progress span');
-    var index = root.querySelector('.nba-rd-index');
+    var endPill = root.querySelector('.nba-rd-endpill');
     var btnPrev = root.querySelector('[data-act=prev]');
     var btnNext = root.querySelector('[data-act=next]');
-    var endTpl = root.querySelector('.nba-rd-end-tpl');
+    var btnZoom = root.querySelector('[data-act=zoom]');
+    var btnSound = root.querySelector('[data-act=sound]');
+    var btnFull = root.querySelector('[data-act=full]');
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var pdf = null, total = 0, ratio = 1.414, loading = null;
-    var mode = '', flip = null, current = Math.max(1, conf.resume || 1);
-    var seen = {}, sent = {}, queue = [], sending = false, isOpen = false;
-    var zoom = 1, observer = null, lastFocus = null;
-    (conf.read || '').split('').forEach(function (c, i) { if (c === '1') { seen[i + 1] = true; } });
+    var book = null, mode = '', current = Math.max(1, conf.resume || 1);
+    var sent = {}, queue = [], sending = false, isOpen = false, lastFocus = null;
+    var zoomed = false, observer = null, hideTimer = null;
 
     function store(key, value) { try { if (value === undefined) { return localStorage.getItem(key); } localStorage.setItem(key, value); } catch (e) { return null; } return null; }
-    function preferredMode() {
-      var saved = store('nba-reader-mode');
-      if (saved === 'book' || saved === 'scroll') { return saved; }
-      return window.innerWidth < 720 ? 'scroll' : 'book';
-    }
+    var soundOn = store('nba-book-sound') !== '0';
+    btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { btnFull.hidden = true; }
 
     /* ---------- progress */
     function report(n) {
-      seen[n] = true;
-      if (sent[n]) { return; }
+      if (sent[n] || n < 1 || n > total) { return; }
       sent[n] = true;
       queue.push(n);
       pump();
@@ -258,24 +251,28 @@
         if (r.ok && r.data && r.data.completed) { conf.completed = true; markCompleted(); }
       }).catch(function () {}).then(function () { sending = false; pump(); });
     }
-    function setCurrent(first, last) {
+    function showPages(first, last) {
       current = first;
       last = last || first;
       for (var p = first; p <= last; p++) { report(p); }
-      count.textContent = last > first
-        ? t('pages').replace('%1$d', first).replace('%2$d', last).replace('%3$d', total)
-        : t('page').replace('%1$d', first).replace('%2$d', total);
-      bar.style.width = (total ? Math.round(last * 100 / total) : 0) + '%';
+      count.textContent = last > first ? first + '–' + last + ' / ' + total : first + ' / ' + total;
       btnPrev.disabled = first <= 1;
       btnNext.disabled = last >= total;
-      Array.prototype.forEach.call(index.children, function (b) {
-        var n = parseInt(b.dataset.page, 10);
-        b.classList.toggle('is-current', n >= first && n <= last);
-        b.classList.toggle('is-read', !!seen[n]);
-      });
+      if (endPill && last < total) { endPill.hidden = true; }
+      wake();
     }
+    function showEnd() { if (endPill) { endPill.hidden = false; } }
 
-    /* ---------- drawing */
+    /* The controls fade while reading and come back on any touch or move. */
+    function wake() {
+      root.classList.remove('is-idle');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { if (!zoomed) { root.classList.add('is-idle'); } }, 3200);
+    }
+    root.addEventListener('pointermove', wake);
+    root.addEventListener('pointerdown', wake);
+
+    /* ---------- fallback: scroll view (no WebGL) */
     function renderInto(holder, n, cssWidth) {
       return pdf.getPage(n).then(function (pg) {
         var unit = pg.getViewport({ scale: 1 });
@@ -298,115 +295,74 @@
         });
       });
     }
-
-    /* ---------- scroll view */
     function buildScroll() {
+      mode = 'scroll';
+      root.dataset.mode = 'scroll';
       scrollHost.innerHTML = '';
       var list = document.createElement('div');
       list.className = 'nba-rd-pages';
-      list.style.setProperty('--nba-zoom', String(zoom));
+      list.style.setProperty('--nba-zoom', zoomed ? '1.8' : '1');
       for (var i = 1; i <= total; i++) {
         var d = document.createElement('div');
         d.className = 'nba-rd-page';
         d.dataset.page = String(i);
         d.style.aspectRatio = '1 / ' + ratio;
-        d.innerHTML = '<span class="nba-rd-pageno">' + i + '</span>';
         list.appendChild(d);
       }
-      if (endTpl) { list.appendChild(endTpl.content.cloneNode(true)); }
       scrollHost.appendChild(list);
-      var drawn = {};
-      var ratios = {};
+      var drawn = {}, ratios = {};
       observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           var n = parseInt(en.target.dataset.page, 10);
           ratios[n] = en.intersectionRatio;
-          if (en.isIntersecting && !drawn[n]) {
-            drawn[n] = true;
-            renderInto(en.target, n, en.target.clientWidth).catch(function () { drawn[n] = false; });
-          }
+          if (en.isIntersecting && !drawn[n]) { drawn[n] = true; renderInto(en.target, n, en.target.clientWidth).catch(function () { drawn[n] = false; }); }
         });
-        // The page taking most of the screen is the current one.
         var best = current, bestRatio = -1;
         Object.keys(ratios).forEach(function (k) { if (ratios[k] > bestRatio) { bestRatio = ratios[k]; best = parseInt(k, 10); } });
-        if (bestRatio > 0) { setCurrent(best); }
+        if (bestRatio > 0) { showPages(best); if (best >= total) { showEnd(); } }
       }, { root: scrollHost, rootMargin: '120% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] });
-      Array.prototype.forEach.call(list.querySelectorAll('.nba-rd-page'), function (el) { observer.observe(el); });
-      goScroll(current, false);
+      Array.prototype.forEach.call(list.querySelectorAll('.nba-rd-page'), function (el2) { observer.observe(el2); });
+      goScroll(current);
     }
-    function goScroll(n, smooth) {
-      var el = scrollHost.querySelector('.nba-rd-page[data-page="' + n + '"]');
-      if (el) { scrollHost.scrollTo({ top: el.offsetTop - 12, behavior: smooth ? 'smooth' : 'auto' }); }
-      setCurrent(n);
+    function goScroll(n) {
+      var el2 = scrollHost.querySelector('.nba-rd-page[data-page="' + n + '"]');
+      if (el2) { scrollHost.scrollTo({ top: el2.offsetTop - 12 }); }
+      showPages(n);
     }
 
-    /* ---------- book view */
-    function buildBook() {
-      bookHost.innerHTML = '';
-      var stage = document.createElement('div');
-      stage.className = 'nba-rd-stage';
-      bookHost.appendChild(stage);
-      var availW = bookHost.clientWidth - 24, availH = bookHost.clientHeight - 24;
-      var spread = availW >= 700 && availW > availH * 0.95;
-      var pageW = Math.floor(Math.min(availH / ratio, availW / (spread ? 2 : 1)));
-      var pageH = Math.round(pageW * ratio);
-      stage.style.width = (pageW * (spread ? 2 : 1)) + 'px';
-      stage.style.height = pageH + 'px';
-      var pages = [];
-      for (var i = 1; i <= total; i++) {
-        var d = document.createElement('div');
-        d.className = 'nba-rd-leaf';
-        d.dataset.page = String(i);
-        d.dataset.density = (i === 1 || i === total) ? 'hard' : 'soft';
-        stage.appendChild(d);
-        pages.push(d);
-      }
-      var drawn = {};
-      flip = new window.St.PageFlip(stage, {
-        width: pageW, height: pageH, size: 'fixed',
-        showCover: true, usePortrait: !spread, mobileScrollSupport: false,
-        maxShadowOpacity: 0.4, flippingTime: 650, drawShadow: true, autoSize: false,
+    /* ---------- the 3D book */
+    function coverColor() {
+      return new Promise(function (resolve) {
+        if (!conf.cover) { resolve(0x4f6b55); return; }
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          try {
+            var c = document.createElement('canvas'); c.width = 12; c.height = 12;
+            var g = c.getContext('2d'); g.drawImage(img, 0, 0, 12, 12);
+            var d = g.getImageData(0, 0, 12, 12).data, r = 0, gg = 0, b = 0, n = 0;
+            for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+            resolve(((r / n) << 16) | ((gg / n) << 8) | (b / n));
+          } catch (e) { resolve(0x4f6b55); }
+        };
+        img.onerror = function () { resolve(0x4f6b55); };
+        img.src = conf.cover;
       });
-      flip.loadFromHTML(pages);
-      var visible = function () {
-        var i2 = flip.getCurrentPageIndex() + 1;
-        if (!spread || i2 === 1 || i2 === total) { return [i2, i2]; }
-        var left = i2 % 2 === 0 ? i2 : i2 - 1;
-        return [left, Math.min(total, left + 1)];
-      };
-      var refresh = function () {
-        var v = visible();
-        for (var k = v[0] - 2; k <= v[1] + 3; k++) {
-          if (k >= 1 && k <= total && !drawn[k]) {
-            drawn[k] = true;
-            (function (n) { renderInto(stage.querySelector('.nba-rd-leaf[data-page="' + n + '"]'), n, pageW).catch(function () { drawn[n] = false; }); })(k);
-          }
-        }
-        setCurrent(v[0], v[1]);
-      };
-      flip.on('flip', refresh);
-      if (current > 1) { flip.turnToPage(Math.min(total, current) - 1); }
-      refresh();
     }
-    function teardownBook() {
-      if (flip) { try { flip.destroy(); } catch (e) { /* already gone */ } flip = null; }
-      bookHost.innerHTML = '';
-    }
-
-    function setMode(m, remember) {
-      if (remember) { store('nba-reader-mode', m); }
-      mode = m;
-      root.dataset.mode = m;
-      Array.prototype.forEach.call(root.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); });
-      if (!pdf) { return; }
-      if (observer) { observer.disconnect(); observer = null; }
-      teardownBook();
-      scrollHost.innerHTML = '';
-      if (m === 'book') {
-        loadClassic(cfg.pageflip, 'St').then(buildBook).catch(function () { setMode('scroll'); });
-      } else {
-        buildScroll();
-      }
+    function buildBook() {
+      return Promise.all([import(cfg.book3d), coverColor()]).then(function (res) {
+        var mod = res[0];
+        if (!mod.webglAvailable()) { throw new Error('no-webgl'); }
+        mode = 'book';
+        root.dataset.mode = 'book';
+        book = mod.createBook({
+          host: stage, pdf: pdf, total: total, ratio: ratio, resume: current,
+          watermark: cfg.watermark, coverColor: res[1], sound: soundOn,
+          onPages: function (first, last) { showPages(first, last); },
+          onEnd: showEnd,
+          onZoomChange: function (on) { zoomed = on; btnZoom.setAttribute('aria-pressed', on ? 'true' : 'false'); root.classList.toggle('is-zoomed', on); wake(); },
+        });
+      });
     }
 
     function load() {
@@ -418,13 +374,6 @@
       }).then(function (doc) {
         pdf = doc;
         total = doc.numPages;
-        for (var i = 1; i <= total; i++) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.dataset.page = String(i);
-          b.textContent = String(i);
-          index.appendChild(b);
-        }
         return doc.getPage(1).then(function (first) {
           var v = first.getViewport({ scale: 1 });
           ratio = v.height / v.width;
@@ -445,24 +394,30 @@
       isOpen = true;
       lastFocus = document.activeElement;
       root.hidden = false;
+      if (endPill) { endPill.hidden = true; }
       document.documentElement.classList.add('nba-reading');
       if (push && location.hash !== '#read') { history.pushState({ nbaReader: 1 }, '', '#read'); }
-      root.querySelector('.nba-rd-close').focus();
-      load().then(function () { setMode(mode || preferredMode()); }).catch(function () {});
+      root.querySelector('.nba-rd-back').focus({ preventScroll: true });
+      wake();
+      load().then(function () {
+        return buildBook().catch(function () { buildScroll(); });
+      }).catch(function () {});
     }
     function close(fromHistory) {
       if (!isOpen) { return; }
       isOpen = false;
       root.hidden = true;
       document.documentElement.classList.remove('nba-reading');
+      if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
       if (observer) { observer.disconnect(); observer = null; }
-      teardownBook();
+      if (book) { book.destroy(); book = null; }
       scrollHost.innerHTML = '';
-      index.hidden = true;
+      zoomed = false; root.classList.remove('is-zoomed');
+      btnZoom.setAttribute('aria-pressed', 'false');
       if (!fromHistory && location.hash === '#read') {
         if (history.state && history.state.nbaReader) { history.back(); } else { history.replaceState(null, '', location.pathname + location.search); }
       }
-      if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+      if (lastFocus && lastFocus.focus) { lastFocus.focus({ preventScroll: true }); }
     }
     window.addEventListener('popstate', function () { if (location.hash === '#read') { open(false); } else { close(true); } });
 
@@ -476,48 +431,39 @@
     });
 
     root.addEventListener('click', function (e) {
-      var el = e.target.closest ? e.target.closest('[data-act],[data-mode],[data-page]') : null;
-      if (!el) { return; }
-      if (el.dataset.mode) { setMode(el.dataset.mode, true); return; }
-      if (el.dataset.page && el.parentNode === index) {
-        var n = parseInt(el.dataset.page, 10);
-        index.hidden = true;
-        if (mode === 'book' && flip) { flip.flip(n - 1); } else { goScroll(n, true); }
-        return;
-      }
-      var act = el.dataset.act;
+      var el2 = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!el2) { return; }
+      var act = el2.dataset.act;
+      wake();
       if (act === 'close') { close(false); }
-      if (act === 'index') { index.hidden = !index.hidden; el.setAttribute('aria-expanded', index.hidden ? 'false' : 'true'); }
-      if (act === 'prev') { if (flip) { flip.flipPrev(); } else { goScroll(Math.max(1, current - 1), true); } }
-      if (act === 'next') { if (flip) { flip.flipNext(); } else { goScroll(Math.min(total, current + 1), true); } }
+      if (act === 'prev') { if (book) { book.prev(); } else { goScroll(Math.max(1, current - 1)); } }
+      if (act === 'next') { if (book) { book.next(); } else { goScroll(Math.min(total, current + 1)); } }
+      if (act === 'zoom') {
+        if (book) { book.toggleZoom(); }
+        else { zoomed = !zoomed; el2.setAttribute('aria-pressed', zoomed ? 'true' : 'false'); root.classList.toggle('is-zoomed', zoomed); var keep = current; if (observer) { observer.disconnect(); } buildScroll(); goScroll(keep); }
+      }
+      if (act === 'sound') {
+        soundOn = !soundOn;
+        store('nba-book-sound', soundOn ? '1' : '0');
+        el2.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        if (book) { book.setSound(soundOn); }
+      }
+      if (act === 'full') {
+        var fs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+        else { var req = root.requestFullscreen || root.webkitRequestFullscreen; if (req) { var pr = req.call(root); if (pr && pr.catch) { pr.catch(function () {}); } } }
+      }
     });
+    var onFs = function () { root.classList.toggle('is-full', !!(document.fullscreenElement || document.webkitFullscreenElement)); };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
 
     document.addEventListener('keydown', function (e) {
       if (!isOpen) { return; }
-      if (e.key === 'Escape') { if (!index.hidden) { index.hidden = true; } else { close(false); } return; }
-      if (e.key === 'ArrowRight') { e.preventDefault(); btnNext.click(); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); btnPrev.click(); }
-    });
-
-    // Zoom (scroll view): +/- keep the page under the reader's eye.
-    root.addEventListener('click', function (e) {
-      var z = e.target.closest ? e.target.closest('[data-zoom]') : null;
-      if (!z || mode !== 'scroll') { return; }
-      var keep = current;
-      zoom = Math.max(1, Math.min(2.5, zoom + (z.dataset.zoom === 'in' ? 0.5 : -0.5)));
-      root.classList.toggle('is-zoomed', zoom > 1);
-      setMode('scroll');
-      goScroll(keep, false);
-    });
-
-    var resizeTimer = null, lastW = window.innerWidth, lastH = window.innerHeight;
-    window.addEventListener('resize', function () {
-      if (!isOpen || !pdf) { return; }
-      // Ignore the small height changes of a phone's address bar.
-      if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 120) { return; }
-      lastW = window.innerWidth; lastH = window.innerHeight;
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { setMode(mode); }, 250);
+      if (e.key === 'Escape') { if (zoomed && book) { book.toggleZoom(); } else if (!document.fullscreenElement) { close(false); } return; }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); btnNext.click(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); btnPrev.click(); }
+      if (e.key === 'z' || e.key === '+') { btnZoom.click(); }
     });
 
     if (location.hash === '#read') { open(false); }

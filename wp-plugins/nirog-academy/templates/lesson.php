@@ -108,50 +108,28 @@ $config = $player ? [
         'resume' => $progress ? max(1, (int) $progress->position_sec) : 1,
         'read' => $progress && $progress->watched ? (string) $progress->watched : '',
         'completed' => $completed,
-        'next' => $next && $next_open ? Router::lesson_url($next) : '',
-        'nextTitle' => $next && $next_open ? I18n::field($next, 'title') : '',
+        'cover' => $booklet['cover'] ?? '',
       ])); ?>">
-        <div class="nba-rd-top">
-          <button type="button" class="nba-rd-btn nba-rd-close" data-act="close"><span aria-hidden="true">←</span> <span class="nba-rd-label"><?php esc_html_e('Close', 'nirog-academy'); ?></span></button>
-          <div class="nba-rd-title">
-            <strong><?php echo esc_html(I18n::field($lesson->ID, 'title')); ?></strong>
-            <span class="nba-rd-count" aria-live="polite"></span>
-          </div>
-          <div class="nba-rd-tools">
-            <div class="nba-rd-mode" role="group" aria-label="<?php esc_attr_e('Reading view', 'nirog-academy'); ?>">
-              <button type="button" class="nba-rd-btn" data-mode="scroll" aria-pressed="false"><?php esc_html_e('Scroll', 'nirog-academy'); ?></button>
-              <button type="button" class="nba-rd-btn" data-mode="book" aria-pressed="false"><?php esc_html_e('Book', 'nirog-academy'); ?></button>
-            </div>
-            <button type="button" class="nba-rd-btn" data-act="index" aria-expanded="false"><?php esc_html_e('Pages', 'nirog-academy'); ?></button>
-            <?php if ($booklet['download']) : ?><a class="nba-rd-btn nba-rd-hide-sm" href="<?php echo esc_url($booklet['url']); ?>" download><?php esc_html_e('Download', 'nirog-academy'); ?></a><?php endif; ?>
-          </div>
+        <div class="nba-rd-stage"></div>
+        <div class="nba-rd-scroll" tabindex="-1"></div>
+        <p class="nba-rd-msg"><?php esc_html_e('Opening the booklet…', 'nirog-academy'); ?></p>
+
+        <button type="button" class="nba-rd-fab nba-rd-back" data-act="close"><span aria-hidden="true">←</span> <span><?php esc_html_e('Back', 'nirog-academy'); ?></span></button>
+
+        <div class="nba-rd-dock" role="toolbar" aria-label="<?php esc_attr_e('Booklet', 'nirog-academy'); ?>">
+          <button type="button" data-act="prev" aria-label="<?php esc_attr_e('Previous page', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="nba-rd-count" aria-live="polite"></span>
+          <button type="button" data-act="next" aria-label="<?php esc_attr_e('Next page', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <span class="nba-rd-sep" aria-hidden="true"></span>
+          <button type="button" data-act="zoom" aria-pressed="false" aria-label="<?php esc_attr_e('Magnify', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path class="nba-rd-plus" d="M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+          <button type="button" data-act="sound" aria-pressed="true" aria-label="<?php esc_attr_e('Page sound', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path class="nba-rd-wave" d="M16.5 8.5a5 5 0 010 7"/><path class="nba-rd-mute" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+          <button type="button" data-act="full" aria-label="<?php esc_attr_e('Full screen', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="nba-rd-expand" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="nba-rd-shrink" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
         </div>
-        <div class="nba-rd-progress" aria-hidden="true"><span></span></div>
-        <div class="nba-rd-body">
-          <div class="nba-rd-book"></div>
-          <div class="nba-rd-scroll" tabindex="-1"></div>
-          <p class="nba-rd-msg"><?php esc_html_e('Opening the booklet…', 'nirog-academy'); ?></p>
-          <div class="nba-rd-index" hidden></div>
+
+        <div class="nba-rd-endpill" hidden>
+          <span><?php esc_html_e('You have read every page.', 'nirog-academy'); ?></span>
+          <?php if ($next && $next_open) : ?><a href="<?php echo esc_url(Router::lesson_url($next)); ?>"><?php esc_html_e('Next lesson', 'nirog-academy'); ?> →</a><?php endif; ?>
         </div>
-        <div class="nba-rd-bottom">
-          <button type="button" class="nba-rd-btn" data-act="prev" aria-label="<?php esc_attr_e('Previous page', 'nirog-academy'); ?>">←</button>
-          <span class="nba-rd-hint"><?php esc_html_e('Tap the page edge or swipe to turn', 'nirog-academy'); ?></span>
-          <span class="nba-rd-zoom" role="group" aria-label="<?php esc_attr_e('Zoom', 'nirog-academy'); ?>">
-            <button type="button" class="nba-rd-btn" data-zoom="out" aria-label="<?php esc_attr_e('Smaller', 'nirog-academy'); ?>">−</button>
-            <button type="button" class="nba-rd-btn" data-zoom="in" aria-label="<?php esc_attr_e('Larger', 'nirog-academy'); ?>">+</button>
-          </span>
-          <button type="button" class="nba-rd-btn" data-act="next" aria-label="<?php esc_attr_e('Next page', 'nirog-academy'); ?>">→</button>
-        </div>
-        <template class="nba-rd-end-tpl">
-          <div class="nba-rd-end">
-            <span class="nba-eyebrow"><?php esc_html_e('End of booklet', 'nirog-academy'); ?></span>
-            <p class="nba-rd-end-title"><?php esc_html_e('You have read every page.', 'nirog-academy'); ?></p>
-            <div class="nba-rd-end-actions">
-              <?php if ($next && $next_open) : ?><a class="nba-btn" href="<?php echo esc_url(Router::lesson_url($next)); ?>"><?php esc_html_e('Next lesson', 'nirog-academy'); ?> →</a><?php endif; ?>
-              <button type="button" class="nba-btn nba-btn-line" data-act="close"><?php esc_html_e('Close the booklet', 'nirog-academy'); ?></button>
-            </div>
-          </div>
-        </template>
       </div>
       <p class="nba-player-status nba-reader-status" role="status" aria-live="polite"></p>
     <?php else : ?>

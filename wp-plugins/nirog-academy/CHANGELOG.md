@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — 2026-11-30
+
+- **Booklets as real 3D books.** Opening a booklet now shows it full screen as a book: it glides in sideways, settles, and the cover opens. Pages curl over the spine when turned — tap the page edge, drag the page with a finger or the mouse, use the ‹ › buttons or the arrow keys — with a soft paper sound (made in the browser; can be turned off). On phones one page at a time, tapping moves to the facing page and then turns. A magnifier zooms in with sharper pages (drag or pinch to move; double-tap also zooms). The only controls are Back, page arrows, magnifier, sound and full screen, and they fade while reading. Devices without 3D graphics get a simple scrolling view.
+- **Emails** show the Nirog Bhumi lotus mark.
+- The old flipbook library is no longer bundled.
+
+
 ## 1.4.0 — 2026-11-25
 
 - **New name: Nirog Bhumi Courses.** Participants and the team no longer see "Academy". The address is now `/courses/`; old `/academy/` links redirect automatically. The WordPress menu is **Courses**.
