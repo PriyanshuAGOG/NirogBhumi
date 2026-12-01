@@ -16,7 +16,6 @@ use NirogBhumi\Academy\Support\I18n;
 defined('ABSPATH') || exit;
 
 $area = (string) nba()->settings->get('area_name');
-$logo = View::logo_url();
 $user_id = get_current_user_id();
 $unread = $user_id && !$bare ? nba()->notifications->unread_count($user_id) : 0;
 $programme_url = Router::url();
@@ -42,12 +41,8 @@ $support_email = (string) nba()->settings->get('support_email');
 $is_staff = \NirogBhumi\Academy\Install\Roles::is_staff($user_id);
 $is_open = nba()->settings->get('launch_mode') !== 'closed';
 $whatsapp = (string) nba()->settings->get('support_whatsapp');
-$brand = static function () use ($logo, $area): void {
-  if ($logo) {
-    echo '<img src="' . esc_url($logo) . '" alt="Nirog Bhumi" width="113" height="26">';
-  } else {
-    echo '<span class="nba-brand-text">Nirog Bhumi</span>';
-  }
+$brand = static function (): void {
+  echo View::logo_img(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 };
 $lang_links = static function () use ($lang): void {
   echo '<span class="nba-lang-switch">';
@@ -61,9 +56,22 @@ $lang_links = static function () use ($lang): void {
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
+<?php if (!empty($noindex)) : ?><meta name="robots" content="noindex, nofollow">
+<?php endif; ?>
+<meta name="description" content="<?php echo esc_attr($description ?? ''); ?>">
 <meta name="theme-color" content="#f8f6ef">
 <title><?php echo esc_html(($title ? $title . ' · ' : '') . $area); ?></title>
+<?php if (!empty($canonical)) : ?>
+<link rel="canonical" href="<?php echo esc_url($canonical); ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<?php echo esc_attr($area); ?>">
+<meta property="og:title" content="<?php echo esc_attr(($title ? $title . ' · ' : '') . $area); ?>">
+<meta property="og:description" content="<?php echo esc_attr($description ?? ''); ?>">
+<meta property="og:url" content="<?php echo esc_url($canonical); ?>">
+<?php if (!empty($og_image)) : ?><meta property="og:image" content="<?php echo esc_url($og_image); ?>">
+<meta name="twitter:card" content="summary_large_image">
+<?php endif; ?>
+<?php endif; ?>
 <?php Router::head(); ?>
 </head>
 <body class="nba-body nba-view-<?php echo esc_attr($view); ?><?php echo $bare ? ' nba-bare' : ''; ?> nba-lang-<?php echo esc_attr($lang); ?>">

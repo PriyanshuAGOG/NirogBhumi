@@ -139,7 +139,23 @@ $config = $player ? [
     <div class="nba-player nba-player-<?php echo esc_attr($player['type']); ?>" data-config="<?php echo esc_attr((string) wp_json_encode($config)); ?>">
       <?php if ($player['kind'] === 'youtube') : ?>
         <div class="nba-player-frame nba-yt" data-yt="<?php echo esc_attr($player['yt']); ?>">
-          <div class="nba-yt-mount"><iframe src="<?php echo esc_url($player['src']); ?>" title="<?php echo esc_attr(I18n::field($lesson->ID, 'title')); ?>" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <?php // The video's picture shows at once; YouTube's player loads right after the page. ?>
+          <div class="nba-yt-mount">
+            <button type="button" class="nba-yt-poster" aria-label="<?php echo esc_attr(sprintf(
+              /* translators: %s: lesson title */
+              __('Play: %s', 'nirog-academy'),
+              I18n::field($lesson->ID, 'title')
+            )); ?>">
+              <?php if (!empty($player['thumb']) && wp_get_attachment_image_url((int) $player['thumb'], 'medium_large')) :
+                View::preload_image((int) $player['thumb'], 'large', '(max-width: 820px) 100vw, 760px');
+                echo wp_get_attachment_image((int) $player['thumb'], 'large', false, ['alt' => '', 'sizes' => '(max-width: 820px) 100vw, 760px', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+              else : ?>
+              <img src="https://i.ytimg.com/vi/<?php echo esc_attr($player['yt']); ?>/hqdefault.jpg" srcset="https://i.ytimg.com/vi/<?php echo esc_attr($player['yt']); ?>/mqdefault.jpg 320w, https://i.ytimg.com/vi/<?php echo esc_attr($player['yt']); ?>/hqdefault.jpg 480w" sizes="(max-width: 820px) 100vw, 760px" alt="" width="480" height="360" fetchpriority="high" decoding="async">
+              <?php endif; ?>
+              <span class="nba-yt-play" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            </button>
+            <noscript><iframe src="<?php echo esc_url($player['src']); ?>" title="<?php echo esc_attr(I18n::field($lesson->ID, 'title')); ?>" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></noscript>
+          </div>
         </div>
       <?php elseif ($player['type'] === 'audio') : ?>
         <div class="nba-audio">

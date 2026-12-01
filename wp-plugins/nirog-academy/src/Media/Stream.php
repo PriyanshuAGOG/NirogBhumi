@@ -96,7 +96,7 @@ final class Stream {
         return $base + ['kind' => 'file', 'src' => $this->url('file', ['m' => $media_id, 'l' => $lesson_id])];
       case 'youtube':
         $yt = (string) get_post_meta($media_id, '_nba_youtube_id', true);
-        return $yt ? $base + ['kind' => 'youtube', 'yt' => $yt, 'src' => 'https://www.youtube-nocookie.com/embed/' . rawurlencode($yt) . '?rel=0&modestbranding=1&playsinline=1'] : null;
+        return $yt ? $base + ['kind' => 'youtube', 'yt' => $yt, 'thumb' => (int) get_post_meta($media_id, \NirogBhumi\Academy\Media\YouTubeThumb::META, true), 'src' => 'https://www.youtube-nocookie.com/embed/' . rawurlencode($yt) . '?rel=0&modestbranding=1&playsinline=1'] : null;
       case 'external':
         $url = (string) get_post_meta($media_id, '_nba_external_url', true);
         if (!$url) {

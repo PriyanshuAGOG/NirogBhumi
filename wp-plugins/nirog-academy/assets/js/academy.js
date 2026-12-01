@@ -574,13 +574,31 @@
    */
   if (player && player.kind === 'youtube' && player.yt) {
     var ytFrame = playerEl.querySelector('.nba-yt');
-    loadClassic('https://www.youtube.com/iframe_api', '__nbaNoGlobal').catch(function () {});
+    // YouTube's player is large (about 1 MB) and sets its own cookies, so it
+    // is only created when someone presses play. YouTube's small starter
+    // script loads quietly after the page, so play starts quickly.
+    var wantPlay = false, ytRequested = false, tapped;
+    var tappedOnce = new Promise(function (resolve) { tapped = resolve; });
+    var requestYT = function () {
+      if (ytRequested) { return; }
+      ytRequested = true;
+      loadClassic('https://www.youtube.com/iframe_api', '__nbaNoGlobal').catch(function () {});
+    };
+    var poster = ytFrame.querySelector('.nba-yt-poster');
+    if (poster) {
+      poster.addEventListener('pointerenter', requestYT);
+      poster.addEventListener('touchstart', requestYT, { passive: true });
+      poster.addEventListener('click', function () { wantPlay = true; poster.classList.add('is-loading'); requestYT(); tapped(); });
+    } else { tapped(); }
+    var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(requestYT, { timeout: 4000 }); };
+    if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later); }
     var whenYT = new Promise(function (resolve) {
       if (window.YT && window.YT.Player) { resolve(window.YT); return; }
       var prev = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = function () { if (prev) { prev(); } resolve(window.YT); };
     });
-    whenYT.then(function (YT) {
+    Promise.all([whenYT, tappedOnce]).then(function (res) {
+      var YT = res[0];
       var mount = ytFrame.querySelector('.nba-yt-mount');
       var target = document.createElement('div');
       mount.innerHTML = '';
@@ -598,7 +616,7 @@
       yp = new YT.Player(target, {
         host: 'https://www.youtube-nocookie.com',
         videoId: player.yt,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, start: player.resume > 5 ? Math.floor(player.resume) : 0, origin: location.origin },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: wantPlay ? 1 : 0, start: player.resume > 5 ? Math.floor(player.resume) : 0, origin: location.origin },
         events: {
           onStateChange: function (e) {
             if (e.data === YT.PlayerState.PLAYING) {
@@ -612,6 +630,7 @@
               emit(e.data === YT.PlayerState.ENDED ? 'ended' : 'pause');
             }
           },
+          onReady: function () { if (wantPlay && yp.playVideo) { yp.playVideo(); } },
           onError: function () { setStatus(t('error'), true); },
         },
       });

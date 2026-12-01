@@ -10,7 +10,7 @@ use NirogBhumi\Academy\Frontend\View;
 
 defined('ABSPATH') || exit;
 
-$photo = (string) apply_filters('nba_landing_image', (string) nba()->settings->get('landing_image') ?: NBA_URL . 'assets/img/landing.jpg');
+$photo = (string) apply_filters('nba_landing_image', (string) nba()->settings->get('landing_image') ?: NBA_URL . 'assets/img/landing.jpg?ver=' . NBA_VERSION);
 $programmes_url = (string) apply_filters('nba_programmes_url', home_url('/'));
 ?>
 <div class="nba-wrap nba-landing">
@@ -53,7 +53,7 @@ $programmes_url = (string) apply_filters('nba_programmes_url', home_url('/'));
     </details>
 
     <p class="nba-meta nba-landing-device"><?php echo View::icon('device', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <span><?php esc_html_e('Your programme works on one device. The first device you log in from becomes your device.', 'nirog-academy'); ?>
-      <a href="<?php echo esc_url(Router::url('help/your-device')); ?>"><?php esc_html_e('Learn more', 'nirog-academy'); ?></a></span></p>
+      <a href="<?php echo esc_url(Router::url('help/your-device')); ?>"><?php esc_html_e('How the one-device rule works', 'nirog-academy'); ?></a></span></p>
   </section>
 
   <ul class="nba-landing-inside" aria-label="<?php esc_attr_e('Inside your course', 'nirog-academy'); ?>">

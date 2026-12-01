@@ -19,6 +19,7 @@
   --nb-hair: #e6dfd1;
   --nb-muted: #5f6d62;
   --nb-green: #4f8a3a;
+  --nb-green-ink: #3b6f2d;   /* green for text: 5.5:1 on paper */
 
   --nb-earth: #82ad5c;
   --nb-water: #77d0d4;
@@ -148,16 +149,16 @@ a.nba-item:hover .nba-item-title { text-decoration: underline; text-decoration-c
 .nba-item-title { display: block; font-family: var(--nb-serif); font-size: 21px; line-height: 1.25; }
 .nba-item-meta { display: block; font-size: 13px; color: var(--nb-muted); margin-top: 4px; }
 .nba-item-state { font-size: 13px; white-space: nowrap; color: var(--nb-muted); text-align: right; }
-.nba-item.is-completed .nba-item-state { color: var(--nb-green); font-weight: 600; }
+.nba-item.is-completed .nba-item-state { color: var(--nb-green-ink); font-weight: 600; }
 .nba-item.is-progress .nba-item-state, .nba-item.is-available .nba-item-state { color: var(--nb-ink); font-weight: 600; }
 .nba-item.is-locked { color: var(--nb-muted); }
-.nba-item.is-locked .nba-item-title { color: #7b857d; }
+.nba-item.is-locked .nba-item-title { color: #626d66; }
 .nba-item.is-next { background: linear-gradient(90deg, rgba(79, 138, 58, .07), transparent 70%); }
 .nba-item-bar { display: block; width: 140px; height: 2px; background: var(--nb-line); margin-top: 10px; position: relative; }
 .nba-item-bar span { position: absolute; left: 0; top: 0; height: 2px; background: var(--nb-green); }
 .nba-kind { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--nb-ink); }
 .nba-lang-hi_IN .nba-kind { letter-spacing: .04em; font-size: 12px; }
-.nba-item-live .nba-item-no { color: var(--nb-green); font-family: var(--nb-sans); font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.nba-item-live .nba-item-no { color: var(--nb-green-ink); font-family: var(--nb-sans); font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .nba-item-live .nba-item-state { color: var(--nb-ink); font-weight: 600; }
 .nba-item-live.is-past .nba-item-state, .nba-item-live.is-cancelled .nba-item-state { color: var(--nb-muted); font-weight: 400; }
 .nba-item-live.is-cancelled .nba-item-title { text-decoration: line-through; text-decoration-color: var(--nb-line); }
@@ -178,7 +179,7 @@ a.nba-item:hover .nba-item-title { text-decoration: underline; text-decoration-c
 
 .nba-lesson-head { margin-bottom: 30px; }
 .nba-lesson-head .nba-title { margin: 4px 0 14px; }
-.nba-done-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--nb-green); font-weight: 600; font-size: 13px; margin-left: 10px; }
+.nba-done-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--nb-green-ink); font-weight: 600; font-size: 13px; margin-left: 10px; }
 .nba-safety { border-left: 3px solid var(--nb-fire); background: #fbf6e5; padding: 16px 20px; margin: 0 0 28px; max-width: 760px; }
 .nba-safety .nba-eyebrow { color: var(--nb-fire-ink); margin-bottom: 6px; }
 .nba-safety p { margin: 0; }
@@ -266,7 +267,7 @@ a.nba-book-card:hover .nba-b3-obj, a.nba-book-card:focus-visible .nba-b3-obj { t
 .nba-book-title { font-family: var(--nb-serif); font-size: 19px; line-height: 1.25; }
 .nba-book-meta { font-size: 13px; color: var(--nb-muted); }
 .nba-book-status { font-size: 13px; font-weight: 600; margin-top: 2px; }
-.nba-book-card.is-completed .nba-book-status { color: var(--nb-green); }
+.nba-book-card.is-completed .nba-book-status { color: var(--nb-green-ink); }
 .nba-book-card.is-locked { color: var(--nb-muted); }
 .nba-book-card.is-locked .nba-book-status { font-weight: 400; }
 
@@ -282,8 +283,8 @@ a.nba-book-card:hover .nba-b3-obj, a.nba-book-card:focus-visible .nba-b3-obj { t
 .nba-date-day { font-family: var(--nb-serif); font-size: 64px; letter-spacing: -.02em; }
 .nba-date-month { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-top: 8px; }
 .nba-live-row .nba-h3 { margin-bottom: 6px; }
-.nba-live-row.is-live .nba-date-day { color: var(--nb-green); }
-.nba-live-now { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--nb-green); margin-bottom: 8px; }
+.nba-live-row.is-live .nba-date-day { color: var(--nb-green-ink); }
+.nba-live-now { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--nb-green-ink); margin-bottom: 8px; }
 .nba-date-sm .nba-date-day { font-size: 52px; }
 
 /* ------------------------------------------------------------------ inbox, help */
@@ -480,7 +481,7 @@ html.nba-reading, html.nba-reading body { overflow: hidden; overscroll-behavior:
 .nba-landing-device svg { flex: none; margin-top: 3px; }
 .nba-landing-inside { grid-area: inside; list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--nb-line); }
 .nba-landing-inside li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--nb-line); }
-.nba-landing-inside svg { flex: none; color: var(--nb-green); margin-top: 2px; }
+.nba-landing-inside svg { flex: none; color: var(--nb-green-ink); margin-top: 2px; }
 .nba-landing-inside strong { display: block; font: 400 19px/1.3 var(--nb-serif); }
 .nba-landing-inside span { display: block; font-size: 14px; color: var(--nb-muted); margin-top: 2px; }
 .nba-landing-new { grid-area: new; margin: 24px 0 0; font-size: 15px; color: var(--nb-muted); }
@@ -537,3 +538,10 @@ html.nba-reading, html.nba-reading body { overflow: hidden; overscroll-behavior:
   .nba-lesson-video > .nba-player .nba-player-frame { aspect-ratio: auto; height: calc(100vh - 20px); height: calc(100dvh - 20px); }
 }
 .nba-reader.is-zoomed .nba-rd-endpill { display: none; }
+/* YouTube lessons: the video's picture with a play button until the player is ready. */
+.nba-yt-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: #1d241f; cursor: pointer; }
+.nba-yt-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nba-yt-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: rgba(29, 36, 31, .78); color: #fff; display: flex; align-items: center; justify-content: center; padding-left: 4px; transition: transform .15s ease, background .15s ease; }
+.nba-yt-poster:hover .nba-yt-play { transform: scale(1.06); background: rgba(29, 36, 31, .9); }
+.nba-yt-poster.is-loading .nba-yt-play { animation: nba-pulse 1s ease-in-out infinite; }
+@keyframes nba-pulse { 50% { opacity: .55; } }

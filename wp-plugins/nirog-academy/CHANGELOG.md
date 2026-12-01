@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.1 — 2026-12-01
+
+Lighthouse (mobile) now scores 100 for Performance, Accessibility, Best Practices and SEO on the log-in, Today, programme, lesson, booklet, library and help pages.
+
+- **Search engines:** the public pages (log in, help) may be indexed and have a meta description, canonical address and share preview (WhatsApp/Facebook picture and text). Participant pages need a login, so search engines never see them; they no longer carry a "noindex" rule. Password links, the device screen and notices keep "noindex". While the courses are Closed nothing is indexable.
+- **Accessibility:** darker green for "Done"/"Live" labels and darker grey for lessons that open later (contrast now above 4.5:1); the device link on the log-in page says what it is about.
+- **Faster pages:** minified CSS and JavaScript (readable files still used when WordPress's SCRIPT_DEBUG is on; `tools/build-assets.sh` rebuilds them); the plugin's own files may be cached by browsers for a year (versioned URLs, `assets/.htaccess`); correctly sized logo (WebP) and booklet covers (srcset); the main picture of a page is requested first.
+- **YouTube lessons:** the lesson shows the video's picture with a play button, stored on the site in several sizes; YouTube's player (about 1 MB, with its own cookies) is created only when someone presses play, and starts playing straight away.
+- Referrer policy is now `strict-origin-when-cross-origin`, which YouTube needs to play embedded videos.
+
+
 ## 1.6.0 — 2026-11-30
 
 - **Two booklet readers, chosen per device.** Laptops and computers get the interactive 3D book. Phones, tablets and lighter devices get a simple, fast reader: one page at a time, swiped like photos (the browser does the movement), only nearby pages kept in memory, and the 3D library is never downloaded. Measured on an emulated phone with a 4× slower processor and a 40-page photo booklet: 60 frames per second while swiping, first page in about half a second.

@@ -410,5 +410,12 @@ return [
     'Back' => 'वापस',
     'Magnify' => 'बड़ा करके देखें',
     'Page sound' => 'पेज पलटने की आवाज़',
+    'Log in to Nirog Bhumi Courses: your lessons, weekly booklets and live sessions with the Nirog Bhumi team, in English and Hindi.' => 'Nirog Bhumi Courses में लॉग इन करें: आपके लेसन, हर हफ़्ते की बुकलेट और Nirog Bhumi टीम के साथ लाइव सेशन — हिंदी और अंग्रेज़ी में।',
+    'Short guides to Nirog Bhumi Courses: logging in, your device, lessons, booklets, live sessions and notifications.' => 'Nirog Bhumi Courses की छोटी गाइड: लॉग इन, आपका डिवाइस, लेसन, बुकलेट, लाइव सेशन और सूचनाएँ।',
+    'Your lessons for today, your progress and your next live session.' => 'आज के आपके लेसन, आपकी प्रगति और अगला लाइव सेशन।',
+    'Your booklets, bonus videos and downloads.' => 'आपकी बुकलेट, बोनस वीडियो और डाउनलोड।',
+    'Live sessions with the Nirog Bhumi team: times, how to join and recordings.' => 'Nirog Bhumi टीम के साथ लाइव सेशन: समय, कैसे जुड़ें और रिकॉर्डिंग।',
+    'Nirog Bhumi Courses: lessons, booklets and live sessions for your programme.' => 'Nirog Bhumi Courses: आपके programme के लेसन, बुकलेट और लाइव सेशन।',
+    'Play: %s' => 'चलाएँ: %s',
   ],
 ];

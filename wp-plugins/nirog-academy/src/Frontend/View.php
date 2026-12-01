@@ -1,6 +1,8 @@
 <?php
 namespace NirogBhumi\Academy\Frontend;
 
+use NirogBhumi\Academy\Support\I18n;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -70,21 +72,69 @@ final class View {
       'view' => $view,
       'content' => $content,
       'bare' => false, // true = no navigation (login, set password)
+      'description' => '',
     ], $shell);
-    self::send_headers();
+    $shell = array_merge($shell, self::seo($view, $vars, (string) $shell['description']));
+    self::send_headers((bool) $shell['noindex']);
     echo self::capture('layout', $shell); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates escape their own output.
     exit;
   }
 
-  public static function send_headers(): void {
+  /**
+   * Search engines: the public front door (log in) and the help guides may
+   * be indexed, with a description, a canonical address and a share preview.
+   * Pages that must never appear in search (password links, the device
+   * screen, notices such as "not found") say noindex. Participant pages need
+   * a login, so search engines never see them; they carry no robots rule.
+   *
+   * @return array{noindex: bool, index: bool, description: string, canonical: string, og_image: string}
+   */
+  public static function seo(string $view, array $vars, string $description): array {
+    $public = ['login', 'help', 'help-article'];
+    $never = ['set-password', 'forgot', 'logout', 'notice', 'device'];
+    $index = in_array($view, $public, true) && !(nba()->settings->get('launch_mode') === 'closed');
+    $noindex = in_array($view, $never, true) || (in_array($view, $public, true) && !$index);
+    if ($description === '') {
+      $description = match ($view) {
+        'login' => __('Log in to Nirog Bhumi Courses: your lessons, weekly booklets and live sessions with the Nirog Bhumi team, in English and Hindi.', 'nirog-academy'),
+        'help' => __('Short guides to Nirog Bhumi Courses: logging in, your device, lessons, booklets, live sessions and notifications.', 'nirog-academy'),
+        'help-article' => (string) ($vars['doc']['summary'] ?? ''),
+        'dashboard' => __('Your lessons for today, your progress and your next live session.', 'nirog-academy'),
+        'programme' => isset($vars['programme']) ? I18n::field((int) $vars['programme']->ID, 'summary') : '',
+        'lesson' => isset($vars['lesson']) ? I18n::field((int) $vars['lesson']->ID, 'summary') : '',
+        'library' => __('Your booklets, bonus videos and downloads.', 'nirog-academy'),
+        'live', 'live-session' => __('Live sessions with the Nirog Bhumi team: times, how to join and recordings.', 'nirog-academy'),
+        default => __('Nirog Bhumi Courses: lessons, booklets and live sessions for your programme.', 'nirog-academy'),
+      };
+    }
+    $description = trim(wp_strip_all_tags($description)) ?: __('Nirog Bhumi Courses: lessons, booklets and live sessions for your programme.', 'nirog-academy');
+    $canonical = '';
+    if ($index) {
+      $canonical = $view === 'login' ? Router::url('login') : ($view === 'help-article' && !empty($vars['doc']['slug']) ? Router::url('help/' . $vars['doc']['slug']) : Router::url('help'));
+    }
+    return [
+      'noindex' => $noindex,
+      'index' => $index,
+      'description' => (string) apply_filters('nba_meta_description', wp_html_excerpt($description, 158, '…'), $view),
+      'canonical' => $canonical,
+      'og_image' => $view === 'login' ? (string) apply_filters('nba_landing_image', (string) nba()->settings->get('landing_image') ?: NBA_URL . 'assets/img/landing.jpg?ver=' . NBA_VERSION) : '',
+    ];
+  }
+
+  public static function send_headers(bool $noindex = true): void {
     if (headers_sent()) {
       return;
     }
     nocache_headers();
     header('X-Frame-Options: SAMEORIGIN');
     header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: same-origin');
-    header('X-Robots-Tag: noindex, nofollow');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
+    if ($noindex) {
+      header('X-Robots-Tag: noindex, nofollow');
+    } else {
+      header_remove('X-Robots-Tag');
+    }
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
   }
 
@@ -149,6 +199,40 @@ final class View {
       $url = get_stylesheet_directory_uri() . '/assets/img/nirog-bhumi-logo.png';
     }
     return (string) apply_filters('nba_logo_url', $url);
+  }
+
+  /** @var array<int, array{src: string, srcset: string, sizes: string}> */
+  private static array $preload = [];
+
+  /**
+   * Ask the browser to fetch the page's main picture straight away (printed
+   * in <head>; templates are rendered before the page shell).
+   */
+  public static function preload_image(int $attachment_id, string $size, string $sizes): void {
+    $src = (string) wp_get_attachment_image_url($attachment_id, $size);
+    if ($src) {
+      self::$preload[] = ['src' => $src, 'srcset' => (string) wp_get_attachment_image_srcset($attachment_id, $size), 'sizes' => $sizes];
+    }
+  }
+
+  public static function print_preloads(): void {
+    foreach (self::$preload as $p) {
+      echo '<link rel="preload" as="image" href="' . esc_url($p['src']) . '"' . ($p['srcset'] ? ' imagesrcset="' . esc_attr($p['srcset']) . '" imagesizes="' . esc_attr($p['sizes']) . '"' : '') . ' fetchpriority="high">' . "\n";
+    }
+  }
+
+  /**
+   * The logo at the size it is shown (26 px high): the site's custom logo
+   * with its own smaller sizes, or the Nirog Bhumi logo in 1× and 2× WebP.
+   */
+  public static function logo_img(): string {
+    $custom = (int) get_theme_mod('custom_logo');
+    if ($custom && apply_filters('nba_use_custom_logo', true)) {
+      return (string) wp_get_attachment_image($custom, 'medium', false, ['alt' => 'Nirog Bhumi', 'sizes' => '(max-width: 820px) 141px, 113px', 'loading' => 'eager', 'decoding' => 'async', 'fetchpriority' => 'high', 'style' => 'height:26px;width:auto']);
+    }
+    $u = static fn(string $f): string => esc_url(NBA_URL . 'assets/img/' . $f . '?ver=' . NBA_VERSION);
+    return '<picture><source type="image/webp" srcset="' . $u('logo-144.webp') . ' 1x, ' . $u('logo.webp') . ' 2x">'
+      . '<img src="' . $u('logo-144.png') . '" srcset="' . $u('logo-144.png') . ' 1x, ' . $u('logo.png') . ' 2x" alt="Nirog Bhumi" width="113" height="26" decoding="async"></picture>';
   }
 
   public static function lang_switch_url(string $locale): string {

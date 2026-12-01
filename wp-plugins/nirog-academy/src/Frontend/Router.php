@@ -73,16 +73,27 @@ final class Router {
    * never changes how the rest of the site looks).
    */
   public static function head(): void {
-    echo '<link rel="stylesheet" href="' . esc_url(NBA_URL . 'assets/css/academy.css?ver=' . NBA_VERSION) . '">' . "\n";
+    View::print_preloads();
+    echo '<link rel="stylesheet" href="' . esc_url(self::asset('css/academy.css')) . '">' . "\n";
     if (function_exists('wp_site_icon')) {
       wp_site_icon();
     }
   }
 
+  /**
+   * URL of a participant asset: the minified copy unless SCRIPT_DEBUG is on.
+   * Versioned, so browsers may keep it for a year (see assets/.htaccess).
+   */
+  public static function asset(string $path): string {
+    $min = preg_replace('/\.(js|css)$/', '.min.$1', $path);
+    $use = (!defined('SCRIPT_DEBUG') || !SCRIPT_DEBUG) && is_readable(NBA_DIR . 'assets/' . $min) ? $min : $path;
+    return NBA_URL . 'assets/' . $use . '?ver=' . NBA_VERSION;
+  }
+
   /** Printed before </body>. */
   public static function foot(): void {
     echo '<script>var NBA = ' . wp_json_encode(self::script_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . ';</script>' . "\n";
-    echo '<script src="' . esc_url(NBA_URL . 'assets/js/academy.js?ver=' . NBA_VERSION) . '"></script>' . "\n";
+    echo '<script src="' . esc_url(self::asset('js/academy.js')) . '" defer></script>' . "\n";
   }
 
   /** @return array<string,mixed> */
@@ -93,7 +104,7 @@ final class Router {
       'hls' => NBA_URL . 'assets/vendor/hls.light.min.js?ver=1.5.20',
       'pdfjs' => NBA_URL . 'assets/vendor/pdfjs/pdf.min.js?ver=4.10.38',
       'pdfWorker' => NBA_URL . 'assets/vendor/pdfjs/pdf.worker.min.js?ver=4.10.38',
-      'book3d' => NBA_URL . 'assets/js/book3d.js?ver=' . NBA_VERSION,
+      'book3d' => self::asset('js/book3d.js'),
       'watermark' => self::watermark_text(),
       'i18n' => [
         'saved' => __('Saved', 'nirog-academy'),

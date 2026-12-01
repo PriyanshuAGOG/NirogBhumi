@@ -374,6 +374,7 @@ final class StudioRoutes {
         }
         if ($info) {
           update_post_meta($id, '_nba_thumb_url', esc_url_raw($info['thumb']));
+          \NirogBhumi\Academy\Media\YouTubeThumb::ensure((int) $id);
         }
       } else {
         update_post_meta($id, '_nba_external_url', esc_url_raw($url));

@@ -374,6 +374,7 @@ final class Demo {
     update_post_meta($id, '_nba_provider', 'youtube');
     update_post_meta($id, '_nba_youtube_id', $yt);
     update_post_meta($id, '_nba_duration_sec', $seconds);
+    // Its picture is stored by the background job (and removed with the demo).
     $t['posts'][] = $id;
     return $made[$yt] = $id;
   }
@@ -484,6 +485,8 @@ final class Demo {
     }
     foreach ($posts as $id) {
       if (get_post_type($id) === PostTypes::MEDIA) {
+        $thumb = (int) get_post_meta($id, \NirogBhumi\Academy\Media\YouTubeThumb::META, true);
+        if ($thumb) { wp_delete_attachment($thumb, true); }
         $key = (string) get_post_meta($id, '_nba_key_file', true);
         if ($key && ($key_path = Storage::resolve('keys', $key))) {
           wp_delete_file($key_path);

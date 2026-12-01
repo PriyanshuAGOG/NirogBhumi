@@ -20,7 +20,12 @@ $week = $week ?? 0;
 $hero = !empty($hero);
 $locked = $state['state'] === 'locked';
 $pages = (int) get_post_meta($lesson, '_nba_pages', true);
-$cover = (string) wp_get_attachment_image_url((int) get_post_meta($lesson, '_nba_cover_id', true), $hero ? 'large' : 'medium_large');
+$cover_id = (int) get_post_meta($lesson, '_nba_cover_id', true);
+// Small sizes for the shelf, larger for the booklet page; the browser picks
+// from srcset by screen density, so phones never download the big file.
+$cover = (string) wp_get_attachment_image_url($cover_id, $hero ? 'medium_large' : 'medium');
+$cover_srcset = $cover_id ? (string) wp_get_attachment_image_srcset($cover_id, $hero ? 'medium_large' : 'medium') : '';
+$cover_sizes = $hero ? '(max-width: 820px) 62vw, 300px' : (!empty($small) ? '132px' : '(max-width: 560px) 42vw, 170px');
 $title = I18n::field($lesson, 'title');
 // Thickness follows the page count, like a real book.
 $thickness = max(10, min(40, (int) round(8 + $pages * 0.6)));
@@ -42,12 +47,12 @@ $meta = array_filter([
     $pages
   ) : '',
 ]);
-$book = static function () use ($cover, $title, $thickness, $hero): void {
+$book = static function () use ($cover, $cover_srcset, $cover_sizes, $title, $thickness, $hero): void {
   ?>
   <span class="nba-b3<?php echo $hero ? ' is-hero' : ''; ?>" style="--b3-depth:<?php echo (int) $thickness; ?>px">
     <span class="nba-b3-obj">
       <span class="nba-b3-front">
-        <?php if ($cover) : ?><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" crossorigin="anonymous"><?php else : ?><span class="nba-b3-plain"><?php echo esc_html($title); ?></span><?php endif; ?>
+        <?php if ($cover) : ?><img src="<?php echo esc_url($cover); ?>"<?php if ($cover_srcset) : ?> srcset="<?php echo esc_attr($cover_srcset); ?>" sizes="<?php echo esc_attr($cover_sizes); ?>"<?php endif; ?> alt="" width="300" height="424" decoding="async" <?php echo $hero ? 'fetchpriority="high"' : 'loading="lazy"'; ?> crossorigin="anonymous"><?php else : ?><span class="nba-b3-plain"><?php echo esc_html($title); ?></span><?php endif; ?>
       </span>
       <span class="nba-b3-spine"><span><?php echo esc_html($title); ?></span></span>
       <span class="nba-b3-edge"></span>

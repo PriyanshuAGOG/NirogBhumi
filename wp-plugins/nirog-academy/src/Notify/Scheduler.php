@@ -73,6 +73,7 @@ final class Scheduler {
   public static function quarter_hourly(): void {
     self::live_reminders();
     self::process_announcements();
+    \NirogBhumi\Academy\Media\YouTubeThumb::fill_missing();
   }
 
   // ------------------------------------------------------------ lessons unlocked
