@@ -243,6 +243,8 @@ final class Studio {
         'status' => $status['message'],
         'used_in' => array_values(array_unique($usage[$m->ID] ?? [])),
         'url' => (string) get_post_meta($m->ID, $provider === 'youtube' ? '_nba_youtube_id' : '_nba_external_url', true),
+        'tracks' => array_map(static fn($t) => ['lang' => $t['lang'], 'label' => $t['label']], \NirogBhumi\Academy\Media\Tracks::all($m->ID)),
+        'audio' => array_map(static fn($t) => $t['label'], \NirogBhumi\Academy\Media\Tracks::audio_languages($m->ID)),
         'thumb' => $provider === 'youtube' ? 'https://i.ytimg.com/vi/' . rawurlencode((string) get_post_meta($m->ID, '_nba_youtube_id', true)) . '/mqdefault.jpg' : '',
       ];
     }

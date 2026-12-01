@@ -55,7 +55,22 @@ final class Routes {
       'methods' => 'POST',
       'permission_callback' => $logged_in,
       'callback' => [self::class, 'note'],
-      'args' => $lesson_arg + ['body' => ['type' => 'string', 'default' => '']],
+      'args' => $lesson_arg + [
+        'body' => ['type' => 'string', 'default' => ''],
+        'marks' => ['type' => ['array', 'null'], 'default' => null, 'items' => ['type' => 'object']],
+      ],
+    ]);
+
+    register_rest_route(self::NS, '/lessons/(?P<id>\d+)/feedback', [
+      'methods' => 'POST',
+      'permission_callback' => $logged_in,
+      'callback' => [self::class, 'feedback'],
+      'args' => $lesson_arg + [
+        'rating' => ['type' => 'integer', 'default' => 0, 'minimum' => 0, 'maximum' => 5],
+        'clear' => ['type' => 'integer', 'default' => 0, 'minimum' => 0, 'maximum' => 3],
+        'improve' => ['type' => 'string', 'default' => ''],
+        'question' => ['type' => 'string', 'default' => ''],
+      ],
     ]);
 
     register_rest_route(self::NS, '/stream/claim', [
@@ -161,8 +176,27 @@ final class Routes {
     if (is_wp_error($programme_id)) {
       return $programme_id;
     }
-    nba()->progress->save_note(get_current_user_id(), $lesson_id, (string) $r['body']);
-    return new \WP_REST_Response(['saved' => true]);
+    $marks = $r['marks'];
+    $notes = nba()->progress->save_note(get_current_user_id(), $lesson_id, (string) $r['body'], is_array($marks) ? $marks : null);
+    return new \WP_REST_Response(['saved' => true, 'notes' => $notes]);
+  }
+
+  public static function feedback(\WP_REST_Request $r): \WP_REST_Response|\WP_Error {
+    $lesson_id = (int) $r['id'];
+    $programme_id = self::guard($lesson_id);
+    if (is_wp_error($programme_id)) {
+      return $programme_id;
+    }
+    if (!RateLimiter::hit('feedback', (string) get_current_user_id(), 30, HOUR_IN_SECONDS)) {
+      return new \WP_Error('nba_rate', __('Please wait a little before sending more.', 'nirog-academy'), ['status' => 429]);
+    }
+    $row = \NirogBhumi\Academy\Progress\Feedback::save(get_current_user_id(), $lesson_id, (int) $programme_id, [
+      'rating' => (int) $r['rating'],
+      'clear' => (int) $r['clear'],
+      'improve' => (string) $r['improve'],
+      'question' => (string) $r['question'],
+    ]);
+    return new \WP_REST_Response(['saved' => true, 'answered' => !empty($row->answered_at)]);
   }
 
   public static function claim(\WP_REST_Request $r): \WP_REST_Response {

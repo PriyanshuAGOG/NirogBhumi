@@ -63,10 +63,11 @@ if [[ $AUDIO_ONLY -eq 1 ]]; then
     -f hls "${COMMON[@]}" -var_stream_map "a:0,name:audio" \
     -hls_segment_filename "$OUT/%v/media.ts" "$OUT/%v/index.m3u8"
 else
-  # Three qualities: 360p for slow mobile data, 540p, and 720p.
+  # Three qualities: 360p for slow mobile data, 540p, and 720p (the short side,
+  # so upright phone videos stay sharp too).
   # Key frames every 2 seconds so the player can switch quality smoothly.
   ffmpeg -hide_banner -loglevel warning -stats -i "$INPUT" \
-    -filter_complex "[0:v]split=3[v1][v2][v3];[v1]scale=-2:360[v360];[v2]scale=-2:540[v540];[v3]scale=-2:720[v720]" \
+    -filter_complex "[0:v]split=3[v1][v2][v3];[v1]scale='if(gt(ih,iw),360,-2)':'if(gt(ih,iw),-2,360)'[v360];[v2]scale='if(gt(ih,iw),540,-2)':'if(gt(ih,iw),-2,540)'[v540];[v3]scale='if(gt(ih,iw),720,-2)':'if(gt(ih,iw),-2,720)'[v720]" \
     -map "[v360]" -map 0:a:0 -map "[v540]" -map 0:a:0 -map "[v720]" -map 0:a:0 \
     -c:v libx264 -preset medium -profile:v main -pix_fmt yuv420p -sc_threshold 0 \
     -force_key_frames "expr:gte(t,n_forced*2)" \
@@ -81,6 +82,12 @@ fi
 
 # ffmpeg leaves temporary files behind with single-file output.
 find "$OUT" -name '*.tmp' -delete
+
+# The picture shown before the video plays (a frame from 3 seconds in).
+if [[ $AUDIO_ONLY -eq 0 ]]; then
+  ffmpeg -hide_banner -loglevel error -y -ss 3 -i "$INPUT" -frames:v 1 \
+    -vf "scale='if(gt(ih,iw),720,-2)':'if(gt(ih,iw),-2,720)'" -q:v 3 "$OUT/poster.jpg" || true
+fi
 
 SIZE="$(du -sh "$OUT" | cut -f1)"
 echo ""

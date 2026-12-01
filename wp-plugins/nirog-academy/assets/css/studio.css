@@ -213,7 +213,7 @@ body.nba-studio-screen #wpfooter { display: none; }
 
 .st-library { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
 .st-table { border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
-.st-table-head, .st-table-row { display: grid; grid-template-columns: minmax(0, 2fr) 110px 90px 150px minmax(0, 1.2fr); gap: 12px; align-items: center; padding: 11px 16px; }
+.st-table-head, .st-table-row { display: grid; grid-template-columns: minmax(0, 2fr) 100px 80px 130px minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 12px; align-items: center; padding: 11px 16px; }
 .st-table-head { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
 .st-table-row { border-bottom: 1px solid #ebe5d8; }
 .st-table-row:last-child { border-bottom: 0; }
@@ -304,3 +304,9 @@ body.nba-studio-screen #wpfooter { display: none; }
 .st-live-row .st-row-title { grid-column: 2; font-weight: 600; white-space: normal; }
 .st-live-row .st-row-meta { grid-column: 2; white-space: normal; }
 .st-live-row .st-live-when { grid-row: span 2; }
+
+.st-tracks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.st-chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; background: #fff; }
+.st-chip button { border: 0; background: none; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; color: #7a6f60; }
+.st-chip-add { cursor: pointer; border-style: dashed; color: #4a5a4d; }
+.st-chip-add:hover { border-color: #314936; }

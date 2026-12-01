@@ -15,6 +15,17 @@ related: admin-enrollments-and-payments
 
 **Courses → Reports** — per programme, how many people started and completed each lesson. A sharp drop between two lessons is worth a look. **Download participant progress (CSV)** exports name, email, phone, batch, status, dates, progress and last activity.
 
+# Questions & feedback
+
+**Courses → Questions & feedback** lists what participants send after lessons: how useful
+it was (1–5), whether it was easy to understand, what could be explained better, and
+questions for the team. Questions waiting for an answer come first, and the menu shows how
+many are waiting; each new question is also emailed to the support address (Settings).
+Type an answer and press *Send answer*: the participant sees it under the lesson and gets a
+notification. Please answer in general terms and do not give individual medical advice
+there. Choose a programme to see the average rating per lesson, and download everything
+as a spreadsheet.
+
 # Participant page
 
 Click any participant name: enrollments, lesson-by-lesson progress, device, and an activity log.

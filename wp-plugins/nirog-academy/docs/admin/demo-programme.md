@@ -21,7 +21,7 @@ The demo programme is a complete, published programme you can click through befo
 
 | Part | What you get |
 | --- | --- |
-| 4 weeks | Recorded lessons from the **Nirog Bhumi YouTube channel** (introduction, yoga and meditation, the four mudras, the craving-cycle meditation, sleep, earthing), one **protected** sample video for comparison, audio practices (a 20-second sample audio), readings with headings, lists and a table, and two weekly booklets |
+| 4 weeks | Recorded lessons from the **Nirog Bhumi YouTube channel** (introduction, yoga and meditation, the four mudras, the craving-cycle meditation, sleep, earthing), one **protected** upright (9:16) sample video made with the AI lesson helper, with a transcript, English and Hindi captions and a Hindi AI voice (the narration is a sample voice, not your teacher), audio practices (a 20-second sample audio), readings with headings, lists and a table, and two weekly booklets |
 | Bonus | A recipes booklet, the Diabetes Freedom Mela, Nirog Bhumi Adventures, a Health Heroes story, and a short reading |
 | Downloads | A daily practice tracker (PDF) on the "Welcome to Nirog Bhumi" lesson |
 | Live sessions | One starting in about 10 minutes (Join is open), a Q&A later this week, a YouTube Live class next Sunday, and the past Diabetes Freedom Mela with its recording. Meeting links open Google Meet; once Google is connected you can replace them with real Meet links in one click |

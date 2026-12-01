@@ -78,7 +78,7 @@ final class Demo {
       $ids = get_posts(['post_type' => PostTypes::MEDIA, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_nba_path', 'meta_value' => $folder]);
       $media[$kind] = (int) ($ids[0] ?? 0);
       if ($media[$kind]) {
-        wp_update_post(['ID' => $media[$kind], 'post_title' => $kind === 'video' ? 'Demo video (16 seconds)' : 'Demo practice audio (20 seconds)']);
+        wp_update_post(['ID' => $media[$kind], 'post_title' => $kind === 'video' ? 'Breath awareness — transcript and Hindi voice (demo)' : 'Demo practice audio (20 seconds)']);
         $t['posts'][] = $media[$kind];
       }
     }
@@ -136,7 +136,7 @@ final class Demo {
         ['video', 'Apana Mudra', 'अपान मुद्रा', 8, 140, '', ['yt' => '5TaSHi39Spw']],
         ['reading', 'A simple rhythm for your day', 'दिन की आसान दिनचर्या', 8, 6, self::rhythm_text()],
         ['video', 'Meditation: breaking the craving cycle', 'ध्यान: बार-बार खाने की इच्छा से छुटकारा', 9, 410, '', ['yt' => 'LOCQ7dC8B2U']],
-        ['video', 'Breath awareness (protected video sample)', 'साँस पर ध्यान (सुरक्षित video का नमूना)', 9, 16, '', ['protected' => true]],
+        ['video', 'Breath awareness (protected video with Hindi voice)', 'साँस पर ध्यान (सुरक्षित video, हिन्दी आवाज़ के साथ)', 9, 104, '', ['protected' => true]],
       ]],
       ['Rest and recovery', 'आराम और रिकवरी', [
         ['video', 'The most ignored medicine for diabetes: sleep', 'डायबिटीज़ की सबसे अनदेखी दवा: नींद', 14, 192, '', ['yt' => 'k9Ykp48GyiQ']],
@@ -344,7 +344,8 @@ final class Demo {
       $meta['_nba_media_id'] = $media[$type] ?? 0;
     }
     if (!empty($opts['protected'])) {
-      $meta['_nba_summary'] = 'Demo of a protected video: encrypted, works only on the participant\'s device, with their name moving over the picture. Your paid lessons can be served this way.';
+      $meta['_nba_summary'] = 'Demo of a protected, upright phone video made with the AI lesson helper: encrypted, with the participant\'s name moving over the picture, a transcript that follows the video, English and Hindi captions, and a choice to listen in English or Hindi (AI voice). The narration is a sample, not a Nirog Bhumi teacher.';
+      $meta['_nba_summary_hi'] = 'AI lesson helper से बना सुरक्षित video का डेमो: लिखित पाठ जो video के साथ चलता है, अंग्रेज़ी और हिन्दी कैप्शन, और अंग्रेज़ी या हिन्दी में सुनने का विकल्प (AI आवाज़)।';
     }
     if (!empty($opts['category'])) {
       $meta['_nba_category'] = $opts['category'];
@@ -461,6 +462,7 @@ final class Demo {
     }
     foreach ($lessons as $id) {
       $wpdb->delete(Installer::table('notes'), ['lesson_id' => $id]);
+      $wpdb->delete(Installer::table('feedback'), ['lesson_id' => $id]);
     }
     foreach ($sessions as $id) {
       $wpdb->delete(Installer::table('attendance'), ['session_id' => $id]);
@@ -469,7 +471,7 @@ final class Demo {
       if (!self::is_demo_user($user_id)) {
         continue; // Never delete a real account.
       }
-      foreach (['progress', 'devices', 'device_requests', 'notifications', 'notes', 'acknowledgements', 'attendance', 'enrollments'] as $table) {
+      foreach (['progress', 'devices', 'device_requests', 'notifications', 'notes', 'feedback', 'acknowledgements', 'attendance', 'enrollments'] as $table) {
         $wpdb->delete(Installer::table($table), ['user_id' => $user_id]);
       }
       wp_delete_user($user_id);

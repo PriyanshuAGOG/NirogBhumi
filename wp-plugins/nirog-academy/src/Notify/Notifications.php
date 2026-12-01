@@ -26,6 +26,7 @@ final class Notifications {
     add_action('nba_device_request_created', [$this, 'on_device_request'], 10, 2);
     add_action('nba_device_request_decided', [$this, 'on_device_request_decided'], 10, 3);
     add_action('nba_programme_completed', [$this, 'on_programme_completed'], 10, 2);
+    add_action('nba_feedback_question', [$this, 'on_question'], 10, 3);
   }
 
   private function table(): string {
@@ -293,6 +294,27 @@ final class Notifications {
       admin_url('admin.php?page=nba-devices')
     );
     $this->send_raw($to, __('Courses: device change request', 'nirog-academy'), $html);
+  }
+
+  /** A participant asked a question under a lesson: tell the team. */
+  public function on_question(int $user_id, int $lesson_id, string $question): void {
+    $user = get_userdata($user_id);
+    $to = (string) nba()->settings->get('support_email');
+    if (!$user || !is_email($to) || get_user_meta($user_id, 'nba_demo_user', true)) {
+      return;
+    }
+    $html = $this->render_email(
+      __('team', 'nirog-academy'),
+      __('A question under a lesson', 'nirog-academy'),
+      [
+        /* translators: 1: name, 2: lesson title */
+        sprintf(__('%1$s asked about “%2$s”:', 'nirog-academy'), $user->display_name, get_the_title($lesson_id)),
+        wp_trim_words($question, 80),
+      ],
+      __('Answer the question', 'nirog-academy'),
+      admin_url('admin.php?page=nba-feedback')
+    );
+    $this->send_raw($to, __('Courses: a new question', 'nirog-academy'), $html);
   }
 
   public function on_device_request_decided(int $request_id, int $user_id, bool $approved): void {

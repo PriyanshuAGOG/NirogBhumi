@@ -48,6 +48,30 @@ In the Studio's **Video library → Or link a video** you can also add:
 Quickest way: in a video lesson in the Studio, paste the YouTube link into **Or paste a YouTube link** and press **Use**.
 - **External video service** — an HLS or MP4 link from a paid service such as Bunny Stream, if hosting bandwidth becomes a problem. Lessons do not need to change; only the Video Library entry.
 
+# Transcript, captions and a second spoken language
+
+For a transcript, English and Hindi captions and a Hindi (or English) AI voice, use
+**`tools/ai-lesson`** instead of `encode-lesson`. It makes the same kind of protected
+folder, with the languages inside. It runs on your own computer with free models; see
+`tools/ai-lesson/README.md` for installation.
+
+1. `.\lesson-ai.ps1 prepare "video.mp4"`: listens to the video and translates it.
+2. Open `work\<name>\review.csv` in Excel. **A person who knows both languages must read
+   every line**: free translation models still make mistakes that matter (in our tests,
+   "dizzy" became "headache", and "continue for a few more rounds" became "stay at home").
+   Lines with a key word that may be wrong are marked in the *check* column
+   (key words are in `glossary.csv`; add your own).
+3. `.\lesson-ai.ps1 build <name>`: makes the voice and the folder `out\<name>`. Upload and
+   import it as usual.
+
+**Captions only, any video (YouTube too):** in **Course Studio → Video library**, use
+*+ English captions* / *+ हिन्दी captions* on the video's row and choose a `.vtt` or
+`.srt` file. A protected folder may also contain `en.vtt` and `hi.vtt` (or a `subs/`
+folder) before you upload it.
+
+**Upright (9:16) phone videos** are fine: both tools keep them sharp, and lessons show them
+in a tall frame with the study panel beside the video on computers.
+
 # Hosting limits (Hostinger)
 
 - Shared plans limit the **number of files** (inodes). The script writes each quality as one file, so a lesson is only about 8 files.

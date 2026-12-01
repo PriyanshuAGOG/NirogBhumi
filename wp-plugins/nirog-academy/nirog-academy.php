@@ -3,7 +3,7 @@
  * Plugin Name:       Nirog Bhumi Courses
  * Plugin URI:        https://nirogbhumi.com/academy/
  * Description:       Programmes, protected lessons, progress tracking, one-device access and notifications for Nirog Bhumi participants. Sells programmes through WooCommerce.
- * Version:           1.6.1
+ * Version:           1.7.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Nirog Bhumi
@@ -16,8 +16,8 @@
 
 defined('ABSPATH') || exit;
 
-define('NBA_VERSION', '1.6.1');
-define('NBA_DB_VERSION', 3);
+define('NBA_VERSION', '1.7.0');
+define('NBA_DB_VERSION', 4);
 define('NBA_FILE', __FILE__);
 define('NBA_DIR', plugin_dir_path(__FILE__));
 define('NBA_URL', plugin_dir_url(__FILE__));

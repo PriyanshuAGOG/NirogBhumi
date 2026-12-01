@@ -969,6 +969,28 @@
       api('media/' + m.id, { method: 'POST', body: { title: title } }).then(setMedia);
     };
     var sourceLabel = { hls: 'Protected', file: 'Private file', youtube: 'YouTube', external: 'External' };
+    var addTrack = function (m, lang, file) {
+      if (!file) { return; }
+      setError('');
+      var fd = new FormData();
+      fd.append('lang', lang);
+      fd.append('file', file);
+      api('media/' + m.id + '/tracks', { method: 'POST', form: fd }).then(setMedia).catch(function (e) { setError(e.message); });
+    };
+    var removeTrack = function (m, lang) {
+      if (!window.confirm('Remove these captions?')) { return; }
+      api('media/' + m.id + '/tracks/' + lang, { method: 'DELETE' }).then(setMedia).catch(function (e) { setError(e.message); });
+    };
+    var trackCell = function (m) {
+      var have = (m.tracks || []).map(function (t) { return t.lang; });
+      return html`<div className="st-tracks">
+        ${(m.tracks || []).map(function (t) { return html`<span className="st-chip" key=${t.lang}>${t.label}<button type="button" aria-label=${'Remove ' + t.label + ' captions'} onClick=${function () { removeTrack(m, t.lang); }}>×</button></span>`; })}
+        ${(m.audio || []).length ? html`<span className="st-muted">Audio: ${m.audio.join(', ')}</span>` : null}
+        ${['en', 'hi'].filter(function (l) { return have.indexOf(l) === -1; }).map(function (l) {
+          return html`<label className="st-chip st-chip-add" key=${'add' + l} title="Add captions (.vtt or .srt)">+ ${l === 'en' ? 'English' : 'हिन्दी'}<input type="file" accept=".vtt,.srt,text/vtt" hidden onChange=${function (e) { addTrack(m, l, e.target.files[0]); e.target.value = ''; }} /></label>`;
+        })}
+      </div>`;
+    };
 
     return html`<main className="st-page">
       <section className="st-hero st-hero-small">
@@ -984,7 +1006,7 @@
             ${CFG.canImport ? html`<button className="st-btn" disabled=${busy} onClick=${importNow}>${busy ? 'Looking…' : 'Find newly uploaded videos'}</button>` : null}</div>
           ${results ? html`<ul className="st-results">${results.length ? results.map(function (r) { return html`<li key=${r.folder}><code>${r.folder}</code> — ${r.status}${r.message ? ': ' + r.message : ''}</li>`; }) : html`<li>No folders found in the media folder.</li>`}</ul>` : null}
           <div className="st-table">
-            <div className="st-table-head"><span>Title</span><span>Source</span><span>Length</span><span>Status</span><span>Used in</span></div>
+            <div className="st-table-head"><span>Title</span><span>Source</span><span>Length</span><span>Status</span><span>Used in</span><span>Captions</span></div>
             ${media === null ? html`<p className="st-muted">Loading…</p>` : null}
             ${media && !media.length ? html`<p className="st-empty-week">No videos yet. Follow the steps on the right to add your first one.</p>` : null}
             ${(media || []).map(function (m) {
@@ -994,6 +1016,7 @@
                 <span>${minutes(m.duration)}</span>
                 <span className=${m.ok ? 'st-ok' : 'st-warn'}>${m.status}</span>
                 <span className="st-muted">${m.used_in.length ? m.used_in.slice(0, 2).join(', ') + (m.used_in.length > 2 ? ' +' + (m.used_in.length - 2) : '') : 'Not used yet'}</span>
+                ${trackCell(m)}
               </div>`;
             })}
           </div>
@@ -1007,6 +1030,7 @@
             <li>Press <strong>Find newly uploaded videos</strong>.</li>
             <li>Choose the video in any lesson.</li>
           </ol>
+          <p className="st-muted">For a transcript, captions and a Hindi or English voice, use <code>tools/ai-lesson</code> instead of encode-lesson. Captions (.vtt or .srt) can also be added to any video here, YouTube included.</p>
           <a className="st-link" href=${CFG.links.videoHelp}>Step-by-step guide →</a>
 
           <h2 className="st-h2">Or link a video</h2>

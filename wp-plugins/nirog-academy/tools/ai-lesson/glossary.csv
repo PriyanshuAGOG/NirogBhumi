@@ -1,0 +1,30 @@
+# Key words the Hindi translation must get right. The check column in
+# review.csv flags a line when the English word appears but none of the
+# Hindi words do. Add your own: English,Hindi word|another spelling
+English,Hindi
+dizzy,चक्कर
+dizziness,चक्कर
+faint,बेहोश|चक्कर
+thumb,अंगूठ
+dinner,रात
+breakfast,नाश्त
+lunch,दोपहर
+blood sugar,शुगर|शर्करा
+sugar,शुगर|शर्करा|चीनी
+diabetes,मधुमेह|डायबिटीज|डायबिटिज
+insulin,इंसुलिन|इन्सुलिन
+medicine,दवा|दवाई|औषध
+doctor,डॉक्टर|चिकित्सक
+fasting,उपवास|खाली पेट|फास्टिंग
+empty stomach,खाली पेट
+pain,दर्द|पीड़ा
+pregnant,गर्भ
+breathe in,साँस ले|सांस ले|श्वास ले
+breathe out,साँस छोड़|सांस छोड़|श्वास छोड़
+inhale,साँस ले|सांस ले|श्वास
+exhale,साँस छोड़|सांस छोड़|प्रश्वास
+acupressure,एक्यूप्रेशर
+naturopathy,प्राकृतिक चिकित्सा|नेचुरोपैथी
+mudra,मुद्रा
+pranayama,प्राणायाम
+stop,बंद|रोक|रुक

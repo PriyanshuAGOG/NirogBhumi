@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.7.0 — 2026-12-01
+
+A study panel under every lesson, captions and a second spoken language, and better support for upright phone videos.
+
+- **Study panel** under the video, full width, in place of the uneven notes box on the right. Tabs: **Transcript**, **My notes**, **Ask & feedback** and **Downloads**. It is one box, the same on phones and computers.
+- **Transcript** that follows the video: the line being spoken is highlighted and kept in view. Tap a line to jump there (YouTube videos start at that moment). You can search it, choose the language and download it as a text file.
+- **Captions:** a **CC** button under the player. Protected videos use the browser's own captions, so they also show in full screen. YouTube lessons show the site's captions over the video.
+- **Choose the spoken language:** protected videos with two audio languages show *Listen in: English / हिन्दी*. Hindi screens start in Hindi, and the choice is remembered.
+- **Notes pinned to a moment:** "Note at 3:21" saves what to remember with the time; tapping the time plays from there. Free notes stay too (older notes are kept). Notes can be downloaded.
+- **Feedback and questions after each lesson:**
+  - questions: how useful (1–5), easy to understand (yes/partly/no), what could be explained better, and an optional question for the team;
+  - when the video ends, a small invitation appears;
+  - new questions are emailed to the support address;
+  - staff read and answer them under **Courses → Questions & feedback**. That page shows a count of waiting questions, ratings per lesson and a CSV export.
+  - The answer appears under the lesson and as a notification.
+- **Captions in the Studio:** in the video library, add English or Hindi captions (.vtt or .srt) to any video, YouTube included. Files are cleaned to plain text and stay private; participants get them through a signed link with the same access check as the video. Protected video folders may include `en.vtt` / `hi.vtt` (or `subs/`), which are picked up by "Find newly uploaded videos".
+- **AI lesson helper** (`tools/ai-lesson`, runs on your own computer, free and open models that may be used commercially):
+  - Whisper writes the transcript;
+  - MADLAD-400 translates English ↔ Hindi;
+  - Kokoro reads the translation in a Hindi or English voice over the original sound, turned down;
+  - the output is an encrypted folder with both languages and captions.
+  - It stops after translating so a person can check the translation in Excel, with a key-word check (`glossary.csv`), because free translation models still make mistakes that matter in health instructions.
+- **Upright (9:16) videos:**
+  - shown in a tall frame;
+  - on computers, the video sits on the left with the study panel beside it;
+  - `encode-lesson` now sizes qualities by the short side, so upright videos stay sharp (previously a 9:16 video became 202 px wide at "360p").
+- Database version 4 (new feedback table).
+
 ## 1.6.1 — 2026-12-01
 
 Lighthouse (mobile) now scores 100 for Performance, Accessibility, Best Practices and SEO on the log-in, Today, programme, lesson, booklet, library and help pages.

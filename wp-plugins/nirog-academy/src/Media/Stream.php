@@ -84,6 +84,10 @@ final class Stream {
       'type' => $type,
       'duration' => (int) get_post_meta($media_id, '_nba_duration_sec', true),
       'trackable' => $this->trackable($media_id),
+      'tracks' => array_map(fn($t) => ['lang' => $t['lang'], 'label' => $t['label'], 'src' => $this->url('vtt', ['m' => $media_id, 'l' => $lesson_id, 'r' => $t['lang']])], Tracks::all($media_id)),
+      'audio' => $provider === 'hls' ? Tracks::audio_languages($media_id) : [],
+      'aspect' => (float) get_post_meta($media_id, '_nba_aspect', true) ?: ($provider === 'youtube' ? 16 / 9 : 0),
+      'thumb' => (int) get_post_meta($media_id, \NirogBhumi\Academy\Media\YouTubeThumb::META, true),
     ];
     switch ($provider) {
       case 'hls':
@@ -96,7 +100,7 @@ final class Stream {
         return $base + ['kind' => 'file', 'src' => $this->url('file', ['m' => $media_id, 'l' => $lesson_id])];
       case 'youtube':
         $yt = (string) get_post_meta($media_id, '_nba_youtube_id', true);
-        return $yt ? $base + ['kind' => 'youtube', 'yt' => $yt, 'thumb' => (int) get_post_meta($media_id, \NirogBhumi\Academy\Media\YouTubeThumb::META, true), 'src' => 'https://www.youtube-nocookie.com/embed/' . rawurlencode($yt) . '?rel=0&modestbranding=1&playsinline=1'] : null;
+        return $yt ? $base + ['kind' => 'youtube', 'yt' => $yt, 'src' => 'https://www.youtube-nocookie.com/embed/' . rawurlencode($yt) . '?rel=0&modestbranding=1&playsinline=1'] : null;
       case 'external':
         $url = (string) get_post_meta($media_id, '_nba_external_url', true);
         if (!$url) {
@@ -151,7 +155,7 @@ final class Stream {
     $kind = $p['nba_stream'];
     $user_id = get_current_user_id();
 
-    if (!in_array($kind, ['playlist', 'key', 'file', 'res', 'booklet'], true)) {
+    if (!in_array($kind, ['playlist', 'key', 'file', 'res', 'booklet', 'vtt'], true)) {
       $this->fail(404);
     }
     if ((int) $p['e'] < time()) {
@@ -187,6 +191,7 @@ final class Stream {
       'playlist' => $this->send_playlist($media_id, $lesson_id, $p['r']),
       'key' => $this->send_key($media_id),
       'file' => $this->send_media_file($media_id),
+      'vtt' => $this->send_vtt($media_id, $p['r']),
     };
   }
 
@@ -234,6 +239,15 @@ final class Stream {
         $out[] = preg_replace('/URI="[^"]*"/', 'URI="' . $key_url . '"', $trim);
         continue;
       }
+      if (str_starts_with($trim, '#EXT-X-MEDIA') && preg_match('/URI="([^"]+)"/', $trim, $uri)) {
+        // An alternate audio language: its playlist goes through the same check.
+        $child = ($sub !== '' ? $sub . '/' : '') . $uri[1];
+        if (!preg_match('~^[A-Za-z0-9_./-]+\.m3u8$~', $child) || str_contains($child, '..')) {
+          continue;
+        }
+        $out[] = str_replace($uri[0], 'URI="' . $this->url('playlist', ['m' => $media_id, 'l' => $lesson_id, 'r' => $child]) . '"', $trim);
+        continue;
+      }
       if (str_starts_with($trim, '#')) {
         $out[] = $trim;
         continue;
@@ -258,6 +272,22 @@ final class Stream {
     header('Content-Type: application/vnd.apple.mpegurl');
     header('X-Content-Type-Options: nosniff');
     echo implode("\n", $out); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- playlist text built from validated lines.
+    exit;
+  }
+
+  /** Captions file for one language, as plain WebVTT. */
+  private function send_vtt(int $media_id, string $lang): never {
+    $path = Tracks::valid_lang($lang) ? Tracks::path($media_id, $lang) : null;
+    if (!$path) {
+      $this->fail(404);
+    }
+    while (ob_get_level()) {
+      ob_end_clean();
+    }
+    header('Content-Type: text/vtt; charset=utf-8');
+    header('Cache-Control: private, max-age=600');
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
     exit;
   }
 

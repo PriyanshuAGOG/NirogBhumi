@@ -57,6 +57,7 @@ final class Admin {
       ['nba-batches', __('Batches', 'nirog-academy'), 'edit_nba_items', 'batches'],
       ['nba-devices', __('Device Requests', 'nirog-academy'), 'nba_manage_devices', 'devices'],
       ['nba-announcements', __('Announcements', 'nirog-academy'), 'nba_send_announcements', 'announcements'],
+      ['nba-feedback', __('Questions & feedback', 'nirog-academy'), 'nba_view_participants', 'feedback'],
       ['nba-reports', __('Reports', 'nirog-academy'), 'nba_view_reports', 'reports'],
       ['nba-import', __('Import Videos', 'nirog-academy'), 'nba_manage_academy', 'import'],
       ['nba-audit', __('Audit Log', 'nirog-academy'), 'nba_view_audit', 'audit'],
@@ -69,6 +70,12 @@ final class Admin {
         $pending = count(nba()->devices->requests('pending'));
         if ($pending) {
           $title_with_count .= ' <span class="awaiting-mod">' . (int) $pending . '</span>';
+        }
+      }
+      if ($slug === 'nba-feedback') {
+        $waiting = \NirogBhumi\Academy\Progress\Feedback::unanswered();
+        if ($waiting) {
+          $title_with_count .= ' <span class="awaiting-mod">' . (int) $waiting . '</span>';
         }
       }
       if ($slug === 'nba-overview' && !$can_edit) {

@@ -12,7 +12,8 @@ defined('ABSPATH') || exit;
  * For each new folder that holds a master.m3u8:
  *   - moves the encryption key (enc.key) to the private keys/ folder,
  *   - removes ffmpeg's leftover .tmp files,
- *   - reads the total duration from the playlist,
+ *   - reads the total duration and the picture shape from the playlist,
+ *   - registers caption files (en.vtt, hi.vtt …) found in the folder,
  *   - creates a Video Library entry.
  */
 final class Importer {
@@ -65,7 +66,15 @@ final class Importer {
         if (is_file($key_target)) {
           update_post_meta($known[$entry], '_nba_key_file', $key_relative);
         }
-        $results[] = ['folder' => $entry, 'status' => 'exists', 'media_id' => $known[$entry]];
+        // Captions or a new audio language may have been added to the folder later.
+        $tracks = Tracks::scan_folder($known[$entry], $entry);
+        self::poster($known[$entry], $dir);
+        update_post_meta($known[$entry], '_nba_aspect', Tracks::aspect_from_master($dir));
+        $results[] = ['folder' => $entry, 'status' => 'exists', 'media_id' => $known[$entry]] + ($tracks ? ['message' => sprintf(
+          /* translators: %d: number of caption files */
+          _n('%d caption file found.', '%d caption files found.', $tracks, 'nirog-academy'),
+          $tracks
+        )] : []);
         continue;
       }
       if (!is_file($key_target)) {
@@ -86,9 +95,43 @@ final class Importer {
       update_post_meta($media_id, '_nba_path', $entry);
       update_post_meta($media_id, '_nba_key_file', $key_relative);
       update_post_meta($media_id, '_nba_duration_sec', self::duration($dir));
+      update_post_meta($media_id, '_nba_aspect', Tracks::aspect_from_master($dir));
+      Tracks::scan_folder((int) $media_id, $entry);
+      self::poster((int) $media_id, $dir);
       $results[] = ['folder' => $entry, 'status' => 'imported', 'media_id' => (int) $media_id];
     }
     return $results;
+  }
+
+  /**
+   * poster.jpg in the folder (made by the encoding tools) becomes the
+   * picture shown before the video plays, stored in the media library.
+   */
+  private static function poster(int $media_id, string $dir): void {
+    $file = null;
+    foreach (['poster.jpg', 'poster.jpeg', 'poster.webp', 'poster.png'] as $name) {
+      if (is_file($dir . '/' . $name)) {
+        $file = $dir . '/' . $name;
+        break;
+      }
+    }
+    if (!$file) {
+      return;
+    }
+    if (!get_post_meta($media_id, YouTubeThumb::META, true)) {
+      require_once ABSPATH . 'wp-admin/includes/file.php';
+      require_once ABSPATH . 'wp-admin/includes/media.php';
+      require_once ABSPATH . 'wp-admin/includes/image.php';
+      $tmp = wp_tempnam(basename($file));
+      copy($file, $tmp);
+      $id = media_handle_sideload(['name' => sanitize_file_name(basename($dir) . '-' . basename($file)), 'tmp_name' => $tmp], $media_id, get_the_title($media_id));
+      if (is_wp_error($id)) {
+        wp_delete_file($tmp);
+      } else {
+        update_post_meta($media_id, YouTubeThumb::META, (int) $id);
+      }
+    }
+    wp_delete_file($file);
   }
 
   private static function cleanup(string $dir): void {

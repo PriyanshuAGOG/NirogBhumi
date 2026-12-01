@@ -41,9 +41,20 @@ Some booklets have a **Download** button; others can only be read on the course 
 - **Bonus** — extra talks, recipes and recordings, grouped by topic.
 - **Downloads** — charts and worksheets from your lessons.
 
-# Notes
+# Under the video
 
-Every lesson has **My notes**. Only you can see them. They save by themselves.
+Below every lesson is one box with tabs:
+
+- **Transcript**: every word of the video, as text. The line being spoken is highlighted. Tap any line to play from there. Search for a word, or download the whole text. Choose *Read in* English or हिन्दी when both are available.
+- **My notes**: only you can see them. While watching, write in *Note at 3:21* to keep a note with that moment; tap the time later to play from there. There is also space for other notes. Everything saves by itself and can be downloaded.
+- **Ask & feedback**: tell us how useful the lesson was and what we could explain better, and ask our team a question. The answer appears here and you get a notification. For anything urgent about your health, call your doctor.
+- **Downloads**: charts and worksheets for this lesson.
+
+# Captions and language
+
+- **CC** under the video turns captions on and off.
+- **Listen in** (on some videos) lets you hear the lesson in Hindi or English. The second language is an AI voice reading a translation checked by our team; the teacher's own voice stays quietly in the background.
+- Your choices are remembered on this device.
 
 # If this doesn't work
 

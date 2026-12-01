@@ -31,6 +31,8 @@ final class Handlers {
     'google_connect' => 'nba_manage_academy',
     'google_disconnect' => 'nba_manage_academy',
     'live_remind' => 'nba_view_participants',
+    'answer' => 'nba_view_participants',
+    'feedback_export' => 'nba_view_reports',
   ];
 
   public static function dispatch(string $action, string $cap): void {
@@ -224,6 +226,37 @@ final class Handlers {
           $summary['total'],
           $summary['pct'],
           Time::human((string) get_user_meta((int) $row->user_id, 'nba_last_active', true), 'Y-m-d H:i'),
+        ]));
+      }
+      $page++;
+    } while (count($result['rows']) === 200);
+    fclose($out);
+    exit;
+  }
+
+  private static function do_answer(): void {
+    $user_id = (int) self::post('user_id');
+    $lesson_id = (int) self::post('lesson_id');
+    $answer = isset($_POST['answer']) ? sanitize_textarea_field(wp_unslash($_POST['answer'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- verified in dispatch().
+    \NirogBhumi\Academy\Progress\Feedback::answer($user_id, $lesson_id, $answer, get_current_user_id());
+    nba()->audit->log('feedback.answer', $user_id, 'lesson', $lesson_id, []);
+    Admin::redirect('nba-feedback', $answer !== '' ? __('Answer sent. The participant sees it under the lesson and gets a notification.', 'nirog-academy') : __('Answer removed.', 'nirog-academy'), false, ['only' => self::post('only')]);
+  }
+
+  private static function do_feedback_export(): void {
+    nocache_headers();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="lesson-feedback-' . gmdate('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['date', 'name', 'email', 'programme', 'lesson', 'rating', 'easy_to_understand', 'could_be_better', 'question', 'answer']);
+    $page = 1;
+    do {
+      $result = \NirogBhumi\Academy\Progress\Feedback::query(['programme_id' => (int) self::post('programme_id'), 'per_page' => 200, 'page' => $page]);
+      foreach ($result['rows'] as $row) {
+        fputcsv($out, array_map([self::class, 'csv_safe'], [
+          Time::human($row->updated_at, 'Y-m-d'), $row->display_name, $row->user_email, get_the_title((int) $row->programme_id), get_the_title((int) $row->lesson_id),
+          $row->rating ?: '', \NirogBhumi\Academy\Progress\Feedback::CLEAR[(int) $row->clear] ?? '', $row->improve, $row->question, $row->answer,
         ]));
       }
       $page++;

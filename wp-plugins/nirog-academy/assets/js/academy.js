@@ -143,27 +143,31 @@
     if (completeBtn) { completeBtn.remove(); completeBtn = null; }
   }
 
-  /* Notes: autosave after typing stops. */
-  var note = page.querySelector('.nba-note');
-  var noteStatus = page.querySelector('.nba-note-status');
-  if (note) {
-    var timer = null;
-    note.addEventListener('input', function () {
-      clearTimeout(timer);
-      noteStatus.textContent = t('saving');
-      timer = setTimeout(function () {
-        api('lessons/' + lessonId + '/note', { body: note.value }).then(function (r) {
-          noteStatus.textContent = r.ok ? t('saved') : t('error');
-        }).catch(function () { noteStatus.textContent = t('error'); });
-      }, 900);
-    });
-  }
-
   /* Player. */
   var playerEl = page.querySelector('.nba-player');
   var player = playerEl ? JSON.parse(playerEl.dataset.config || '{}') : null;
   var media = playerEl ? playerEl.querySelector('.nba-media') : null;
   var statusEl = playerEl ? playerEl.querySelector('.nba-player-status') : null;
+
+  /*
+   * A small bridge so the study panel (transcript, notes, captions) can read
+   * the time and jump to a moment, whichever player the lesson uses.
+   */
+  var bridge = window.NBAPlayer = {
+    fns: {},
+    on: function (type, fn) { (bridge.fns[type] = bridge.fns[type] || []).push(fn); },
+    emit: function (type, data) { (bridge.fns[type] || []).forEach(function (fn) { fn(data); }); },
+    time: function () { return 0; },
+    seek: function () {},
+    kind: player ? player.kind : '',
+    frame: playerEl ? playerEl.querySelector('.nba-player-frame') : null,
+    media: null,
+    hls: null,
+  };
+  if (document.querySelector('.nba-study') && cfg.study) {
+    var startStudy = function () { loadClassic(cfg.study, 'NBAStudyLoaded').catch(function () {}); };
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', startStudy); } else { startStudy(); }
+  }
 
   function setStatus(msg, isError) {
     if (!statusEl) { return; }
@@ -585,6 +589,8 @@
       loadClassic('https://www.youtube.com/iframe_api', '__nbaNoGlobal').catch(function () {});
     };
     var poster = ytFrame.querySelector('.nba-yt-poster');
+    // Transcript or note pressed before the video started: start it there.
+    bridge.seek = function (to) { player.resume = Math.max(0, to); if (poster && poster.isConnected) { poster.click(); } };
     if (poster) {
       poster.addEventListener('pointerenter', requestYT);
       poster.addEventListener('touchstart', requestYT, { passive: true });
@@ -616,24 +622,27 @@
       yp = new YT.Player(target, {
         host: 'https://www.youtube-nocookie.com',
         videoId: player.yt,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: wantPlay ? 1 : 0, start: player.resume > 5 ? Math.floor(player.resume) : 0, origin: location.origin },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: wantPlay ? 1 : 0, start: player.resume > 5 ? Math.floor(player.resume) : 0, origin: location.origin, cc_load_policy: 0 },
         events: {
           onStateChange: function (e) {
             if (e.data === YT.PlayerState.PLAYING) {
               adapter.paused = false;
               emit('play');
               clearInterval(ticker);
-              ticker = setInterval(function () { emit('timeupdate'); }, 1000);
+              ticker = setInterval(function () { emit('timeupdate'); bridge.emit('time', adapter.currentTime); }, 500);
             } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
               adapter.paused = true;
               clearInterval(ticker);
               emit(e.data === YT.PlayerState.ENDED ? 'ended' : 'pause');
+              bridge.emit(e.data === YT.PlayerState.ENDED ? 'ended' : 'pause');
             }
           },
           onReady: function () { if (wantPlay && yp.playVideo) { yp.playVideo(); } },
           onError: function () { setStatus(t('error'), true); },
         },
       });
+      bridge.time = function () { return adapter.currentTime; };
+      bridge.seek = function (to) { if (yp && yp.seekTo) { yp.seekTo(Math.max(0, to), true); if (yp.playVideo) { yp.playVideo(); } } };
       control = {
         seek: function (d) { if (yp && yp.seekTo) { yp.seekTo(Math.max(0, adapter.currentTime + d), true); } },
         rate: function () { return yp && yp.getPlaybackRate ? yp.getPlaybackRate() : 1; },
@@ -679,6 +688,21 @@
 
   if (media && player && player.src) {
     media.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    bridge.media = media;
+    bridge.time = function () { return media.currentTime || 0; };
+    bridge.seek = function (to) {
+      media.currentTime = Math.max(0, to);
+      if (media.paused) { var pr = media.play(); if (pr && pr.catch) { pr.catch(function () {}); } }
+    };
+    media.addEventListener('timeupdate', function () { bridge.emit('time', media.currentTime); });
+    media.addEventListener('ended', function () { bridge.emit('ended'); });
+    media.addEventListener('loadedmetadata', function () {
+      // Upright (phone) videos get a tall frame.
+      if (media.videoWidth && media.videoHeight) {
+        var watch = page.querySelector('.nba-watch');
+        if (watch) { watch.classList.toggle('is-portrait', media.videoHeight > media.videoWidth); }
+      }
+    });
     control = {
       seek: function (d) { var to = Math.max(0, (media.currentTime || 0) + d); if (isFinite(media.duration)) { to = Math.min(media.duration - 0.5, to); } media.currentTime = to; },
       rate: function () { return media.playbackRate || 1; },
@@ -688,7 +712,7 @@
     var attach = function () {
       if (player.kind === 'hls') {
         var nativeHls = media.canPlayType('application/vnd.apple.mpegurl');
-        return loadScript(cfg.hls).then(function () {
+        return loadScript(player.audio && player.audio.length > 1 && cfg.hlsFull ? cfg.hlsFull : cfg.hls).then(function () {
           if (window.Hls && window.Hls.isSupported()) {
             var hls = new window.Hls({ maxBufferLength: 30, capLevelToPlayerSize: true, startLevel: -1 });
             hls.on(window.Hls.Events.ERROR, function (event, data) {
@@ -701,6 +725,8 @@
             });
             hls.loadSource(player.src);
             hls.attachMedia(media);
+            bridge.hls = hls;
+            bridge.emit('hls', hls);
           } else if (nativeHls) {
             media.src = player.src;
           } else {
@@ -714,7 +740,16 @@
       return Promise.resolve();
     };
 
-    attach().then(function () {
+    // The video library (hls.js) loads once the page has settled, or at once
+    // when someone reaches for the video, so the page itself appears faster.
+    var attached = null;
+    var attachOnce = function () { if (!attached) { attached = attach(); } return attached; };
+    var frameEl = playerEl.querySelector('.nba-player-frame') || playerEl;
+    ['pointerdown', 'touchstart', 'keydown', 'focusin'].forEach(function (type) { frameEl.addEventListener(type, attachOnce, { passive: true, once: true }); });
+    var soon = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(attachOnce, { timeout: 2500 }); };
+    if (player.kind !== 'hls' || player.resume > 5) { attachOnce(); } else if (document.readyState === 'complete') { soon(); } else { window.addEventListener('load', soon); }
+
+    attachOnce().then(function () {
       if (player.resume > 5) {
         var resumeOnce = function () {
           if (media.duration && player.resume < media.duration - 10) { media.currentTime = player.resume; }

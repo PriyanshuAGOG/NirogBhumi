@@ -261,19 +261,68 @@ final class Progress {
 
   // ------------------------------------------------------- notes
 
-  public function note(int $user_id, int $lesson_id): string {
+  /**
+   * A participant's notes on a lesson: free text plus notes pinned to a
+   * moment in the video ("marks"). Older notes were plain text; they load
+   * as the free text.
+   *
+   * @return array{text: string, marks: array<int, array{t: int, x: string}>}
+   */
+  public function notes(int $user_id, int $lesson_id): array {
     global $wpdb;
-    return (string) $wpdb->get_var($wpdb->prepare('SELECT body FROM ' . Installer::table('notes') . ' WHERE user_id = %d AND lesson_id = %d', $user_id, $lesson_id)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    $body = (string) $wpdb->get_var($wpdb->prepare('SELECT body FROM ' . Installer::table('notes') . ' WHERE user_id = %d AND lesson_id = %d', $user_id, $lesson_id)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    return self::decode_notes($body);
   }
 
-  public function save_note(int $user_id, int $lesson_id, string $body): void {
+  /** Free text only (older callers). */
+  public function note(int $user_id, int $lesson_id): string {
+    return $this->notes($user_id, $lesson_id)['text'];
+  }
+
+  /**
+   * @param array<int, mixed>|null $marks Null keeps the existing marks.
+   */
+  public function save_note(int $user_id, int $lesson_id, string $text, ?array $marks = null): array {
     global $wpdb;
-    $body = sanitize_textarea_field(mb_substr($body, 0, 10000));
-    if ($body === '') {
+    $notes = [
+      'text' => sanitize_textarea_field(mb_substr($text, 0, 10000)),
+      'marks' => $marks === null ? $this->notes($user_id, $lesson_id)['marks'] : self::clean_marks($marks),
+    ];
+    if ($notes['text'] === '' && !$notes['marks']) {
       $wpdb->delete(Installer::table('notes'), ['user_id' => $user_id, 'lesson_id' => $lesson_id]);
-      return;
+      return $notes;
     }
+    $body = $notes['marks'] ? (string) wp_json_encode(['v' => 2] + $notes, JSON_UNESCAPED_UNICODE) : $notes['text'];
     $wpdb->replace(Installer::table('notes'), ['user_id' => $user_id, 'lesson_id' => $lesson_id, 'body' => $body, 'updated_at' => Time::now()]);
+    return $notes;
+  }
+
+  /** @return array{text: string, marks: array<int, array{t: int, x: string}>} */
+  public static function decode_notes(string $body): array {
+    if (str_starts_with($body, '{"v":2')) {
+      $data = json_decode($body, true);
+      if (is_array($data)) {
+        return ['text' => (string) ($data['text'] ?? ''), 'marks' => self::clean_marks((array) ($data['marks'] ?? []))];
+      }
+    }
+    return ['text' => $body, 'marks' => []];
+  }
+
+  /** @return array<int, array{t: int, x: string}> */
+  private static function clean_marks(array $marks): array {
+    $out = [];
+    foreach (array_slice($marks, 0, 200) as $m) {
+      if (!is_array($m)) {
+        continue;
+      }
+      $x = sanitize_textarea_field(mb_substr((string) ($m['x'] ?? ''), 0, 1000));
+      if ($x === '') {
+        continue;
+      }
+      $out[] = ['t' => max(0, min(86400, (int) ($m['t'] ?? 0))), 'x' => $x];
+    }
+    usort($out, static fn($a, $b) => $a['t'] <=> $b['t']);
+    return $out;
   }
 
   // ------------------------------------------------------- reports

@@ -399,6 +399,24 @@ final class StudioRoutes {
       }
       return rest_ensure_response(Studio::media_library());
     });
+    // Captions and transcript (.vtt or .srt), one file per language.
+    self::route('/media/(?P<id>\d+)/tracks', 'POST', static function (\WP_REST_Request $r) {
+      $id = (int) $r['id'];
+      if (get_post_type($id) !== PostTypes::MEDIA) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      $files = $r->get_file_params();
+      $saved = \NirogBhumi\Academy\Media\Tracks::save_upload($id, strtolower(sanitize_key((string) $r['lang'])), (array) ($files['file'] ?? []));
+      return is_wp_error($saved) ? $saved : rest_ensure_response(Studio::media_library());
+    });
+    self::route('/media/(?P<id>\d+)/tracks/(?P<lang>[a-z]{2,3})', 'DELETE', static function (\WP_REST_Request $r) {
+      $id = (int) $r['id'];
+      if (get_post_type($id) !== PostTypes::MEDIA) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      \NirogBhumi\Academy\Media\Tracks::remove($id, (string) $r['lang']);
+      return rest_ensure_response(Studio::media_library());
+    });
   }
 
   private static function programme_id(\WP_REST_Request $r): int|\WP_Error {

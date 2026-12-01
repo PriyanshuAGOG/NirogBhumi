@@ -616,6 +616,73 @@ final class Pages {
 
   // ------------------------------------------------------------ reports
 
+  public static function feedback(): void {
+    self::header(__('Questions & feedback', 'nirog-academy'), __('What participants say after each lesson. Questions waiting for an answer come first; your answer appears under the lesson and as a notification.', 'nirog-academy'));
+    $programmes = MetaBoxes::programme_options(true);
+    $pid = isset($_GET['programme_id']) ? absint($_GET['programme_id']) : 0;
+    $only = isset($_GET['only']) ? sanitize_key(wp_unslash($_GET['only'])) : 'unanswered';
+    $paged = max(1, isset($_GET['paged']) ? absint($_GET['paged']) : 1);
+    $filters = ['unanswered' => __('Questions waiting', 'nirog-academy'), 'questions' => __('All questions', 'nirog-academy'), 'low' => __('Low ratings (1–2)', 'nirog-academy'), 'all' => __('Everything', 'nirog-academy')];
+    echo '<form method="get" class="nba-filters"><input type="hidden" name="page" value="nba-feedback">' . self::select('programme_id', $programmes, $pid) . self::select('only', $filters, $only); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    submit_button(__('Show', 'nirog-academy'), 'secondary', '', false);
+    echo '</form>';
+
+    if ($pid) {
+      $stats = \NirogBhumi\Academy\Progress\Feedback::lesson_stats($pid);
+      if ($stats) {
+        echo '<h2>' . esc_html__('Ratings per lesson', 'nirog-academy') . '</h2><table class="widefat striped nba-table"><thead><tr><th>' . esc_html__('Lesson', 'nirog-academy') . '</th><th>' . esc_html__('Responses', 'nirog-academy') . '</th><th>' . esc_html__('Average (1–5)', 'nirog-academy') . '</th><th>' . esc_html__('Found it hard to understand', 'nirog-academy') . '</th></tr></thead><tbody>';
+        foreach (nba()->curriculum->tree($pid)['lessons'] as $lesson_id) {
+          if (!isset($stats[$lesson_id])) {
+            continue;
+          }
+          $st = $stats[$lesson_id];
+          echo '<tr><td>' . esc_html(get_the_title($lesson_id)) . '</td><td>' . (int) $st['count'] . '</td><td>' . esc_html($st['avg'] ? number_format_i18n($st['avg'], 1) : '—') . '</td><td>' . (int) $st['unclear'] . '</td></tr>';
+        }
+        echo '</tbody></table>';
+      }
+    }
+
+    $result = \NirogBhumi\Academy\Progress\Feedback::query(['programme_id' => $pid, 'only' => $only, 'page' => $paged, 'per_page' => 30]);
+    echo '<h2>' . esc_html($filters[$only] ?? $filters['all']) . '</h2>';
+    if (!$result['rows']) {
+      echo '<p>' . esc_html__('Nothing here yet.', 'nirog-academy') . '</p>';
+    }
+    $clear = [1 => __('Yes', 'nirog-academy'), 2 => __('Partly', 'nirog-academy'), 3 => __('No', 'nirog-academy')];
+    foreach ($result['rows'] as $row) {
+      echo '<div class="nba-card" style="max-width:860px;margin:0 0 16px;padding:16px 20px;background:#fff;border:1px solid #dcdcde;border-radius:6px">';
+      echo '<p style="margin:0 0 8px"><strong>' . esc_html(get_the_title((int) $row->lesson_id)) . '</strong> · ' . self::participant_link((int) $row->user_id, (string) $row->display_name) . ' · <span class="description">' . esc_html(Time::human($row->updated_at, 'j M Y, H:i')) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+      $bits = [];
+      if ((int) $row->rating) {
+        /* translators: %d: rating 1-5 */
+        $bits[] = sprintf(__('Useful: %d of 5', 'nirog-academy'), (int) $row->rating);
+      }
+      if (isset($clear[(int) $row->clear])) {
+        $bits[] = __('Easy to understand:', 'nirog-academy') . ' ' . $clear[(int) $row->clear];
+      }
+      if ($bits) {
+        echo '<p style="margin:0 0 8px">' . esc_html(implode(' · ', $bits)) . '</p>';
+      }
+      if ((string) $row->improve !== '') {
+        echo '<p style="margin:0 0 8px"><em>' . esc_html__('Could be better:', 'nirog-academy') . '</em> ' . nl2br(esc_html((string) $row->improve)) . '</p>';
+      }
+      if ((string) $row->question !== '') {
+        echo '<p style="margin:0 0 8px"><strong>' . esc_html__('Question:', 'nirog-academy') . '</strong> ' . nl2br(esc_html((string) $row->question)) . '</p>';
+        self::form('answer', 'nba-feedback');
+        echo '<input type="hidden" name="user_id" value="' . (int) $row->user_id . '"><input type="hidden" name="lesson_id" value="' . (int) $row->lesson_id . '"><input type="hidden" name="only" value="' . esc_attr($only) . '">';
+        echo '<textarea name="answer" rows="3" class="large-text" placeholder="' . esc_attr__('Your answer, in simple words. Please do not give individual medical advice here.', 'nirog-academy') . '">' . esc_textarea((string) $row->answer) . '</textarea>';
+        submit_button($row->answered_at ? __('Update answer', 'nirog-academy') : __('Send answer', 'nirog-academy'), 'primary small', '', false);
+        echo '</form>';
+      }
+      echo '</div>';
+    }
+    self::pagination($result['total'], 30, $paged);
+    self::form('feedback_export');
+    echo '<input type="hidden" name="programme_id" value="' . (int) $pid . '">';
+    submit_button(__('Download all feedback (CSV)', 'nirog-academy'), 'secondary', '', false);
+    echo '</form>';
+    self::footer();
+  }
+
   public static function reports(): void {
     self::header(__('Reports', 'nirog-academy'), __('Where participants are in each programme, and which lessons people stop at.', 'nirog-academy'));
     $programmes = MetaBoxes::programme_options(false);

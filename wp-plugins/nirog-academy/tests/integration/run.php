@@ -266,6 +266,64 @@ $check('live: cancelling tells participants', $told >= 1 && NirogBhumi\Academy\L
 $check('live: cancelling twice does not notify again', NirogBhumi\Academy\Live\LiveSessions::set_cancelled((int) $live, true) === 0);
 $wpdb->delete(Installer::table('attendance'), ['session_id' => (int) $live]);
 
+// ---------------------------------------------------------------- study panel: notes, feedback, captions
+nba()->progress->save_note($u, $l0, 'Plain note');
+$check('notes: plain text still works', nba()->progress->note($u, $l0) === 'Plain note');
+$saved = nba()->progress->save_note($u, $l0, 'Free text', [['t' => 95, 'x' => 'Second'], ['t' => 12, 'x' => 'First <b>bold</b>'], ['t' => 5, 'x' => '']]);
+$n = nba()->progress->notes($u, $l0);
+$check('notes: moments are kept in time order, empty ones dropped', count($n['marks']) === 2 && $n['marks'][0]['t'] === 12 && $n['marks'][1]['x'] === 'Second', wp_json_encode($n['marks'], JSON_UNESCAPED_UNICODE));
+$check('notes: no markup is stored', !str_contains($n['marks'][0]['x'], '<'));
+nba()->progress->save_note($u, $l0, 'Changed text');
+$check('notes: saving text alone keeps the moments', count(nba()->progress->notes($u, $l0)['marks']) === 2 && nba()->progress->note($u, $l0) === 'Changed text');
+nba()->progress->save_note($u, $l0, '', []);
+$check('notes: empty notes are deleted', !$wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Installer::table('notes') . ' WHERE user_id = %d', $u)));
+
+$asked = 0;
+$count_q = static function () use (&$asked): void { $asked++; };
+add_action('nba_feedback_question', $count_q);
+NirogBhumi\Academy\Progress\Feedback::save($u, $l0, $prog, ['rating' => 9, 'clear' => 7, 'improve' => 'Slower please', 'question' => 'After meals?']);
+$fb = NirogBhumi\Academy\Progress\Feedback::get($u, $l0);
+$check('feedback: rating kept between 1 and 5, unknown answers dropped', $fb && (int) $fb->rating === 5 && (int) $fb->clear === 0);
+$check('feedback: a new question tells the team once', $asked === 1);
+NirogBhumi\Academy\Progress\Feedback::save($u, $l0, $prog, ['rating' => 4, 'question' => 'After meals?']);
+$check('feedback: saving again does not re-send the same question', $asked === 1 && (int) NirogBhumi\Academy\Progress\Feedback::get($u, $l0)->rating === 4);
+$check('feedback: waiting question is counted', NirogBhumi\Academy\Progress\Feedback::unanswered() >= 1);
+NirogBhumi\Academy\Progress\Feedback::answer($u, $l0, 'Yes, after 30 minutes.', 1);
+$fb = NirogBhumi\Academy\Progress\Feedback::get($u, $l0);
+$check('feedback: answer is stored and the participant is notified', $fb->answered_at && (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Installer::table('notifications') . " WHERE user_id = %d AND type = 'answer'", $u)) === 1);
+NirogBhumi\Academy\Progress\Feedback::save($u, $l0, $prog, ['question' => 'A different question']);
+$check('feedback: a changed question clears the old answer', !NirogBhumi\Academy\Progress\Feedback::get($u, $l0)->answered_at && $asked === 2);
+remove_action('nba_feedback_question', $count_q);
+$stats = NirogBhumi\Academy\Progress\Feedback::lesson_stats($prog);
+$check('feedback: per-lesson summary', isset($stats[$l0]) && $stats[$l0]['count'] === 1);
+$wpdb->delete(Installer::table('feedback'), ['user_id' => $u]);
+
+$vtt = NirogBhumi\Academy\Media\Tracks::to_vtt("1\r\n00:00:01,000 --> 00:00:04,500\r\n<i>Hello</i> &amp; welcome\r\n\r\n2\r\n00:01:02,000 --> 00:01:05,000\r\nSecond line\r\n");
+$check('captions: SRT becomes clean WebVTT', str_starts_with($vtt, 'WEBVTT') && str_contains($vtt, '00:00:01.000 --> 00:00:04.500') && str_contains($vtt, 'Hello & welcome') && !str_contains($vtt, '<i>'), $vtt);
+$check('captions: text that is not a caption file is refused', NirogBhumi\Academy\Media\Tracks::to_vtt('hello world') === '');
+$media = $post(['post_type' => PostTypes::MEDIA, 'post_title' => 'Captioned'], ['_nba_provider' => 'youtube', '_nba_youtube_id' => 'abcdefghijk']);
+NirogBhumi\Academy\Support\Storage::ensure_directories();
+$rel = 'tracks/' . $media . '/hi.vtt';
+wp_mkdir_p(dirname(NirogBhumi\Academy\Support\Storage::dir('files') . '/' . $rel));
+file_put_contents(NirogBhumi\Academy\Support\Storage::dir('files') . '/' . $rel, $vtt);
+update_post_meta($media, NirogBhumi\Academy\Media\Tracks::META, [['lang' => 'hi', 'area' => 'files', 'file' => $rel], ['lang' => 'en', 'area' => 'files', 'file' => '../../wp-config.php']]);
+$tr = NirogBhumi\Academy\Media\Tracks::all($media);
+$check('captions: only real files inside the private folder are used', count($tr) === 1 && $tr[0]['lang'] === 'hi' && $tr[0]['label'] === 'हिन्दी');
+update_post_meta($l0, '_nba_media_id', $media);
+$cfg = nba()->stream->player_config($l0);
+$check('captions: lesson player gets a signed captions link', $cfg && count($cfg['tracks']) === 1 && str_contains($cfg['tracks'][0]['src'], 'nba_stream=vtt') && str_contains($cfg['tracks'][0]['src'], '&s='));
+NirogBhumi\Academy\Media\Tracks::remove($media, 'hi');
+$check('captions: removing deletes the stored file', !NirogBhumi\Academy\Media\Tracks::all($media) && !is_file(NirogBhumi\Academy\Support\Storage::dir('files') . '/' . $rel));
+delete_post_meta($l0, '_nba_media_id');
+$dir = NirogBhumi\Academy\Support\Storage::dir('media') . '/nba-test-ml';
+wp_mkdir_p($dir);
+file_put_contents($dir . '/master.m3u8', "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"en\",NAME=\"English\",DEFAULT=YES,URI=\"audio-en/index.m3u8\"\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"hi\",NAME=\"Hindi\",URI=\"audio-hi/index.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=360x640,AUDIO=\"aud\"\n360p/index.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2800000,RESOLUTION=720x1280,AUDIO=\"aud\"\n720p/index.m3u8\n");
+$hm = $post(['post_type' => PostTypes::MEDIA, 'post_title' => 'Two languages'], ['_nba_provider' => 'hls', '_nba_path' => 'nba-test-ml']);
+$check('languages: two spoken languages are read from the video', array_column(NirogBhumi\Academy\Media\Tracks::audio_languages($hm), 'lang') === ['en', 'hi']);
+$check('languages: an upright phone video is recognised', NirogBhumi\Academy\Media\Tracks::aspect_from_master($dir) === 0.5625);
+array_map('unlink', glob($dir . '/*'));
+rmdir($dir);
+
 // ---------------------------------------------------------------- cleanup
 foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('enrollments'), ['user_id' => $id]);
@@ -273,6 +331,8 @@ foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('devices'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('notifications'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('acknowledgements'), ['user_id' => $id]);
+  $wpdb->delete(Installer::table('notes'), ['user_id' => $id]);
+  $wpdb->delete(Installer::table('feedback'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('audit_log'), ['subject_user_id' => $id]);
   require_once ABSPATH . 'wp-admin/includes/user.php';
   wp_delete_user($id);
