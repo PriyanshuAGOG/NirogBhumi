@@ -469,5 +469,13 @@ return [
     'Captions off' => 'कैप्शन बंद',
     'Please wait a little before sending more.' => 'थोड़ी देर बाद फिर भेजें।',
     'Our team answered your question on “%s”' => '“%s” पर आपके सवाल का जवाब हमारी टीम ने दिया है',
+    'Getting started' => 'शुरुआत',
+    'Lessons and progress' => 'लेसन और प्रगति',
+    'Live sessions and messages' => 'लाइव सेशन और संदेश',
+    'If something does not work' => 'अगर कुछ काम न करे',
+    'More help' => 'और मदद',
+    'More in this section' => 'इस हिस्से में और',
+    'Nothing found. Try another word, or write to us below.' => 'कुछ नहीं मिला। कोई दूसरा शब्द लिखकर देखें, या नीचे हमें लिखें।',
+    'Being prepared' => 'तैयार हो रहा है',
   ],
 ];

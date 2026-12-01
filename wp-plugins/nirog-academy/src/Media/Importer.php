@@ -91,16 +91,66 @@ final class Importer {
         $results[] = ['folder' => $entry, 'status' => 'error', 'message' => $media_id->get_error_message()];
         continue;
       }
-      update_post_meta($media_id, '_nba_provider', 'hls');
-      update_post_meta($media_id, '_nba_path', $entry);
-      update_post_meta($media_id, '_nba_key_file', $key_relative);
-      update_post_meta($media_id, '_nba_duration_sec', self::duration($dir));
-      update_post_meta($media_id, '_nba_aspect', Tracks::aspect_from_master($dir));
-      Tracks::scan_folder((int) $media_id, $entry);
-      self::poster((int) $media_id, $dir);
+      self::register((int) $media_id, $entry, $key_relative);
       $results[] = ['folder' => $entry, 'status' => 'imported', 'media_id' => (int) $media_id];
     }
     return $results;
+  }
+
+  /** Make a media entry play the protected folder media/{$entry}. */
+  private static function register(int $media_id, string $entry, string $key_relative): void {
+    $dir = Storage::dir('media') . '/' . $entry;
+    update_post_meta($media_id, '_nba_provider', 'hls');
+    update_post_meta($media_id, '_nba_path', $entry);
+    update_post_meta($media_id, '_nba_key_file', $key_relative);
+    update_post_meta($media_id, '_nba_duration_sec', self::duration($dir));
+    update_post_meta($media_id, '_nba_aspect', Tracks::aspect_from_master($dir));
+    Tracks::scan_folder($media_id, $entry);
+    self::poster($media_id, $dir);
+  }
+
+  /**
+   * A finished folder from the processing computer: move it into the media
+   * area as media/{$entry}, secure its key and attach it to the video entry
+   * that was uploaded. An older folder of the same video is replaced.
+   */
+  public static function attach_folder(int $media_id, string $source_dir, string $entry): true|\WP_Error {
+    Storage::ensure_directories();
+    if (!preg_match('~^[a-z0-9_-]+$~', $entry) || !is_file($source_dir . '/master.m3u8') || !is_file($source_dir . '/enc.key')) {
+      return new \WP_Error('nba_import', __('The processed video is incomplete (no master.m3u8 or key).', 'nirog-academy'));
+    }
+    $target = Storage::dir('media') . '/' . $entry;
+    $old = (string) get_post_meta($media_id, '_nba_path', true);
+    if (is_dir($target)) {
+      self::remove_dir($target);
+    }
+    if (!@rename($source_dir, $target)) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+      return new \WP_Error('nba_import', __('Could not move the processed video into place.', 'nirog-academy'));
+    }
+    self::cleanup($target);
+    $key_relative = $entry . '.key';
+    rename($target . '/enc.key', Storage::dir('keys') . '/' . $key_relative);
+    foreach (glob($target . '/*.key') ?: [] as $stray) {
+      unlink($stray);
+    }
+    delete_post_meta($media_id, Tracks::META);
+    if ($old !== '' && $old !== $entry && is_dir(Storage::dir('media') . '/' . $old)) {
+      self::remove_dir(Storage::dir('media') . '/' . $old);
+    }
+    self::register($media_id, $entry, $key_relative);
+    return true;
+  }
+
+  public static function remove_dir(string $dir): void {
+    if (!is_dir($dir)) {
+      return;
+    }
+    $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) {
+      /** @var \SplFileInfo $f */
+      $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+    }
+    rmdir($dir);
   }
 
   /**

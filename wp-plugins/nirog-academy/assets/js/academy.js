@@ -56,9 +56,16 @@
   if (search) {
     search.addEventListener('input', function () {
       var q = search.value.trim().toLowerCase();
+      var any = false;
       document.querySelectorAll('.nba-help-item').forEach(function (item) {
         item.hidden = q !== '' && item.dataset.search.indexOf(q) === -1;
+        any = any || !item.hidden;
       });
+      document.querySelectorAll('.nba-help-section').forEach(function (sec) {
+        sec.hidden = !sec.querySelector('.nba-help-item:not([hidden])');
+      });
+      var none = document.querySelector('.nba-help-none');
+      if (none) { none.hidden = any; }
     });
   }
 

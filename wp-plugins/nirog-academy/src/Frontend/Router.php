@@ -704,7 +704,7 @@ final class Router {
     $slug = sanitize_title((string) get_query_var('nba_slug'));
     $docs = Docs::participant();
     if ($slug && isset($docs[$slug])) {
-      View::page('help-article', ['doc' => $docs[$slug], 'html' => Docs::render($docs[$slug]['path'])], ['title' => $docs[$slug]['title'], 'bare' => !is_user_logged_in()]);
+      View::page('help-article', ['doc' => $docs[$slug], 'docs' => $docs, 'html' => Docs::html($docs[$slug], static fn(string $s) => self::url('help/' . $s))], ['title' => $docs[$slug]['title'], 'bare' => !is_user_logged_in()]);
     }
     View::page('help', ['docs' => $docs], ['title' => __('Help', 'nirog-academy'), 'bare' => !is_user_logged_in()]);
   }

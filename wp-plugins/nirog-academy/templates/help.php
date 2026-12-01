@@ -17,17 +17,27 @@ $whatsapp = (string) nba()->settings->get('support_whatsapp');
     <h1 class="nba-title"><?php echo wp_kses(__('How can we <em>help</em>?', 'nirog-academy'), ['em' => []]); ?></h1>
     <input type="search" class="nba-help-search" placeholder="<?php esc_attr_e('Search the guides', 'nirog-academy'); ?>" aria-label="<?php esc_attr_e('Search the guides', 'nirog-academy'); ?>">
   </header>
-  <ul class="nba-list">
-    <?php $i = 0; foreach ($docs as $doc) : $i++; ?>
-      <li class="nba-help-item" data-search="<?php echo esc_attr(mb_strtolower($doc['title'] . ' ' . $doc['summary'])); ?>">
-        <a class="nba-list-row" href="<?php echo esc_url(Router::url('help/' . $doc['slug'])); ?>">
-          <span class="nba-item-no"><?php echo esc_html(str_pad((string) $i, 2, '0', STR_PAD_LEFT)); ?></span>
-          <span><span class="nba-h3" style="display:block"><?php echo esc_html($doc['title']); ?></span><p><?php echo esc_html($doc['summary']); ?></p></span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </li>
-    <?php endforeach; ?>
-  </ul>
+  <?php
+  $sections = [];
+  foreach ($docs as $doc) {
+    $sections[$doc['category']][] = $doc;
+  }
+  foreach ($sections as $category => $items) : ?>
+    <section class="nba-help-section">
+      <h2 class="nba-eyebrow nba-help-cat"><?php echo esc_html(\NirogBhumi\Academy\Support\Docs::category_label((string) $category)); ?></h2>
+      <ul class="nba-list">
+        <?php foreach ($items as $doc) : ?>
+          <li class="nba-help-item" data-search="<?php echo esc_attr(mb_strtolower($doc['title'] . ' ' . $doc['summary'] . ' ' . \NirogBhumi\Academy\Support\Docs::plain($doc))); ?>">
+            <a class="nba-list-row nba-help-row" href="<?php echo esc_url(Router::url('help/' . $doc['slug'])); ?>">
+              <span><span class="nba-h3" style="display:block"><?php echo esc_html($doc['title']); ?></span><?php if ($doc['summary']) : ?><p><?php echo esc_html($doc['summary']); ?></p><?php endif; ?></span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </section>
+  <?php endforeach; ?>
+  <p class="nba-muted nba-help-none" hidden><?php esc_html_e('Nothing found. Try another word, or write to us below.', 'nirog-academy'); ?></p>
   <section class="nba-contact">
     <div>
       <h2 class="nba-h2"><?php esc_html_e('Still stuck?', 'nirog-academy'); ?></h2>

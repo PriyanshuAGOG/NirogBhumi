@@ -1,6 +1,9 @@
 <?php
 namespace NirogBhumi\Academy\Rest;
 
+use NirogBhumi\Academy\Media\Jobs;
+use NirogBhumi\Academy\Support\Storage;
+
 use NirogBhumi\Academy\Content\PostTypes;
 use NirogBhumi\Academy\Media\Importer;
 use NirogBhumi\Academy\Studio\Studio;
@@ -399,6 +402,156 @@ final class StudioRoutes {
       }
       return rest_ensure_response(Studio::media_library());
     });
+    // ---- Help centre: guides for participants and the team.
+    $docs = '\NirogBhumi\Academy\Support\Docs';
+    $aud = static fn(\WP_REST_Request $r) => $r['audience'] === 'admin' ? 'admin' : 'participant';
+    self::route('/docs', 'GET', static function () use ($docs) {
+      $list = static fn(string $a) => array_values(array_map(static fn($d) => array_diff_key($d, ['path' => 1]), $docs::collect($a, true)));
+      return rest_ensure_response([
+        'participant' => $list('participant'),
+        'admin' => $list('admin'),
+        'categories' => array_map('array_keys', $docs::CATEGORIES),
+        'helpUrl' => \NirogBhumi\Academy\Frontend\Router::url('help'),
+      ]);
+    });
+    self::route('/docs/(?P<audience>participant|admin)/(?P<slug>[a-z0-9-]+)', 'GET', static function (\WP_REST_Request $r) use ($docs, $aud) {
+      $doc = $docs::source($aud($r), (string) $r['slug']);
+      if (!$doc) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      $link = static fn(string $s) => admin_url('admin.php?page=nirog-academy#/article/' . $s . '/' . $aud($r));
+      unset($doc['path']);
+      return rest_ensure_response($doc + ['html' => $docs::html($docs::collect($aud($r), true)[(string) $r['slug']], $link)]);
+    });
+    self::route('/docs/(?P<audience>participant|admin)', 'POST', static function (\WP_REST_Request $r) use ($docs, $aud) {
+      $saved = $docs::save($aud($r), (string) $r['slug'], (array) $r->get_json_params());
+      if (!is_wp_error($saved)) {
+        nba()->audit->log('doc.saved', 0, 'doc', 0, ['slug' => $saved['slug'] ?? '']);
+        unset($saved['path']);
+      }
+      return is_wp_error($saved) ? $saved : rest_ensure_response($saved);
+    });
+    self::route('/docs/(?P<audience>participant|admin)/(?P<slug>[a-z0-9-]+)', 'DELETE', static function (\WP_REST_Request $r) use ($docs, $aud) {
+      $docs::remove($aud($r), (string) $r['slug']);
+      return rest_ensure_response(['deleted' => true]);
+    });
+    self::route('/docs/(?P<audience>participant|admin)/(?P<slug>[a-z0-9-]+)/hidden', 'POST', static function (\WP_REST_Request $r) use ($docs, $aud) {
+      $docs::set_hidden($aud($r), (string) $r['slug'], (bool) $r['hidden']);
+      return rest_ensure_response(['saved' => true]);
+    });
+    self::route('/docs/preview', 'POST', static fn(\WP_REST_Request $r) => rest_ensure_response(['html' => \NirogBhumi\Academy\Support\Markdown::to_html(wp_kses_post((string) $r['body']))]));
+
+    // ---- Wording: participants' text in English and Hindi.
+    self::route('/wording', 'GET', static fn() => rest_ensure_response(\NirogBhumi\Academy\Support\Wording::catalog()));
+    self::route('/wording', 'POST', static function (\WP_REST_Request $r) {
+      $result = \NirogBhumi\Academy\Support\Wording::save((array) $r['changes']);
+      nba()->audit->log('wording.changed', 0, 'option', 0, ['count' => $result['saved']]);
+      return rest_ensure_response($result);
+    });
+
+    // ---- Uploading a video and following its processing.
+    self::route('/uploads', 'POST', static function (\WP_REST_Request $r) {
+      $id = Jobs::start_upload([
+        'title' => (string) $r['title'], 'name' => (string) $r['name'], 'size' => (int) $r['size'],
+        'lang' => (string) $r['lang'], 'voice' => $r['voice'] === null ? true : (bool) $r['voice'], 'voice_name' => (string) $r['voice_name'],
+      ]);
+      return is_wp_error($id) ? $id : rest_ensure_response(['id' => $id, 'chunk' => Jobs::chunk(), 'received' => 0]);
+    });
+    self::route('/uploads/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $result = Jobs::append($id, (int) $r['offset'], (string) $r->get_body());
+      return is_wp_error($result) ? $result : rest_ensure_response($result);
+    });
+    self::route('/uploads/(?P<id>\d+)/finish', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $result = Jobs::finish_upload($id);
+      return is_wp_error($result) ? $result : rest_ensure_response(Studio::media_library());
+    });
+    self::route('/media/(?P<id>\d+)/transcript', 'GET', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      return rest_ensure_response(['title' => get_the_title($id), 'transcript' => Jobs::transcript($id), 'job' => Jobs::summary($id), 'source' => Jobs::source_path($id) ? add_query_arg('_wpnonce', wp_create_nonce('wp_rest'), rest_url(self::NS . '/studio/media/' . $id . '/source')) : '']);
+    });
+    self::route('/media/(?P<id>\d+)/transcript', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $t = Jobs::edit_transcript($id, (array) $r['edits']);
+      return is_wp_error($t) ? $t : rest_ensure_response(['saved' => true]);
+    });
+    self::route('/media/(?P<id>\d+)/approve', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $job = Jobs::approve($id, ['voice' => (bool) $r['voice'], 'voice_name' => (string) $r['voice_name']]);
+      return is_wp_error($job) ? $job : rest_ensure_response(Studio::media_library());
+    });
+    self::route('/media/(?P<id>\d+)/retry', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $job = Jobs::retry($id);
+      return is_wp_error($job) ? $job : rest_ensure_response(Studio::media_library());
+    });
+    self::route('/media/(?P<id>\d+)/original', 'DELETE', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      Jobs::delete_source($id);
+      return rest_ensure_response(Studio::media_library());
+    });
+    // The uploaded original, so the reviewer can watch while checking. Works in <video src> (nonce in the link).
+    self::route('/media/(?P<id>\d+)/source', 'GET', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $path = Jobs::source_path($id);
+      if (!$path) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      while (ob_get_level()) {
+        ob_end_clean();
+      }
+      Storage::send_file($path, basename($path), true);
+      exit;
+    });
+    self::route('/media/(?P<id>\d+)', 'DELETE', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      if (Studio::media_usage($id)) {
+        return new \WP_Error('nba_in_use', __('This video is used in a lesson. Choose another video in those lessons first.', 'nirog-academy'), ['status' => 409]);
+      }
+      Studio::delete_media($id);
+      return rest_ensure_response(Studio::media_library());
+    });
+    self::route('/worker', 'GET', static fn() => rest_ensure_response(Jobs::worker_status() + ['glossary' => Jobs::glossary(), 'site' => home_url('/')]));
+    self::route('/worker/key', 'POST', static function () {
+      if (!current_user_can('nba_manage_academy')) {
+        return new \WP_Error('nba_forbidden', __('Only an administrator can connect a processing computer.', 'nirog-academy'), ['status' => 403]);
+      }
+      nba()->audit->log('worker.key_created', 0, 'option', 0, []);
+      return rest_ensure_response(['key' => Jobs::new_worker_key()] + Jobs::worker_status());
+    });
+    self::route('/worker/glossary', 'POST', static function (\WP_REST_Request $r) {
+      update_option('nba_glossary', sanitize_textarea_field(mb_substr((string) $r['glossary'], 0, 50000)), false);
+      return rest_ensure_response(['saved' => true]);
+    });
+
     // Captions and transcript (.vtt or .srt), one file per language.
     self::route('/media/(?P<id>\d+)/tracks', 'POST', static function (\WP_REST_Request $r) {
       $id = (int) $r['id'];
@@ -417,6 +570,14 @@ final class StudioRoutes {
       \NirogBhumi\Academy\Media\Tracks::remove($id, (string) $r['lang']);
       return rest_ensure_response(Studio::media_library());
     });
+  }
+
+  private static function media_id(\WP_REST_Request $r): int|\WP_Error {
+    $id = (int) $r['id'];
+    if (get_post_type($id) !== PostTypes::MEDIA) {
+      return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+    }
+    return $id;
   }
 
   private static function programme_id(\WP_REST_Request $r): int|\WP_Error {

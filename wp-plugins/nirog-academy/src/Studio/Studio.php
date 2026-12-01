@@ -220,6 +220,38 @@ final class Studio {
     ];
   }
 
+  /** Titles of lessons that use this video. */
+  public static function media_usage(int $media_id): array {
+    $ids = get_posts([
+      'post_type' => PostTypes::LESSON, 'post_status' => ['publish', 'draft', 'private'], 'numberposts' => -1, 'fields' => 'ids',
+      'meta_query' => ['relation' => 'OR', ['key' => '_nba_media_id', 'value' => $media_id], ['key' => '_nba_media_id_hi', 'value' => $media_id]],
+    ]);
+    return array_map('get_the_title', $ids);
+  }
+
+  /** Delete a video entry with its files (protected folder, key, captions, poster, uploads). */
+  public static function delete_media(int $media_id): void {
+    $folder = (string) get_post_meta($media_id, '_nba_path', true);
+    if ($folder !== '' && preg_match('~^[A-Za-z0-9_-]+$~', $folder)) {
+      \NirogBhumi\Academy\Media\Importer::remove_dir(\NirogBhumi\Academy\Support\Storage::dir('media') . '/' . $folder);
+    }
+    $key = (string) get_post_meta($media_id, '_nba_key_file', true);
+    $key_path = $key !== '' ? \NirogBhumi\Academy\Support\Storage::resolve('keys', $key) : null;
+    if ($key_path) {
+      wp_delete_file($key_path);
+    }
+    foreach (\NirogBhumi\Academy\Media\Tracks::all($media_id) as $t) {
+      \NirogBhumi\Academy\Media\Tracks::remove($media_id, $t['lang']);
+    }
+    $thumb = (int) get_post_meta($media_id, '_nba_thumb_id', true);
+    if ($thumb) {
+      wp_delete_attachment($thumb, true);
+    }
+    \NirogBhumi\Academy\Media\Jobs::forget($media_id);
+    nba()->audit->log('media.deleted', 0, 'media', $media_id, ['title' => get_the_title($media_id)]);
+    wp_delete_post($media_id, true);
+  }
+
   public static function media_library(): array {
     $usage = [];
     foreach (get_posts(['post_type' => PostTypes::LESSON, 'post_status' => ['publish', 'draft'], 'numberposts' => -1, 'fields' => 'ids']) as $lid) {
@@ -233,7 +265,8 @@ final class Studio {
     $out = [];
     foreach (get_posts(['post_type' => PostTypes::MEDIA, 'post_status' => ['publish', 'draft'], 'numberposts' => -1, 'orderby' => 'date', 'order' => 'DESC']) as $m) {
       $provider = (string) get_post_meta($m->ID, '_nba_provider', true) ?: 'hls';
-      $status = $provider === 'hls' ? nba()->stream->hls_status($m->ID) : ['ok' => true, 'message' => __('Ready', 'nirog-academy')];
+      $job = \NirogBhumi\Academy\Media\Jobs::summary($m->ID);
+      $status = $provider === 'upload' ? ['ok' => false, 'message' => __('Being prepared', 'nirog-academy')] : ($provider === 'hls' ? nba()->stream->hls_status($m->ID) : ['ok' => true, 'message' => __('Ready', 'nirog-academy')]);
       $out[] = [
         'id' => $m->ID,
         'title' => $m->post_title,
@@ -243,6 +276,9 @@ final class Studio {
         'status' => $status['message'],
         'used_in' => array_values(array_unique($usage[$m->ID] ?? [])),
         'url' => (string) get_post_meta($m->ID, $provider === 'youtube' ? '_nba_youtube_id' : '_nba_external_url', true),
+        'job' => $job,
+        'created' => get_post_time('U', true, $m),
+        'poster' => (string) wp_get_attachment_image_url((int) get_post_meta($m->ID, '_nba_thumb_id', true), 'medium'),
         'tracks' => array_map(static fn($t) => ['lang' => $t['lang'], 'label' => $t['label']], \NirogBhumi\Academy\Media\Tracks::all($m->ID)),
         'audio' => array_map(static fn($t) => $t['label'], \NirogBhumi\Academy\Media\Tracks::audio_languages($m->ID)),
         'thumb' => $provider === 'youtube' ? 'https://i.ytimg.com/vi/' . rawurlencode((string) get_post_meta($m->ID, '_nba_youtube_id', true)) . '/mqdefault.jpg' : '',

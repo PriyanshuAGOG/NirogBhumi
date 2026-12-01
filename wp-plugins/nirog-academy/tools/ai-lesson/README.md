@@ -55,7 +55,17 @@ The first run sets up the rest and downloads the models (about 15 GB). Use a
 computer with at least 16 GB of memory. An NVIDIA graphics card makes it
 5–10 times faster but is not needed.
 
-## Use
+## Use it with the Course Studio (recommended)
+
+Upload videos in **Course Studio → Videos** and let this computer do the work:
+
+```
+.\lesson-ai.ps1 worker --site https://your-site --key nbw_…
+```
+
+The key comes from **Course Studio → Videos → Processing computer → Create a key**. The website and key are remembered in `worker.json`, so afterwards just run `.\lesson-ai.ps1 worker`. Leave the window open: it checks the website every 20 seconds, transcribes and translates new videos, and after someone has checked the translation in the Studio, makes the voice and the protected video and sends it back. See the team guide "The processing computer".
+
+## Use it on its own
 
 ```
 cd path\to\nirog-academy\tools\ai-lesson

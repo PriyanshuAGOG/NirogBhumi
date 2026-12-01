@@ -49,6 +49,8 @@ final class StudioPage {
     wp_register_script('nba-htm', NBA_URL . 'assets/vendor/htm.umd.js', [], '3.1.1', true);
     wp_register_script('nba-sortable', NBA_URL . 'assets/vendor/sortable.min.js', [], '1.15.6', true);
     wp_enqueue_script('nba-studio', NBA_URL . 'assets/js/studio.js', ['wp-element', 'nba-htm', 'nba-sortable'], NBA_VERSION, true);
+    wp_enqueue_script('nba-studio-videos', NBA_URL . 'assets/js/studio-videos.js', ['nba-studio'], NBA_VERSION, true);
+    wp_enqueue_script('nba-studio-content', NBA_URL . 'assets/js/studio-content.js', ['nba-studio'], NBA_VERSION, true);
     wp_enqueue_style('nba-studio', NBA_URL . 'assets/css/studio.css', [], NBA_VERSION);
 
     $user = wp_get_current_user();
@@ -61,6 +63,9 @@ final class StudioPage {
       'academyUrl' => Router::url(),
       'mediaFolder' => str_replace(wp_normalize_path(ABSPATH), '/', wp_normalize_path(Storage::dir('media'))),
       'canImport' => current_user_can('nba_manage_academy'),
+      'canWorker' => current_user_can('nba_manage_academy'),
+      'waitingQuestions' => \NirogBhumi\Academy\Progress\Feedback::unanswered(),
+      'helpUrl' => Router::url('help'),
       'google' => [
         'connected' => \NirogBhumi\Academy\Live\GoogleMeet::connected(),
         'email' => \NirogBhumi\Academy\Live\GoogleMeet::settings()['email'],
@@ -77,6 +82,8 @@ final class StudioPage {
         'settings' => admin_url('admin.php?page=nba-settings'),
         'videoHelp' => admin_url('admin.php?page=nba-help&doc=prepare-and-upload-videos'),
         'help' => admin_url('admin.php?page=nba-help'),
+        'feedback' => admin_url('admin.php?page=nba-feedback'),
+        'aiGuide' => admin_url('admin.php?page=nirog-academy#/article/processing-computer'),
         'products' => admin_url('edit.php?post_type=product'),
       ],
     ]);

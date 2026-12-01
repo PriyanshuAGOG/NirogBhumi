@@ -324,6 +324,103 @@ $check('languages: an upright phone video is recognised', NirogBhumi\Academy\Med
 array_map('unlink', glob($dir . '/*'));
 rmdir($dir);
 
+// ---------------------------------------------------------------- wording, help centre, uploaded videos
+$old_wording = get_option(NirogBhumi\Academy\Support\Wording::OPTION, []);
+$cat = NirogBhumi\Academy\Support\Wording::catalog();
+$check('wording: participant sentences are listed by screen', count($cat) >= 8 && array_sum(array_map(static fn($g) => count($g['items']), $cat)) > 300);
+$r = NirogBhumi\Academy\Support\Wording::save([
+  ['text' => 'Welcome back', 'lang' => 'en', 'value' => 'Namaste, welcome back'],
+  ['text' => 'Namaste %s,', 'lang' => 'en', 'value' => 'Dear friend,'],
+  ['text' => 'not a real sentence', 'lang' => 'en', 'value' => 'x'],
+]);
+$check('wording: a sentence missing its %s marker is refused', $r['saved'] === 1 && count($r['errors']) === 1, wp_json_encode($r));
+remove_all_filters('gettext_nirog-academy');
+NirogBhumi\Academy\Support\Wording::register();
+$check('wording: the change is used on the pages', __('Welcome back', 'nirog-academy') === 'Namaste, welcome back');
+NirogBhumi\Academy\Support\Wording::save([['text' => 'Welcome back', 'lang' => 'en', 'value' => '']]);
+remove_all_filters('gettext_nirog-academy');
+NirogBhumi\Academy\Support\Wording::register();
+$check('wording: clearing a change brings back the original', __('Welcome back', 'nirog-academy') === 'Welcome back');
+update_option(NirogBhumi\Academy\Support\Wording::OPTION, $old_wording);
+
+$docs = '\NirogBhumi\Academy\Support\Docs';
+$before = count($docs::participant());
+$check('help: built-in guides are grouped in sections', ($docs::participant()['getting-started']['category'] ?? '') === 'Getting started');
+$saved = $docs::save('participant', '', ['title' => 'Test article for the team', 'summary' => 'S', 'category' => 'Getting started', 'body' => "# Hello\n\nSome **text** <script>alert(1)</script>", 'body_hi' => 'नमस्ते']);
+$check('help: a new article appears for participants', isset($docs::participant()[$saved['slug']]) && count($docs::participant()) === $before + 1);
+$check('help: article text is cleaned', !str_contains($docs::html($docs::participant()[$saved['slug']]), '<script'));
+$docs::save('participant', 'getting-started', ['title' => 'Getting started (our version)', 'body' => 'Our own words.']);
+$gs = $docs::participant()['getting-started'];
+$check('help: editing a built-in guide replaces it', $gs['source'] === 'edited' && $gs['title'] === 'Getting started (our version)' && count($docs::participant()) === $before + 1);
+$docs::remove('participant', 'getting-started');
+$check('help: "back to the original" restores the built-in guide', $docs::participant()['getting-started']['source'] === 'builtin');
+$docs::set_hidden('participant', 'faq', true);
+$check('help: a hidden guide is not shown to participants', !isset($docs::participant()['faq']) && isset($docs::collect('participant', true)['faq']));
+$docs::set_hidden('participant', 'faq', false);
+$docs::remove('participant', $saved['slug']);
+$check('help: team guides include the new Studio guides', isset($docs::admin()['processing-computer'], $docs::admin()['upload-and-process-videos'], $docs::admin()['using-the-studio']));
+
+$jobs = '\NirogBhumi\Academy\Media\Jobs';
+$bad = $jobs::start_upload(['name' => 'virus.exe', 'size' => 10]);
+$check('upload: only video files are accepted', is_wp_error($bad));
+$vid = $jobs::start_upload(['title' => 'Test upload', 'name' => 'test.mp4', 'size' => 10]);
+$created_posts[] = $vid;
+$jobs::append($vid, 0, '12345');
+$again = $jobs::append($vid, 0, '12345');
+$check('upload: a repeated piece is not added twice', ($again['received'] ?? 0) === 5);
+$check('upload: unfinished uploads cannot be finished', is_wp_error($jobs::finish_upload($vid)));
+$jobs::append($vid, 5, '67890');
+$jobs::finish_upload($vid);
+$check('upload: finished upload waits for the processing computer', $jobs::get($vid)['state'] === 'waiting' && nba()->stream->player_config(0) === null);
+$key = $jobs::new_worker_key();
+$check('worker: the key is checked, only its fingerprint is stored', $jobs::check_worker_key($key) && !$jobs::check_worker_key($key . 'x') && !str_contains(wp_json_encode(get_option('nba_worker')), $key));
+// Other videos waiting on this site are put back afterwards, untouched.
+$taken = [];
+$take = static function (int $want) use ($jobs, &$taken): ?array {
+  while ($n = $jobs::next()) {
+    if ($n['id'] === $want) {
+      return $n;
+    }
+    $taken[] = $n['id'];
+  }
+  return null;
+};
+$next = $take($vid);
+$check('worker: the next job is the uploaded video, marked as taken', $next && $next['kind'] === 'prepare' && $jobs::get($vid)['state'] === 'transcribing');
+$check('worker: a job is not given out twice', $take($vid) === null);
+foreach ($taken as $other) {
+  $j = get_post_meta($other, $jobs::META, true);
+  $j['state'] = $j['state'] === 'building' ? 'approved' : 'waiting';
+  update_post_meta($other, $jobs::META, $j);
+}
+$taken = [];
+$jobs::submit_transcript($vid, ['source_lang' => 'en', 'targets' => ['hi'], 'segments' => [['start' => 0, 'end' => 3, 'text' => ['en' => 'Hello <b>there</b>.', 'hi' => 'नमस्ते।'], 'words' => []]]]);
+$check('review: the transcript waits for a person', $jobs::get($vid)['state'] === 'review' && $jobs::transcript($vid)['segments'][0]['text']['en'] === 'Hello there.');
+$jobs::edit_transcript($vid, [0 => ['hi' => 'नमस्ते, स्वागत है।']]);
+$check('review: corrections are kept', $jobs::transcript($vid)['segments'][0]['text']['hi'] === 'नमस्ते, स्वागत है।');
+$check('review: captions are made from the checked text', str_contains($jobs::vtt($jobs::transcript($vid), 'hi'), "00:00:00.000 --> 00:00:03.000\nनमस्ते, स्वागत है।"));
+$jobs::approve($vid, ['voice' => false]);
+$next = $take($vid);
+$check('worker: after approval the video is made next', $next && $next['kind'] === 'build' && !$next['options']['voice']);
+foreach ($taken as $other) {
+  $j = get_post_meta($other, $jobs::META, true);
+  $j['state'] = $j['state'] === 'building' ? 'approved' : 'waiting';
+  update_post_meta($other, $jobs::META, $j);
+}
+$check('worker: finished files must have safe names', is_wp_error($jobs::put_file($vid, '../../wp-config.php', 0, 'x')) && is_wp_error($jobs::put_file($vid, 'a.php', 0, 'x')));
+$jobs::put_file($vid, 'master.m3u8', 0, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=640x360\n360p/index.m3u8\n");
+$jobs::put_file($vid, '360p/index.m3u8', 0, "#EXTM3U\n#EXTINF:3.0,\nmedia.ts\n#EXT-X-ENDLIST\n");
+$jobs::put_file($vid, '360p/media.ts', 0, str_repeat('x', 100));
+$jobs::put_file($vid, 'enc.key', 0, str_repeat('k', 16));
+$done = $jobs::done($vid);
+$folder = (string) get_post_meta($vid, '_nba_path', true);
+$check('worker: the finished video is put in place and ready', !is_wp_error($done) && $jobs::get($vid)['state'] === 'ready' && get_post_meta($vid, '_nba_provider', true) === 'hls' && nba()->stream->hls_status($vid)['ok']);
+$check('worker: the key is moved out of the public folder', !is_file(NirogBhumi\Academy\Support\Storage::dir('media') . '/' . $folder . '/enc.key') && is_file(NirogBhumi\Academy\Support\Storage::dir('keys') . '/' . $folder . '.key'));
+$check('worker: captions in both languages are attached', array_column(NirogBhumi\Academy\Media\Tracks::all($vid), 'lang') === ['en', 'hi']);
+NirogBhumi\Academy\Studio\Studio::delete_media($vid);
+$check('videos: deleting removes the files', !is_dir(NirogBhumi\Academy\Support\Storage::dir('media') . '/' . $folder) && !is_dir($jobs::dir($vid)) && !get_post($vid));
+delete_option('nba_worker');
+
 // ---------------------------------------------------------------- cleanup
 foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('enrollments'), ['user_id' => $id]);

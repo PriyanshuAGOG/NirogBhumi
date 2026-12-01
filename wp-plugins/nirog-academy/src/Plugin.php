@@ -73,7 +73,9 @@ final class Plugin {
 
     Installer::maybe_upgrade();
     I18n::register();
+    \NirogBhumi\Academy\Support\Wording::register();
     PostTypes::register();
+    \NirogBhumi\Academy\Support\Docs::register();
     MetaBoxes::register();
     $this->curriculum->register();
     $this->enrollments->register();
@@ -84,6 +86,7 @@ final class Plugin {
     Routes::register();
     \NirogBhumi\Academy\Rest\FastLane::register();
     \NirogBhumi\Academy\Rest\StudioRoutes::register();
+    \NirogBhumi\Academy\Rest\WorkerRoutes::register();
     \NirogBhumi\Academy\Live\GoogleMeet::register();
     Router::register();
     Auth::register();

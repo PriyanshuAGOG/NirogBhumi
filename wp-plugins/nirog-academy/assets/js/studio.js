@@ -146,9 +146,10 @@
   /* ------------------------------------------------------------------ app */
 
   function parseHash() {
-    var m = (window.location.hash || '').match(/^#\/(programme|library)(?:\/(\d+))?(?:\/(\w+))?/);
+    var m = (window.location.hash || '').match(/^#\/([a-z]+)(?:\/([\w-]+))?(?:\/(\w+))?/);
     if (!m) { return { screen: 'home' }; }
-    return { screen: m[1], id: m[2] ? parseInt(m[2], 10) : 0, tab: m[3] || '' };
+    var screen = m[1] === 'library' ? 'videos' : m[1];
+    return { screen: screen, id: m[2] && /^\d+$/.test(m[2]) ? parseInt(m[2], 10) : 0, slug: m[2] || '', tab: m[3] || '' };
   }
 
   function App() {
@@ -161,20 +162,27 @@
     }, []);
     var go = function (hash) { window.location.hash = hash; };
 
+    var screens = window.NBAStudioScreens || {};
+    var on = function (names) { return names.indexOf(route.screen) !== -1 ? 'is-active' : ''; };
+    var body;
+    if (route.screen === 'programme' && route.id) { body = h(ProgrammeEditor, { key: route.id, id: route.id, tab: route.tab || 'weeks', go: go }); }
+    else if (screens[route.screen]) { body = h(screens[route.screen], { key: route.screen + route.slug, route: route, go: go }); }
+    else { body = h(Home, { go: go }); }
+
     return html`<div className="st-app">
       <header className="st-top">
         <a className="st-brand" href="#/">Nirog Bhumi <span>Course Studio</span></a>
-        <nav className="st-top-nav">
-          <a href="#/" className=${route.screen === 'home' || route.screen === 'programme' ? 'is-active' : ''}>Programmes</a>
-          <a href="#/library" className=${route.screen === 'library' ? 'is-active' : ''}>Video library</a>
+        <nav className="st-top-nav" aria-label="Studio">
+          <a href="#/" className=${on(['home', 'programme'])}>Programmes</a>
+          <a href="#/videos" className=${on(['videos', 'video'])}>Videos</a>
+          <a href=${CFG.links.feedback}>Questions${parseInt(CFG.waitingQuestions, 10) ? html` <span className="st-count">${CFG.waitingQuestions}</span>` : null}</a>
+          <a href="#/wording" className=${on(['wording'])}>Wording</a>
+          <a href="#/help" className=${on(['help', 'article'])}>Help centre</a>
           <a href=${CFG.links.enrollments}>Participants</a>
-          <a href=${CFG.links.overview}>Overview</a>
-          <a href=${CFG.links.help}>Guides</a>
+          <a href=${CFG.links.settings}>Settings</a>
         </nav>
       </header>
-      ${route.screen === 'programme' && route.id
-        ? h(ProgrammeEditor, { key: route.id, id: route.id, tab: route.tab || 'weeks', go: go })
-        : route.screen === 'library' ? h(Library, null) : h(Home, { go: go })}
+      ${body}
     </div>`;
   }
 
@@ -945,114 +953,18 @@
     </section>`;
   }
 
-  /* ------------------------------------------------------------------ library */
-
-  function Library() {
-    var ms = useState(null), media = ms[0], setMedia = ms[1];
-    var rs = useState(null), results = rs[0], setResults = rs[1];
-    var bs = useState(false), busy = bs[0], setBusy = bs[1];
-    var es = useState(''), error = es[0], setError = es[1];
-    var fs = useState({ provider: 'youtube', title: '', url: '', duration: '' }), form = fs[0], setForm = fs[1];
-
-    useEffect(function () { api('media').then(setMedia).catch(function (e) { setError(e.message); }); }, []);
-
-    var importNow = function () {
-      setBusy(true); setError('');
-      api('media/import', { method: 'POST' }).then(function (r) { setMedia(r.media); setResults(r.results); }).catch(function (e) { setError(e.message); }).then(function () { setBusy(false); });
-    };
-    var addLink = function (ev) {
-      ev.preventDefault(); setError('');
-      api('media', { method: 'POST', body: form }).then(function (list) { setMedia(list); setForm({ provider: form.provider, title: '', url: '', duration: '' }); }).catch(function (e) { setError(e.message); });
-    };
-    var rename = function (m, title) {
-      if (title === m.title) { return; }
-      api('media/' + m.id, { method: 'POST', body: { title: title } }).then(setMedia);
-    };
-    var sourceLabel = { hls: 'Protected', file: 'Private file', youtube: 'YouTube', external: 'External' };
-    var addTrack = function (m, lang, file) {
-      if (!file) { return; }
-      setError('');
-      var fd = new FormData();
-      fd.append('lang', lang);
-      fd.append('file', file);
-      api('media/' + m.id + '/tracks', { method: 'POST', form: fd }).then(setMedia).catch(function (e) { setError(e.message); });
-    };
-    var removeTrack = function (m, lang) {
-      if (!window.confirm('Remove these captions?')) { return; }
-      api('media/' + m.id + '/tracks/' + lang, { method: 'DELETE' }).then(setMedia).catch(function (e) { setError(e.message); });
-    };
-    var trackCell = function (m) {
-      var have = (m.tracks || []).map(function (t) { return t.lang; });
-      return html`<div className="st-tracks">
-        ${(m.tracks || []).map(function (t) { return html`<span className="st-chip" key=${t.lang}>${t.label}<button type="button" aria-label=${'Remove ' + t.label + ' captions'} onClick=${function () { removeTrack(m, t.lang); }}>×</button></span>`; })}
-        ${(m.audio || []).length ? html`<span className="st-muted">Audio: ${m.audio.join(', ')}</span>` : null}
-        ${['en', 'hi'].filter(function (l) { return have.indexOf(l) === -1; }).map(function (l) {
-          return html`<label className="st-chip st-chip-add" key=${'add' + l} title="Add captions (.vtt or .srt)">+ ${l === 'en' ? 'English' : 'हिन्दी'}<input type="file" accept=".vtt,.srt,text/vtt" hidden onChange=${function (e) { addTrack(m, l, e.target.files[0]); e.target.value = ''; }} /></label>`;
-        })}
-      </div>`;
-    };
-
-    return html`<main className="st-page">
-      <section className="st-hero st-hero-small">
-        <p className="st-eyebrow">All programmes</p>
-        <h1>Video library</h1>
-        <p className="st-lead">Videos here can be used in any lesson, in any programme.</p>
-      </section>
-      ${error ? html`<p className="st-error">${error}</p>` : null}
-
-      <div className="st-library">
-        <section>
-          <div className="st-split-head"><h2 className="st-h2">Videos and audio</h2>
-            ${CFG.canImport ? html`<button className="st-btn" disabled=${busy} onClick=${importNow}>${busy ? 'Looking…' : 'Find newly uploaded videos'}</button>` : null}</div>
-          ${results ? html`<ul className="st-results">${results.length ? results.map(function (r) { return html`<li key=${r.folder}><code>${r.folder}</code> — ${r.status}${r.message ? ': ' + r.message : ''}</li>`; }) : html`<li>No folders found in the media folder.</li>`}</ul>` : null}
-          <div className="st-table">
-            <div className="st-table-head"><span>Title</span><span>Source</span><span>Length</span><span>Status</span><span>Used in</span><span>Captions</span></div>
-            ${media === null ? html`<p className="st-muted">Loading…</p>` : null}
-            ${media && !media.length ? html`<p className="st-empty-week">No videos yet. Follow the steps on the right to add your first one.</p>` : null}
-            ${(media || []).map(function (m) {
-              return html`<div className="st-table-row" key=${m.id}>
-                <input className="st-plain-input" defaultValue=${m.title} onBlur=${function (e) { rename(m, e.target.value); }} aria-label="Video title" />
-                <span>${sourceLabel[m.provider] || m.provider}</span>
-                <span>${minutes(m.duration)}</span>
-                <span className=${m.ok ? 'st-ok' : 'st-warn'}>${m.status}</span>
-                <span className="st-muted">${m.used_in.length ? m.used_in.slice(0, 2).join(', ') + (m.used_in.length > 2 ? ' +' + (m.used_in.length - 2) : '') : 'Not used yet'}</span>
-                ${trackCell(m)}
-              </div>`;
-            })}
-          </div>
-        </section>
-
-        <aside className="st-howto">
-          <h2 className="st-h2">Add a protected video</h2>
-          <ol>
-            <li>On your computer, run <code>encode-lesson</code> on the MP4 (it is in the plugin's <code>tools</code> folder). It creates an encrypted folder.</li>
-            <li>Upload that folder to <code>${CFG.mediaFolder}</code> with Hostinger File Manager.</li>
-            <li>Press <strong>Find newly uploaded videos</strong>.</li>
-            <li>Choose the video in any lesson.</li>
-          </ol>
-          <p className="st-muted">For a transcript, captions and a Hindi or English voice, use <code>tools/ai-lesson</code> instead of encode-lesson. Captions (.vtt or .srt) can also be added to any video here, YouTube included.</p>
-          <a className="st-link" href=${CFG.links.videoHelp}>Step-by-step guide →</a>
-
-          <h2 className="st-h2">Or link a video</h2>
-          <form className="st-stack" onSubmit=${addLink}>
-            <div className="st-seg">
-              ${['youtube', 'external'].map(function (p) { return html`<button type="button" key=${p} className=${form.provider === p ? 'is-on' : ''} onClick=${function () { setForm(Object.assign({}, form, { provider: p })); }}>${p === 'youtube' ? 'YouTube' : 'Video service link'}</button>`; })}
-            </div>
-            <p className="st-muted">${form.provider === 'youtube' ? 'Public or Unlisted YouTube videos play inside the lesson and viewing is tracked. They are not protected: anyone with the link can watch. For paid lessons, prefer protected videos.' : 'An HLS (.m3u8) or MP4 link from a video service such as Bunny Stream.'}</p>
-            ${h(Field, { label: 'Link' }, html`<input value=${form.url} onChange=${function (e) { setForm(Object.assign({}, form, { url: e.target.value })); }} required placeholder=${form.provider === 'youtube' ? 'https://youtu.be/…' : 'https://'} />`)}
-            ${h(Field, { label: 'Title', help: form.provider === 'youtube' ? 'Leave empty to use the title from YouTube.' : null }, html`<input value=${form.title} onChange=${function (e) { setForm(Object.assign({}, form, { title: e.target.value })); }} required=${form.provider !== 'youtube'} />`)}
-            ${form.provider !== 'youtube' ? h(Field, { label: 'Length (minutes)' }, html`<input type="number" min="0" value=${form.duration} onChange=${function (e) { setForm(Object.assign({}, form, { duration: e.target.value })); }} />`) : null}
-            <button className="st-btn" type="submit">Add to library</button>
-          </form>
-        </aside>
-      </div>
-    </main>`;
-  }
-
   /* ------------------------------------------------------------------ mount */
 
-  var root = document.getElementById('nba-studio');
-  if (root) {
-    if (el.createRoot) { el.createRoot(root).render(h(App)); } else { el.render(h(App), root); }
-  }
+  // Shared with the other Studio files (videos, wording, help centre), which
+  // add their screens to window.NBAStudioScreens before the Studio starts.
+  window.NBAStudioKit = { h: h, html: html, el: el, useState: useState, useEffect: useEffect, useRef: useRef, useMemo: useMemo, Fragment: Fragment, CFG: CFG, api: api, Field: Field, Toggle: Toggle, Check: Check, SaveState: SaveState, minutes: minutes };
+  window.NBAStudioScreens = window.NBAStudioScreens || {};
+
+  var mount = function () {
+    var root = document.getElementById('nba-studio');
+    if (root) {
+      if (el.createRoot) { el.createRoot(root).render(h(App)); } else { el.render(h(App), root); }
+    }
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mount); } else { setTimeout(mount, 0); }
 })();

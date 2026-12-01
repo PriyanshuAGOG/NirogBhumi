@@ -1,13 +1,15 @@
 ---
 id: admin-prepare-and-upload-videos
-title: Preparing and uploading videos
-summary: Turning an MP4 into a protected video, uploading it to Hostinger and adding it to a lesson.
+title: Protected video folders made by hand (advanced)
+summary: Making the protected folder on your own computer and uploading it with File Manager. Most videos are simpler to upload in the Studio.
 audience: admin
 order: 30
 last_reviewed: 2026-11-24
 related: admin-create-a-programme, admin-security-and-backups
 ---
 # In short
+
+> The simplest way is now **Course Studio → Videos → Upload a video** (see "Uploading and processing videos"). This guide is for making the protected folder yourself.
 
 Each lesson video is converted **on your computer** into an encrypted format (HLS), uploaded as a folder, then registered with one click. The original MP4 never goes on the website. This is free; it uses your hosting's storage and bandwidth.
 

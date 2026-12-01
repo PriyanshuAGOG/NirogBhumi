@@ -101,7 +101,9 @@ final class Markdown {
         $item = $type === 'ul' ? $m[1] : ($m2[1] ?? '');
         if ($list !== $type) {
           $close_list();
-          $html[] = '<' . $type . '>';
+          // A numbered list that continues after a code block keeps its numbers.
+          $start = $type === 'ol' && preg_match('/^(\d+)[.)]/', $trim, $n) && (int) $n[1] > 1 ? ' start="' . (int) $n[1] . '"' : '';
+          $html[] = '<' . $type . $start . '>';
           $list = $type;
         }
         $html[] = '<li>' . self::inline($item) . '</li>';

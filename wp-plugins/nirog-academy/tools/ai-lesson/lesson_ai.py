@@ -115,7 +115,7 @@ def probe(video: Path) -> dict:
 
 # --------------------------------------------------------------------------- 1. transcribe
 
-def transcribe(video: Path, work: Path, lang: str, model_name: str) -> tuple[str, list[dict]]:
+def transcribe(video: Path, work: Path, lang: str, model_name: str, on_progress=None) -> tuple[str, list[dict]]:
     from faster_whisper import WhisperModel
 
     wav = work / "speech.wav"
@@ -147,6 +147,8 @@ def transcribe(video: Path, work: Path, lang: str, model_name: str) -> tuple[str
         words = [[round(w.start, 2), round(w.end, 2), w.word] for w in (seg.words or [])]
         out.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "src": text, "words": words})
         say(f"  {clock(seg.start)}  {text}")
+        if on_progress and info.duration:
+            on_progress(int(70 * seg.end / info.duration), "Listening to the video")
     spoken = info.language if lang == "auto" else lang
     if spoken not in LANG_NAMES:
         say(f"Note: the video sounds like '{spoken}'. Only Hindi and English get a second language.")
@@ -235,16 +237,19 @@ class Translator:
         return out
 
 
+def parse_glossary(text: str) -> list[tuple[str, list[str]]]:
+    """Lines of: English word,Hindi word|another spelling (# starts a comment)."""
+    rules = []
+    for row in csv.reader(text.lstrip("\ufeff").splitlines()):
+        if len(row) >= 2 and row[0].strip() and not row[0].startswith("#") and row[0].strip().lower() != "english":
+            rules.append((row[0].strip().lower(), [w.strip() for w in row[1].split("|") if w.strip()]))
+    return rules
+
+
 def load_glossary() -> list[tuple[str, list[str]]]:
     """glossary.csv: an English word and the Hindi words that must appear for it."""
     path = HERE / "glossary.csv"
-    rules = []
-    if path.exists():
-        with path.open(encoding="utf-8-sig", newline="") as f:
-            for row in csv.reader(f):
-                if len(row) >= 2 and row[0].strip() and not row[0].startswith("#") and row[0].strip().lower() != "english":
-                    rules.append((row[0].strip().lower(), [w.strip() for w in row[1].split("|") if w.strip()]))
-    return rules
+    return parse_glossary(path.read_text(encoding="utf-8-sig")) if path.exists() else []
 
 
 def check(src_text: str, hi_text: str, rules) -> str:
@@ -332,7 +337,8 @@ def write_captions(work: Path, data: dict) -> None:
     subs.mkdir(exist_ok=True)
     cues = []
     for s in data["segments"]:
-        if s.get("edited_src") or not s.get("words"):
+        edited = s.get("edited_src") or s["text"].get(src, "").strip() != s.get("src", s["text"].get(src, "")).strip()
+        if edited or not s.get("words"):
             cues += cues_from_text(s["start"], s["end"], s["text"][src])
         else:
             cues += cues_from_words(s["words"])
@@ -526,6 +532,28 @@ def write_transcript(work: Path, data: dict) -> None:
 
 # --------------------------------------------------------------------------- commands
 
+def analyse(video: Path, work: Path, name: str, lang: str, to: str, whisper: str, translator: str, rules, on_progress=None) -> dict:
+    """Listen, make sentences, translate, check key words."""
+    info = probe(video)
+    spoken, raw = transcribe(video, work, lang, whisper, on_progress)
+    segs = sentences(raw)
+    targets = [t for t in (to.split(",") if to else (["hi"] if spoken == "en" else ["en"] if spoken == "hi" else [])) if t and t != spoken]
+    tr = Translator(translator)
+    for t in targets:
+        say(f"Translating into {LANG_NAMES.get(t, t)} ({translator})…")
+        if on_progress:
+            on_progress(75, f"Translating into {LANG_NAMES.get(t, t)}")
+        texts = tr([s["src"] for s in segs], spoken, t)
+        for s, x in zip(segs, texts):
+            s.setdefault("text", {spoken: s["src"]})[t] = x
+    for s in segs:
+        s.setdefault("text", {spoken: s["src"]})
+        if "hi" in s["text"] and spoken == "en":
+            s["flag"] = check(s["src"], s["text"]["hi"], rules)
+    return {"video": str(video), "name": name, "source_lang": spoken, "targets": targets,
+            "width": info["width"], "height": info["height"], "duration": info["duration"], "segments": segs}
+
+
 def cmd_prepare(a) -> Path:
     need("ffmpeg")
     need("ffprobe")
@@ -535,23 +563,9 @@ def cmd_prepare(a) -> Path:
     name = a.name or slug(video.stem)
     work = WORK / name
     work.mkdir(parents=True, exist_ok=True)
-    info = probe(video)
-    spoken, raw = transcribe(video, work, a.lang, a.whisper)
-    segs = sentences(raw)
-    targets = [t for t in (a.to.split(",") if a.to else (["hi"] if spoken == "en" else ["en"] if spoken == "hi" else [])) if t and t != spoken]
-    tr = Translator(a.translator)
-    for t in targets:
-        say(f"Translating into {LANG_NAMES.get(t, t)} ({a.translator})…")
-        texts = tr([s["src"] for s in segs], spoken, t)
-        for s, x in zip(segs, texts):
-            s.setdefault("text", {spoken: s["src"]})[t] = x
-    rules = load_glossary()
-    for s in segs:
-        s.setdefault("text", {spoken: s["src"]})
-        if "hi" in s["text"] and spoken == "en":
-            s["flag"] = check(s["src"], s["text"]["hi"], rules)
-    data = {"video": str(video), "name": name, "source_lang": spoken, "targets": targets,
-            "width": info["width"], "height": info["height"], "duration": info["duration"], "segments": segs}
+    data = analyse(video, work, name, a.lang, a.to, a.whisper, a.translator, load_glossary())
+    segs = data["segments"]
+    spoken, targets = data["source_lang"], data["targets"]
     (work / "segments.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     write_captions(work, data)
     write_transcript(work, data)
@@ -594,6 +608,210 @@ def cmd_build(a) -> Path:
     return out
 
 
+# --------------------------------------------------------------------------- worker: work for the website
+
+VERSION = "1.8.0"
+CONFIG = HERE / "worker.json"
+
+
+class Site:
+    """Talks to the Courses website with the key from Course Studio."""
+
+    def __init__(self, url: str, key: str):
+        self.base = url.rstrip("/") + "/wp-json/nirog-academy/v1/worker"
+        self.key = key
+        self.chunk = 8 * 1024 * 1024
+
+    def call(self, method: str, path: str, body=None, raw: bytes | None = None, params: dict | None = None, timeout: int = 120):
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        url = self.base + path + ("?" + urllib.parse.urlencode(params) if params else "")
+        headers = {"X-NBA-Worker": self.key, "User-Agent": f"NirogBhumi-Worker/{VERSION}", "Accept": "application/json"}
+        data = None
+        if raw is not None:
+            data = raw
+            headers["Content-Type"] = "application/octet-stream"
+        elif body is not None:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            headers["Content-Type"] = "application/json; charset=utf-8"
+        last = None
+        for attempt in range(5):
+            try:
+                req = urllib.request.Request(url, data=data, method=method, headers=headers)
+                with urllib.request.urlopen(req, timeout=timeout) as res:
+                    text = res.read().decode("utf-8") if res.status != 204 else ""
+                    return json.loads(text) if text else None
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "replace")[:300]
+                if e.code in (401, 403):
+                    sys.exit("The website refused the key. Make a new key in Course Studio → Videos → Processing computer.")
+                if e.code < 500 and e.code != 429:
+                    raise RuntimeError(f"{method} {path}: HTTP {e.code} {detail}")
+                last = RuntimeError(f"HTTP {e.code} {detail}")
+            except (OSError, ValueError) as e:  # network trouble: wait and try again
+                last = e
+            wait = 5 * (attempt + 1)
+            say(f"  (the website did not answer, trying again in {wait} s)")
+            import time
+            time.sleep(wait)
+        raise RuntimeError(f"{method} {path}: {last}")
+
+    def download(self, job: dict, target: Path) -> Path:
+        import urllib.request
+        size = int(job["source"]["size"])
+        have = target.stat().st_size if target.exists() else 0
+        if have == size:
+            return target
+        if have > size:
+            target.unlink()
+            have = 0
+        say(f"Downloading the original video ({size / 1e6:.0f} MB)…")
+        while have < size:
+            req = urllib.request.Request(f"{self.base}/jobs/{job['id']}/source", headers={
+                "X-NBA-Worker": self.key, "User-Agent": f"NirogBhumi-Worker/{VERSION}", "Range": f"bytes={have}-"})
+            try:
+                with urllib.request.urlopen(req, timeout=120) as res, target.open("ab") as f:
+                    if res.status == 200 and have:
+                        f.truncate(0)
+                        have = 0
+                    while True:
+                        block = res.read(1024 * 1024)
+                        if not block:
+                            break
+                        f.write(block)
+                        have += len(block)
+            except OSError as e:
+                say(f"  download interrupted ({e}); continuing…")
+                import time
+                time.sleep(5)
+                have = target.stat().st_size
+        return target
+
+    def upload_folder(self, job_id: int, folder: Path, on_progress=None) -> None:
+        files = sorted(p for p in folder.rglob("*") if p.is_file())
+        total = sum(p.stat().st_size for p in files) or 1
+        sent = 0
+        for p in files:
+            rel = p.relative_to(folder).as_posix()
+            size = p.stat().st_size
+            offset = 0
+            with p.open("rb") as f:
+                while True:
+                    f.seek(offset)
+                    block = f.read(self.chunk)
+                    res = self.call("POST", f"/jobs/{job_id}/file", raw=block, params={"path": rel, "offset": offset}, timeout=300)
+                    offset = int(res["received"])
+                    if offset >= size and (block or size == 0):
+                        break
+                    if not block:
+                        break
+            sent += size
+            if on_progress:
+                on_progress(int(90 + 10 * sent / total), "Sending the finished video to the website")
+
+
+def run_job(site: Site, job: dict, a) -> None:
+    import time
+    jid = int(job["id"])
+    work = WORK / job["entry"]
+    work.mkdir(parents=True, exist_ok=True)
+    last = [0.0]
+
+    def progress(pct: int, msg: str) -> None:
+        if time.time() - last[0] > 15 or pct >= 100:
+            last[0] = time.time()
+            try:
+                site.call("POST", f"/jobs/{jid}/progress", {"pct": pct, "message": msg})
+            except RuntimeError:
+                pass
+
+    video = work / f"original.{job['source'].get('ext') or 'mp4'}"
+    opts = job.get("options") or {}
+    say("")
+    say(f"== {job['title']} ({'listening and translating' if job['kind'] == 'prepare' else 'making the video'}) ==")
+    progress(1, "Downloading the original video")
+    site.download(job, video)
+    if job["kind"] == "prepare":
+        data = analyse(video, work, job["entry"], opts.get("lang") or "auto", "", a.whisper, a.translator,
+                       parse_glossary(job.get("glossary") or ""), progress)
+        (work / "segments.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        site.call("POST", f"/jobs/{jid}/transcript", {k: data[k] for k in ("source_lang", "targets", "segments", "duration", "width", "height")}, timeout=300)
+        say("Sent. A person now checks the translation in Course Studio → Videos.")
+        return
+    t = job["transcript"]
+    info = probe(video)
+    data = {"video": str(video), "name": job["entry"], "source_lang": t["source_lang"], "targets": t["targets"],
+            "duration": info["duration"], "width": info["width"], "height": info["height"], "segments": t["segments"]}
+    write_captions(work, data)
+    write_transcript(work, data)
+    voices = {}
+    if opts.get("voice", True):
+        for lang in data["targets"]:
+            if lang in KOKORO_LANG:
+                progress(10, f"Making the {LANG_NAMES.get(lang, lang)} voice")
+                voices[lang] = synthesize(work, data, lang, opts.get("voice_name") or DEFAULT_VOICE[lang], data["duration"])
+    progress(40, "Encrypting and encoding the video")
+    sizes = [int(x) for x in a.sizes.split(",") if x.strip().isdigit()] if a.sizes else None
+    out = encode(video, work, data, voices, job["entry"], a.original_volume, sizes)
+    progress(90, "Sending the finished video to the website")
+    site.upload_folder(jid, out, progress)
+    site.call("POST", f"/jobs/{jid}/done", {}, timeout=300)
+    shutil.rmtree(out, ignore_errors=True)
+    say("Done. The video is ready to use in lessons.")
+
+
+def cmd_worker(a) -> None:
+    import platform
+    import time
+    need("ffmpeg")
+    need("ffprobe")
+    conf = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
+    url = a.site or conf.get("site") or ""
+    key = a.key or os.environ.get("NBA_WORKER_KEY") or conf.get("key") or ""
+    if not url or not key:
+        sys.exit("The first time, give the website and key from Course Studio → Videos → Processing computer:\n"
+                 "  lesson-ai.ps1 worker --site https://your-site --key nbw_…")
+    if a.site or a.key:
+        CONFIG.write_text(json.dumps({"site": url, "key": key}), encoding="utf-8")
+    site = Site(url, key)
+    hello = site.call("POST", "/hello", {"name": platform.node(), "version": VERSION}) or {}
+    site.chunk = int(hello.get("chunk") or site.chunk)
+    say(f"Connected to {hello.get('site') or url}. Waiting for videos… (press Ctrl+C to stop)")
+    quiet = 0
+    while True:
+        try:
+            job = site.call("POST", "/next", {})
+        except RuntimeError as e:
+            say(f"  {e}")
+            job = None
+        if not job:
+            if a.once:
+                return
+            quiet += 1
+            if quiet % 30 == 0:
+                site.call("POST", "/hello", {"name": platform.node(), "version": VERSION})
+            time.sleep(a.every)
+            continue
+        quiet = 0
+        try:
+            run_job(site, job, a)
+        except KeyboardInterrupt:
+            site.call("POST", f"/jobs/{job['id']}/fail", {"message": "Stopped on the processing computer."})
+            raise
+        except BaseException as e:  # noqa: BLE001 - report every failure to the website
+            if isinstance(e, SystemExit) and ("refused the key" in str(e) or not str(e)):
+                raise
+            import traceback
+            traceback.print_exc()
+            try:
+                site.call("POST", f"/jobs/{job['id']}/fail", {"message": f"{type(e).__name__}: {e}"[:1500]})
+            except Exception:  # noqa: BLE001
+                pass
+        if a.once:
+            return
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Transcripts, translation and a second spoken language for lesson videos.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -619,9 +837,20 @@ def main() -> None:
     al = sub.add_parser("all", help="prepare and build without stopping for review")
     prep_args(al)
     build_args(al)
+    w = sub.add_parser("worker", help="work for the website: take uploaded videos from Course Studio and process them")
+    w.add_argument("--site", help="the website address, e.g. https://nirogbhumi.com (remembered after the first time)")
+    w.add_argument("--key", help="the key from Course Studio → Videos → Processing computer (remembered)")
+    w.add_argument("--once", action="store_true", help="do one job (or none) and stop")
+    w.add_argument("--every", type=int, default=20, help="seconds between checks for new videos")
+    w.add_argument("--whisper", default="large-v3-turbo")
+    w.add_argument("--translator", default="madlad", choices=sorted(TRANSLATORS))
+    w.add_argument("--original-volume", type=float, default=0.12)
+    w.add_argument("--sizes", default="")
     a = p.parse_args()
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-    if a.cmd == "prepare":
+    if a.cmd == "worker":
+        cmd_worker(a)
+    elif a.cmd == "prepare":
         cmd_prepare(a)
     elif a.cmd == "build":
         cmd_build(a)

@@ -43,6 +43,7 @@ final class Settings {
 
       // Support.
       'support_email' => get_option('admin_email'),
+      'keep_originals' => 1,
       'support_whatsapp' => '',
 
       // Data.
@@ -99,6 +100,7 @@ final class Settings {
     $out['nudge_after_days'] = max(0, min(30, (int) ($input['nudge_after_days'] ?? 3)));
     $out['expiry_warning_days'] = max(0, min(60, (int) ($input['expiry_warning_days'] ?? 7)));
     $out['landing_image'] = esc_url_raw((string) ($input['landing_image'] ?? ''));
+    $out['keep_originals'] = empty($input['keep_originals']) ? 0 : 1;
     $out['support_email'] = sanitize_email($input['support_email'] ?? '') ?: $d['support_email'];
     $out['support_whatsapp'] = preg_replace('/\D+/', '', (string) ($input['support_whatsapp'] ?? ''));
     $out['delete_data_on_uninstall'] = empty($input['delete_data_on_uninstall']) ? 0 : 1;

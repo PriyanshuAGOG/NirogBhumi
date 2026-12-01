@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.8.0 — 2026-12-01
+
+The Course Studio becomes the one place to run the courses, with a clear menu: **Programmes · Videos · Questions · Wording · Help centre · Participants · Settings**.
+
+- **Videos: upload in the browser.**
+  - Upload any video file, phone videos included, in pieces; a break in the connection is resumed.
+  - Each video then goes through: listening and translating → **check the translation** → making the voice and the protected video → ready.
+  - The list shows each video's status and progress, with filters (To check, Being processed, Not in a lesson) and search.
+- **Check the translation:**
+  - The original plays beside every sentence; press a sentence's time to hear it.
+  - English and Hindi can be corrected side by side, and lines with a key word that may be wrong are marked ⚑. Changes save by themselves.
+  - Approve to make the video, choosing the AI voice (woman or man).
+  - After a video is ready, corrections change its captions and transcript at once, and "Remake the video" makes a new voice.
+- **Processing computer.**
+  - The AI work runs on a team computer or a server, because normal hosting cannot run AI models.
+  - Run `lesson_ai.py worker`; it collects videos from the website, processes them and sends them back. It is connected with a key made in the Studio (only a fingerprint of the key is stored on the site).
+  - The Studio shows whether that computer is online. The list of key words to check is edited in the Studio.
+- **Wording.**
+  - Change any of the 434 sentences participants read, on course pages and in emails, in English and Hindi.
+  - Sentences are grouped by screen and can be searched; "only what we changed" lists your edits, and any edit can be put back to the built-in text.
+  - Markers such as `%s` are checked so a sentence cannot break.
+  - Your wording survives plugin updates.
+- **Help centre.**
+  - Articles for participants (Help on the course pages, now grouped in sections, with search through the article text and "More in this section") and guides for the team, read in the Studio.
+  - Built-in guides can be edited (with "Back to the original") or hidden.
+  - You can write your own articles, in Markdown with preview, and add a Hindi version.
+  - New team guides: *Using the Course Studio*, *Uploading and processing videos*, *The processing computer*.
+- Videos not used in any lesson can be deleted with all their files. The original upload can be deleted to save space; a new setting decides whether originals are kept.
+- Numbered steps in guides keep their numbers after a code block.
+
 ## 1.7.0 — 2026-12-01
 
 A study panel under every lesson, captions and a second spoken language, and better support for upright phone videos.
