@@ -15,6 +15,8 @@
   var CFG = K.CFG, api = K.api, Field = K.Field, Check = K.Check, minutes = K.minutes;
 
   var LANGS = { en: 'English', hi: 'हिन्दी' };
+  // Automatic transcripts need a processing computer (Settings → Automatic transcripts). Off by default.
+  var AI = !!CFG.aiProcessing && CFG.aiProcessing !== '0';
   var VOICES = {
     hi: [['hf_alpha', 'Woman (Hindi)'], ['hf_beta', 'Woman 2 (Hindi)'], ['hm_omega', 'Man (Hindi)'], ['hm_psi', 'Man 2 (Hindi)']],
     en: [['af_heart', 'Woman (English)'], ['am_michael', 'Man (English)']],
@@ -109,6 +111,7 @@
     var ns = useState('hf_alpha'), voiceName = ns[0], setVoiceName = ns[1];
     var ps = useState(null), progress = ps[0], setProgress = ps[1];
     var es = useState(''), error = es[0], setError = es[1];
+    var is = useState(null), info = is[0], setInfo = is[1];
     var input = useRef(null);
     var busy = progress !== null;
 
@@ -122,8 +125,16 @@
     var pick = function (f) {
       if (!f) { return; }
       if (!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|mkv|webm|avi|3gp)$/i.test(f.name)) { setError('Choose a video file (MP4, MOV, MKV, WebM).'); return; }
-      setError(''); setFile(f);
+      setError(''); setFile(f); setInfo(null);
       if (!title) { setTitle(f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()); }
+      // Read the length and shape in the browser, and check that it plays here.
+      var v = document.createElement('video');
+      var url = URL.createObjectURL(f);
+      var done = function (ok) { setInfo(ok ? { duration: Math.round(v.duration || 0), width: v.videoWidth, height: v.videoHeight, ok: v.videoWidth > 0 } : { ok: false }); URL.revokeObjectURL(url); };
+      v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = function () { done(true); };
+      v.onerror = function () { done(false); };
+      v.src = url;
     };
 
     var send = function (ev) {
@@ -131,7 +142,7 @@
       if (!file) { return; }
       setError(''); setProgress(0);
       var started = Date.now();
-      api('uploads', { method: 'POST', body: { title: title, name: file.name, size: file.size, lang: lang, voice: voice, voice_name: voice ? voiceName : '' } }).then(function (r) {
+      api('uploads', { method: 'POST', body: { title: title, name: file.name, size: file.size, lang: lang, voice: AI && voice, voice_name: AI && voice ? voiceName : '', duration: info && info.duration || 0, width: info && info.width || 0, height: info && info.height || 0 } }).then(function (r) {
         var id = r.id, chunk = r.chunk, offset = 0, tries = 0;
         var next = function () {
           if (offset >= file.size) {
@@ -161,24 +172,26 @@
       <div className="st-split-head"><h2 className="st-h2">Upload a video</h2>${!busy ? html`<button type="button" className="st-close" onClick=${props.onClose} aria-label="Close">×</button>` : null}</div>
       <form className="st-stack" onSubmit=${send}>
         <div className=${'st-drop' + (file ? ' has-file' : '')} onDragOver=${function (e) { e.preventDefault(); }} onDrop=${function (e) { e.preventDefault(); if (!busy) { pick(e.dataTransfer.files[0]); } }}>
-          ${file ? html`<div><strong>${file.name}</strong><br/><span className="st-muted">${mb(file.size)}</span></div>`
+          ${file ? html`<div><strong>${file.name}</strong><br/><span className="st-muted">${mb(file.size)}${info && info.duration ? ' · ' + clock(info.duration) + (info.height > info.width ? ' · upright' : '') : ''}</span></div>`
             : html`<div><strong>Drop the video here</strong><br/><span className="st-muted">MP4 or MOV from a phone or camera, upright or wide. Large files are fine: the upload continues after a short break in the connection.</span></div>`}
           ${!busy ? html`<button type="button" className="st-btn st-btn-quiet" onClick=${function () { input.current.click(); }}>${file ? 'Choose another' : 'Choose a video'}</button>` : null}
           <input type="file" accept="video/*,.mkv,.mov" hidden ref=${input} onChange=${function (e) { pick(e.target.files[0]); e.target.value = ''; }} />
         </div>
         ${h(Field, { label: 'Title' }, html`<input value=${title} required disabled=${busy} onChange=${function (e) { setTitle(e.target.value); }} />`)}
-        <div className="st-grid-2">
+        ${info && !info.ok ? html`<p className="st-warn">This browser cannot play this file, so some participants may not be able to either (often iPhone videos saved as HEVC). For the best result, export or share it as MP4 (H.264) and upload that.</p>` : null}
+        ${AI ? html`<${Fragment}><div className="st-grid-2">
           ${h(Field, { label: 'Language spoken in the video' }, html`<select value=${lang} disabled=${busy} onChange=${function (e) { setLang(e.target.value); }}>
             <option value="auto">Find out by itself</option><option value="en">English</option><option value="hi">Hindi</option></select>`)}
           ${voice ? h(Field, { label: 'AI voice for the other language' }, html`<select value=${voiceName} disabled=${busy} onChange=${function (e) { setVoiceName(e.target.value); }}>
             ${(lang === 'hi' ? VOICES.en : VOICES.hi).map(function (v) { return html`<option key=${v[0]} value=${v[0]}>${v[1]}</option>`; })}</select>`) : null}
         </div>
         ${h(Check, { checked: voice, label: 'Also make an AI voice, so participants can listen in the other language (English ↔ Hindi)', onChange: setVoice })}
-        <p className="st-muted">Every video gets a transcript and captions in English and Hindi. Before anything is published, you check the translation here.</p>
+        <p className="st-muted">Every video gets a transcript and captions in English and Hindi. Before anything is published, you check the translation here.</p></${Fragment}>`
+          : html`<p className="st-muted">The video plays as it is, as a private video only your participants can open. Afterwards, press <strong>Subtitles</strong> on the video to add English and Hindi subtitles.</p>`}
         ${busy ? html`<div className="st-progress" role="progressbar" aria-valuenow=${progress.pct} aria-valuemin="0" aria-valuemax="100"><span style=${{ width: progress.pct + '%' }}></span></div>
           <p className="st-muted">${progress.pct}% · ${mb(progress.done)} of ${mb(file.size)}${progress.left !== null ? ' · about ' + (progress.left > 90 ? Math.round(progress.left / 60) + ' min' : progress.left + ' s') + ' left' : ''}. Keep this page open until it finishes.</p>` : null}
         ${error ? html`<p className="st-error">${error}</p>` : null}
-        <div><button className="st-btn" type="submit" disabled=${!file || busy}>${busy ? 'Uploading…' : 'Upload and process'}</button></div>
+        <div><button className="st-btn" type="submit" disabled=${!file || busy}>${busy ? 'Uploading…' : AI ? 'Upload and process' : 'Upload'}</button></div>
       </form>
     </section>`;
   }
@@ -237,13 +250,13 @@
     return html`<main className="st-page">
       <section className="st-hero st-hero-small st-hero-row">
         <div><p className="st-eyebrow">All programmes</p><h1>Videos</h1>
-          <p className="st-lead">Upload a video once; use it in any lesson. Transcripts, captions and the Hindi or English voice are made for you, and you check the translation before it is published.</p></div>
+          <p className="st-lead">${AI ? 'Upload a video once; use it in any lesson. Transcripts, captions and the Hindi or English voice are made for you, and you check the translation before it is published.' : 'Upload a video once; use it in any lesson. Give every video English and Hindi subtitles, so participants can choose which to read.'}</p></div>
         <div className="st-hero-actions">
           <button type="button" className="st-btn" onClick=${function () { setPanel(panel === 'upload' ? '' : 'upload'); }}>Upload a video</button>
           <button type="button" className="st-btn st-btn-quiet" onClick=${function () { setPanel(panel === 'link' ? '' : 'link'); }}>Add a YouTube link</button>
         </div>
       </section>
-      ${h(WorkerBar, { worker: worker, onOpen: function () { setPanel(panel === 'worker' ? '' : 'worker'); } })}
+      ${AI ? h(WorkerBar, { worker: worker, onOpen: function () { setPanel(panel === 'worker' ? '' : 'worker'); } }) : null}
       ${error ? html`<p className="st-error">${error}</p>` : null}
       ${panel === 'upload' ? h(Uploader, { onClose: function () { setPanel(''); }, onDone: function (list) { setMedia(list); setPanel(''); } }) : null}
       ${panel === 'worker' && worker ? h(WorkerPanel, { worker: worker, onClose: function () { setPanel(''); }, onChange: load }) : null}
@@ -281,7 +294,7 @@
               <p className="st-video-meta">
                 <span>${source[m.provider] || m.provider}</span>
                 ${m.duration ? html`<span>${minutes(m.duration)}</span>` : null}
-                ${langs.length ? html`<span>Captions: ${langs.map(function (l) { return LANGS[l] || l; }).join(', ')}</span>` : null}
+                ${langs.length ? html`<span>Subtitles: ${langs.map(function (l) { return LANGS[l] || l; }).join(', ')}</span>` : html`<span className="st-warn-text">No subtitles yet</span>`}
                 ${(m.audio || []).length ? html`<span>Listen in: ${m.audio.join(', ')}</span>` : null}
                 <span>${m.used_in.length ? 'In ' + m.used_in.slice(0, 2).join(', ') + (m.used_in.length > 2 ? ' +' + (m.used_in.length - 2) : '') : 'Not in a lesson yet'}</span>
               </p>
@@ -291,10 +304,7 @@
             <div className="st-video-actions">
               ${state === 'review' ? html`<a className="st-btn" href=${'#/video/' + m.id}>Check translation</a>` : null}
               ${state === 'failed' ? html`<button type="button" className="st-btn" onClick=${function () { act('media/' + m.id + '/retry'); }}>Try again</button>` : null}
-              ${m.job && (state === 'ready' || state === 'failed') ? html`<a className="st-btn st-btn-quiet" href=${'#/video/' + m.id}>Transcript</a>` : null}
-              ${!m.job ? html`<${Fragment}>${['en', 'hi'].filter(function (l) { return langs.indexOf(l) === -1; }).map(function (l) {
-                return html`<label key=${l} className="st-chip st-chip-add" title="Add captions (.vtt or .srt)">+ ${LANGS[l]}<input type="file" accept=".vtt,.srt,text/vtt" hidden onChange=${function (e) { addTrack(m, l, e.target.files[0]); e.target.value = ''; }} /></label>`;
-              })}</${Fragment}>` : null}
+              ${state !== 'review' && state !== 'uploading' && m.provider !== 'external' ? html`<a className=${'st-btn' + (langs.length >= 2 ? ' st-btn-quiet' : '')} href=${'#/video/' + m.id}>Subtitles</a>` : null}
               <details className="st-menu">
                 <summary aria-label="More">⋯</summary>
                 <div>
@@ -317,111 +327,287 @@
     </main>`;
   }
 
-  /* ------------------------------------------------------------------ check the translation */
+  /* ------------------------------------------------------------------ subtitles */
 
-  function Review(props) {
+  function parseTime(v) {
+    var p = String(v).trim().replace(',', '.').split(':').map(parseFloat);
+    if (p.some(isNaN)) { return null; }
+    return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0];
+  }
+  function fmtTime(t) {
+    t = Math.max(0, t || 0);
+    var m = Math.floor(t / 60), s = t - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+  }
+  var ytReady = null;
+  function loadYT() {
+    if (!ytReady) {
+      ytReady = new Promise(function (resolve) {
+        if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+        var prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (prev) { prev(); } resolve(window.YT); };
+        var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+      });
+    }
+    return ytReady;
+  }
+
+  /* The video beside the lines: our own file, or YouTube. Reports the time; can jump. */
+  function Preview(props) {
+    var box = useRef(null);
+    useEffect(function () {
+      var api2 = { time: function () { return 0; }, seek: function () {} };
+      props.onReady(api2);
+      if (props.source) {
+        var v = box.current.querySelector('video');
+        api2.time = function () { return v.currentTime || 0; };
+        api2.seek = function (t) { v.currentTime = t; v.play().catch(function () {}); };
+        var on = function () { props.onTime(v.currentTime); };
+        v.addEventListener('timeupdate', on);
+        return function () { v.removeEventListener('timeupdate', on); };
+      }
+      if (props.youtube) {
+        var yp = null, timer = null, alive = true;
+        loadYT().then(function (YT) {
+          if (!alive) { return; }
+          yp = new YT.Player(box.current.querySelector('.st-yt-target'), { videoId: props.youtube, playerVars: { rel: 0, playsinline: 1, modestbranding: 1 } });
+          api2.time = function () { return yp && yp.getCurrentTime ? yp.getCurrentTime() : 0; };
+          api2.seek = function (t) { if (yp && yp.seekTo) { yp.seekTo(t, true); yp.playVideo(); } };
+          timer = setInterval(function () { props.onTime(api2.time()); }, 300);
+        });
+        return function () { alive = false; clearInterval(timer); if (yp && yp.destroy) { yp.destroy(); } };
+      }
+      return undefined;
+    }, [props.source, props.youtube]);
+    return html`<div ref=${box} className="st-preview">
+      ${props.source ? html`<video src=${props.source} controls playsinline preload="metadata" poster=${props.poster || undefined}></video>`
+        : props.youtube ? html`<div className="st-yt-box"><div className="st-yt-target"></div></div>`
+        : html`<${Fragment}>${props.poster ? html`<img src=${props.poster} alt="" />` : null}<p className="st-muted">This protected video cannot be played here. Watch it in the lesson ("Open as participant") while you write.</p></${Fragment}>`}
+    </div>`;
+  }
+
+  function PasteDialog(props) {
+    var ts = useState(''), text = ts[0], setText = ts[1];
+    var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l !== ''; });
+    var ok = lines.length === props.count;
+    return html`<section className="st-panel st-paste">
+      <div className="st-split-head"><h2 className="st-h2">Paste the ${LANGS[props.lang]} lines</h2><button type="button" className="st-close" onClick=${props.onClose} aria-label="Close">×</button></div>
+      <p className="st-muted">Paste one line for each line of the video, in the same order (${props.count} lines). Line 1 goes to the first line, line 2 to the second, and so on. Times stay as they are.</p>
+      <textarea lang=${props.lang} rows="12" value=${text} onChange=${function (e) { setText(e.target.value); }} placeholder=${'1st line\n2nd line\n…'}></textarea>
+      <p className=${ok || !lines.length ? 'st-muted' : 'st-warn'}>${lines.length} of ${props.count} lines${!ok && lines.length ? ' — the numbers do not match. Check for joined or split lines.' : ''}</p>
+      <div className="st-article-actions">
+        <button type="button" className="st-btn" disabled=${!lines.length} onClick=${function () { props.onApply(lines); }}>${ok ? 'Fill in the ' + LANGS[props.lang] + ' lines' : 'Fill in the first ' + Math.min(lines.length, props.count) + ' lines'}</button>
+      </div>
+    </section>`;
+  }
+
+  function Subtitles(props) {
     var id = props.route.id;
     var ds = useState(null), data = ds[0], setData = ds[1];
+    var ls = useState(null), t = ls[0], setT = ls[1];
     var es = useState(''), error = es[0], setError = es[1];
     var ss = useState('idle'), save = ss[0], setSave = ss[1];
-    var os = useState(false), onlyFlags = os[0], setOnlyFlags = os[1];
-    var vs = useState(null), opts = vs[0], setOpts = vs[1];
+    var fs = useState(''), filter = fs[0], setFilter = fs[1];
+    var ps = useState(''), paste = ps[0], setPaste = ps[1];
     var cs = useState(-1), current = cs[0], setCurrent = cs[1];
-    var pending = useRef({});
+    var os = useState(null), opts = os[0], setOpts = os[1];
+    var player = useRef({ time: function () { return 0; }, seek: function () {} });
     var timer = useRef(null);
-    var video = useRef(null);
+    var latest = useRef(null);
 
     useEffect(function () {
       api('media/' + id + '/transcript').then(function (r) {
         setData(r);
+        var tr = r.transcript;
+        if (!tr.source_lang) { tr = { source_lang: 'en', targets: ['hi'], segments: [] }; }
+        if (!tr.targets || !tr.targets.length) { tr.targets = [tr.source_lang === 'hi' ? 'en' : 'hi']; }
+        setT(tr);
         var o = (r.job && r.job.options) || {};
         setOpts({ voice: o.voice !== false, voice_name: o.voice_name || '' });
       }).catch(function (e) { setError(e.message); });
     }, [id]);
 
-    var flush = function () {
-      var edits = pending.current;
-      if (!Object.keys(edits).length) { return Promise.resolve(); }
-      pending.current = {};
+    var persist = function () {
+      var cur = latest.current;
+      if (!cur) { return Promise.resolve(); }
+      latest.current = null;
       setSave('saving');
-      return api('media/' + id + '/transcript', { method: 'POST', body: { edits: edits } }).then(function () { setSave('saved'); }, function (e) {
-        Object.keys(edits).forEach(function (k) { pending.current[k] = Object.assign(edits[k], pending.current[k] || {}); });
-        setSave('error'); setError(e.message);
-      });
+      return api('media/' + id + '/transcript', { method: 'POST', body: { source_lang: cur.source_lang, targets: cur.targets, segments: cur.segments } })
+        .then(function () { setSave(latest.current ? 'saving' : 'saved'); }, function (e) { latest.current = latest.current || cur; setSave('error'); setError(e.message); });
     };
-    var edit = function (i, lang, value) {
-      var t = data.transcript;
-      t.segments[i].text[lang] = value;
-      setData(Object.assign({}, data));
-      pending.current[i] = Object.assign(pending.current[i] || {}, {}); pending.current[i][lang] = value;
+    var update = function (next, now) {
+      setT(next);
+      latest.current = next;
       setSave('saving');
       clearTimeout(timer.current);
-      timer.current = setTimeout(flush, 800);
+      timer.current = setTimeout(persist, now ? 0 : 900);
     };
-    var seek = function (s) { if (video.current) { video.current.currentTime = s.start; video.current.play().catch(function () {}); } };
-    var onTime = function () {
-      if (!video.current || !data) { return; }
-      var t = video.current.currentTime, segs = data.transcript.segments, idx = -1;
-      for (var i = 0; i < segs.length; i++) { if (segs[i].start <= t + 0.1) { idx = i; } else { break; } }
+    useEffect(function () { return function () { clearTimeout(timer.current); if (latest.current) { persist(); } }; }, []);
+
+    if (error && !t) { return html`<main className="st-page"><a className="st-back" href="#/videos">← Videos</a><p className="st-error">${error}</p></main>`; }
+    if (!t) { return html`<main className="st-page"><p className="st-muted">Loading…</p></main>`; }
+
+    var langs = [t.source_lang].concat(t.targets);
+    var other = t.targets[0];
+    var segs = t.segments;
+    var setLine = function (i, patch) {
+      var copy = segs.slice();
+      copy[i] = Object.assign({}, copy[i], patch);
+      update(Object.assign({}, t, { segments: copy }));
+    };
+    var setText = function (i, lang, v) {
+      var text = Object.assign({}, segs[i].text); text[lang] = v;
+      setLine(i, { text: text, flag: '' });
+    };
+    var setTimeOf = function (i, key, v) {
+      var n = parseTime(v);
+      if (n === null) { return; }
+      setLine(i, (function () { var o = {}; o[key] = Math.round(n * 10) / 10; return o; })());
+    };
+    var remove = function (i) {
+      if ((segs[i].text[t.source_lang] || segs[i].text[other]) && !window.confirm('Delete this line?')) { return; }
+      update(Object.assign({}, t, { segments: segs.filter(function (x, j) { return j !== i; }) }), true);
+    };
+    var addAt = function (time) {
+      var start = Math.round(time * 10) / 10;
+      var idx = segs.filter(function (x) { return x.start <= start; }).length;
+      var nextStart = segs[idx] ? segs[idx].start : start + 4;
+      var line = { start: start, end: Math.max(start + 1, Math.min(start + 4, nextStart)), src: '', text: {}, flag: '', words: [] };
+      langs.forEach(function (l) { line.text[l] = ''; });
+      var copy = segs.slice(); copy.splice(idx, 0, line);
+      update(Object.assign({}, t, { segments: copy }), true);
+    };
+    var importFile = function (lang, file) {
+      if (!file) { return; }
+      var fd = new FormData(); fd.append('lang', lang); fd.append('file', file);
+      setSave('saving');
+      api('media/' + id + '/transcript/import', { method: 'POST', form: fd }).then(function (r) {
+        var tr = r.transcript; if (!tr.targets.length) { tr.targets = [tr.source_lang === 'hi' ? 'en' : 'hi']; }
+        setT(tr); setSave('saved');
+        setError(r.flags ? r.imported + ' ' + LANGS[lang] + ' lines imported. Their times differ from the existing lines in ' + r.flags + ' places — see "Needs a look".' : '');
+        if (r.flags) { setFilter('problems'); }
+      }).catch(function (e) { setSave('error'); setError(e.message); });
+    };
+    var applyPaste = function (lines) {
+      var copy = segs.map(function (x, i) {
+        if (i >= lines.length) { return x; }
+        var text = Object.assign({}, x.text); text[paste] = lines[i];
+        return Object.assign({}, x, { text: text });
+      });
+      update(Object.assign({}, t, { segments: copy }), true);
+      setPaste('');
+    };
+    var copyLines = function (lang) {
+      var text = segs.map(function (x) { return (x.text[lang] || '').replace(/\s+/g, ' ').trim(); }).join('\n');
+      var done = function () { setError(''); window.alert(segs.length + ' lines copied. Paste them into your translation tool and ask it to keep exactly one line for each line. Then use "Paste ' + LANGS[lang === t.source_lang ? other : t.source_lang] + ' lines".'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy these lines:', text); }); } else { window.prompt('Copy these lines:', text); }
+    };
+    var setSpoken = function (lang) {
+      if (lang === t.source_lang) { return; }
+      update(Object.assign({}, t, { source_lang: lang, targets: [lang === 'hi' ? 'en' : 'hi'] }), true);
+    };
+    var onTime = function (time) {
+      var idx = -1;
+      for (var i = 0; i < segs.length; i++) { if (segs[i].start <= time + 0.05) { idx = i; } else { break; } }
       if (idx !== current) { setCurrent(idx); }
     };
     var approve = function () {
-      flush().then(function () {
-        return api('media/' + id + '/approve', { method: 'POST', body: opts });
-      }).then(function () { props.go('#/videos'); }).catch(function (e) { setError(e.message); });
+      persist().then(function () { return api('media/' + id + '/approve', { method: 'POST', body: opts }); })
+        .then(function () { props.go('#/videos'); }).catch(function (e) { setError(e.message); });
     };
 
-    if (error && !data) { return html`<main className="st-page"><a className="st-back" href="#/videos">← Videos</a><p className="st-error">${error}</p></main>`; }
-    if (!data) { return html`<main className="st-page"><p className="st-muted">Loading…</p></main>`; }
-    var t = data.transcript, job = data.job || {};
-    var langs = [t.source_lang].concat(t.targets || []);
-    var target = (t.targets || [])[0];
-    var isReady = job.state === 'ready';
-    var canApprove = job.state === 'review' || (isReady && job.has_source) || job.state === 'failed';
-    var flagged = t.segments.filter(function (s) { return s.flag; }).length;
+    var filled = function (lang) { return segs.filter(function (x) { return (x.text[lang] || '').trim() !== ''; }).length; };
+    var problems = function (x, i) {
+      var out = [];
+      if (x.end <= x.start) { out.push('ends before it starts'); }
+      if (segs[i + 1] && x.end > segs[i + 1].start + 0.05) { out.push('overlaps the next line'); }
+      langs.forEach(function (l) { if ((x.text[l] || '').length > 110) { out.push(LANGS[l] + ' is long for two lines on a phone'); } });
+      return out;
+    };
+    var job = data.job || {};
+    var isReview = AI && job.state === 'review';
 
     return html`<main className="st-page st-review">
       <a className="st-back" href="#/videos">← Videos</a>
-      <section className="st-hero st-hero-small">
-        <p className="st-eyebrow">${isReady ? 'Transcript and captions' : 'Check the translation'}</p>
-        <h1>${data.title || 'Video #' + id}</h1>
-        <p className="st-lead">${isReady
-          ? 'Corrections here change the captions and transcript straight away. The AI voice only changes when you remake the video.'
-          : 'Read every line. The AI listens and translates well, but it makes mistakes that matter in health instructions (for example "dizzy" became "headache" in our tests). Lines marked ⚑ contain a key word that may be wrong.'}</p>
+      <section className="st-hero st-hero-small st-hero-row">
+        <div><p className="st-eyebrow">${isReview ? 'Check the translation' : 'Subtitles'}</p><h1>${data.title}</h1>
+          <p className="st-lead">${isReview ? 'Read every line before approving: the AI makes mistakes that matter in health instructions.' : 'Participants choose English or हिन्दी under the video, and read the same lines as a transcript. Changes are live as soon as they are saved.'}</p></div>
+        <div className="st-sub-stats">
+          ${langs.map(function (l) { var n = filled(l); return html`<span key=${l} className=${n === segs.length && segs.length ? 'st-ok' : 'st-warn-text'}>${LANGS[l]}: ${n} of ${segs.length} lines</span>`; })}
+          <${K.SaveState} state=${save} />
+        </div>
       </section>
       ${error ? html`<p className="st-error">${error}</p>` : null}
+      ${paste ? h(PasteDialog, { lang: paste, count: segs.length, onClose: function () { setPaste(''); }, onApply: applyPaste }) : null}
+
       <div className="st-review-grid">
         <aside className="st-review-player">
-          ${data.source ? html`<video ref=${video} src=${data.source} controls playsinline preload="metadata" onTimeUpdate=${onTime}></video>` : html`<p className="st-muted">The original file is not on the website, so it cannot be played here.</p>`}
-          <p className="st-muted">${t.segments.length} sentences · spoken in ${LANGS[t.source_lang] || t.source_lang}${flagged ? ' · ' + flagged + ' marked ⚑' : ''}</p>
-          ${h(Check, { checked: onlyFlags, label: 'Show only lines marked ⚑', onChange: setOnlyFlags })}
-          <div className="st-review-approve">
-            ${target ? h(Check, { checked: opts.voice, label: 'Make an AI voice in ' + (LANGS[target] || target), onChange: function (v) { setOpts(Object.assign({}, opts, { voice: v })); } }) : null}
-            ${target && opts.voice && VOICES[target] ? h(Field, { label: 'Voice' }, html`<select value=${opts.voice_name || VOICES[target][0][0]} onChange=${function (e) { setOpts(Object.assign({}, opts, { voice_name: e.target.value })); }}>
-              ${VOICES[target].map(function (v) { return html`<option key=${v[0]} value=${v[0]}>${v[1]}</option>`; })}</select>`) : null}
-            ${canApprove ? html`<button type="button" className="st-btn" onClick=${approve}>${isReady ? 'Remake the video with these words' : 'Approve and make the video'}</button>` : html`<p className="st-muted">${job.state === 'approved' || job.state === 'building' ? 'The video is being made.' : isReady ? 'To remake the voice, the original file is needed.' : ''}</p>`}
-            <${K.SaveState} state=${save} />
+          ${h(Preview, { source: data.source, youtube: data.provider === 'youtube' ? data.youtube : '', poster: data.poster, onTime: onTime, onReady: function (a) { player.current = a; } })}
+          <button type="button" className="st-btn" onClick=${function () { addAt(player.current.time()); }}>+ Add a line at this moment</button>
+          <div className="st-side-box">
+            <p className="st-field-label">Spoken in the video</p>
+            <div className="st-seg">${['en', 'hi'].map(function (l) { return html`<button type="button" key=${l} className=${t.source_lang === l ? 'is-on' : ''} onClick=${function () { setSpoken(l); }}>${LANGS[l]}</button>`; })}</div>
           </div>
+          <div className="st-side-box">
+            <p className="st-field-label">Bring in subtitles</p>
+            ${['en', 'hi'].map(function (l) {
+              return html`<label key=${l} className="st-btn st-btn-quiet st-file-btn">Import ${LANGS[l]} file (.srt / .vtt)<input type="file" accept=".srt,.vtt,text/vtt" hidden onChange=${function (e) { importFile(l, e.target.files[0]); e.target.value = ''; }} /></label>`;
+            })}
+            ${segs.length ? html`<${Fragment}>
+              <button type="button" className="st-link" onClick=${function () { copyLines(t.source_lang); }}>Copy all ${LANGS[t.source_lang]} lines (to translate)</button>
+              <button type="button" className="st-link" onClick=${function () { setPaste(other); }}>Paste ${LANGS[other]} lines</button>
+            </${Fragment}>` : null}
+            <p className="st-muted">Tip: YouTube Studio makes automatic subtitles for videos you upload there (they can stay private) and lets you download them as .srt.</p>
+          </div>
+          ${isReview ? html`<div className="st-review-approve">
+            ${other ? h(Check, { checked: opts.voice, label: 'Make an AI voice in ' + (LANGS[other] || other), onChange: function (v) { setOpts(Object.assign({}, opts, { voice: v })); } }) : null}
+            <button type="button" className="st-btn" onClick=${approve}>Approve and make the video</button>
+          </div>` : null}
         </aside>
-        <ol className="st-lines">
-          ${t.segments.map(function (s, i) {
-            if (onlyFlags && !s.flag) { return null; }
-            return html`<li key=${i} className=${(s.flag ? 'is-flag ' : '') + (i === current ? 'is-now' : '')}>
-              <button type="button" className="st-line-time" onClick=${function () { seek(s); }} title="Play from here">${clock(s.start)}</button>
-              <div className=${'st-line-cols st-cols-' + langs.length}>
-                ${langs.map(function (l) {
-                  return html`<label key=${l}><span className="st-line-lang">${LANGS[l] || l}</span>
-                    <textarea lang=${l} rows=${Math.max(2, Math.ceil((s.text[l] || '').length / 42))} value=${s.text[l] || ''} onChange=${function (e) { edit(i, l, e.target.value); }}></textarea></label>`;
-                })}
-              </div>
-              ${s.flag ? html`<p className="st-line-flag">⚑ Check: ${s.flag}</p>` : null}
-            </li>`;
-          })}
-        </ol>
+
+        <div>
+          ${segs.length ? html`<div className="st-toolbar st-toolbar-tight">
+            <div className="st-seg" role="group" aria-label="Show">
+              ${[['', 'All lines'], ['missing', 'Missing ' + LANGS[other]], ['problems', 'Needs a look']].map(function (f) { return html`<button type="button" key=${f[0]} className=${filter === f[0] ? 'is-on' : ''} onClick=${function () { setFilter(f[0]); }}>${f[1]}</button>`; })}
+            </div>
+          </div>` : html`<div className="st-empty-sub">
+            <h2 className="st-h2">No subtitles yet</h2>
+            <p>Three ways to start:</p>
+            <ol>
+              <li><strong>Import</strong> a subtitle file you already have (for example downloaded from YouTube Studio).</li>
+              <li><strong>Write them here:</strong> play the video, and at each sentence press <em>+ Add a line at this moment</em>.</li>
+              <li><strong>Paste</strong> a written script: add one line first, then use <em>Paste</em>.</li>
+            </ol>
+          </div>`}
+          <ol className="st-lines">
+            ${segs.map(function (x, i) {
+              var pr = problems(x, i);
+              if (filter === 'missing' && (x.text[other] || '').trim()) { return null; }
+              if (filter === 'problems' && !pr.length && !x.flag) { return null; }
+              return html`<li key=${i + ':' + x.start} className=${(x.flag || pr.length ? 'is-flag ' : '') + (i === current ? 'is-now' : '')}>
+                <div className="st-line-times">
+                  <button type="button" className="st-line-time" onClick=${function () { player.current.seek(x.start); }} title="Play from here">▶ ${i + 1}</button>
+                  <input aria-label="Starts at" defaultValue=${fmtTime(x.start)} key=${'s' + x.start} onBlur=${function (e) { setTimeOf(i, 'start', e.target.value); }} />
+                  <input aria-label="Ends at" defaultValue=${fmtTime(x.end)} key=${'e' + x.end} onBlur=${function (e) { setTimeOf(i, 'end', e.target.value); }} />
+                  <button type="button" className="st-link" title="Set the start to the video's current moment" onClick=${function () { setLine(i, { start: Math.round(player.current.time() * 10) / 10 }); }}>start = now</button>
+                </div>
+                <div className=${'st-line-cols st-cols-' + langs.length}>
+                  ${langs.map(function (l) {
+                    return html`<label key=${l}><span className="st-line-lang">${LANGS[l] || l}</span>
+                      <textarea lang=${l} rows=${Math.max(2, Math.ceil((x.text[l] || '').length / 42))} value=${x.text[l] || ''} onChange=${function (e) { setText(i, l, e.target.value); }}></textarea></label>`;
+                  })}
+                </div>
+                <button type="button" className="st-mark-del" aria-label="Delete this line" onClick=${function () { remove(i); }}>×</button>
+                ${x.flag ? html`<p className="st-line-flag">⚑ Check: ${x.flag}</p>` : null}
+                ${pr.length ? html`<p className="st-line-flag">${pr.join(' · ')}</p>` : null}
+              </li>`;
+            })}
+          </ol>
+        </div>
       </div>
     </main>`;
   }
 
   window.NBAStudioScreens.videos = Videos;
-  window.NBAStudioScreens.video = Review;
+  window.NBAStudioScreens.video = Subtitles;
 })();

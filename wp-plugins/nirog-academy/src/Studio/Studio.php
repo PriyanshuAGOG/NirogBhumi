@@ -277,6 +277,7 @@ final class Studio {
         'used_in' => array_values(array_unique($usage[$m->ID] ?? [])),
         'url' => (string) get_post_meta($m->ID, $provider === 'youtube' ? '_nba_youtube_id' : '_nba_external_url', true),
         'job' => $job,
+        'lines' => \NirogBhumi\Academy\Media\Jobs::transcript($m->ID)['segments'] ? count(\NirogBhumi\Academy\Media\Jobs::transcript($m->ID)['segments']) : 0,
         'created' => get_post_time('U', true, $m),
         'poster' => (string) wp_get_attachment_image_url((int) get_post_meta($m->ID, '_nba_thumb_id', true), 'medium'),
         'tracks' => array_map(static fn($t) => ['lang' => $t['lang'], 'label' => $t['label']], \NirogBhumi\Academy\Media\Tracks::all($m->ID)),

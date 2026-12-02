@@ -1,7 +1,7 @@
 ---
 id: admin-processing-computer
-title: The processing computer
-summary: Setting up the computer that transcribes, translates, makes the AI voice and encrypts videos.
+title: The processing computer (optional)
+summary: Only if you want automatic transcripts and an AI voice: the computer that does that work.
 audience: admin
 order: 20
 last_reviewed: 2026-12-01

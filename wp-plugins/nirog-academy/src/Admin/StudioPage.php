@@ -64,6 +64,7 @@ final class StudioPage {
       'mediaFolder' => str_replace(wp_normalize_path(ABSPATH), '/', wp_normalize_path(Storage::dir('media'))),
       'canImport' => current_user_can('nba_manage_academy'),
       'canWorker' => current_user_can('nba_manage_academy'),
+      'aiProcessing' => (bool) nba()->settings->get('ai_processing'),
       'waitingQuestions' => \NirogBhumi\Academy\Progress\Feedback::unanswered(),
       'helpUrl' => Router::url('help'),
       'google' => [

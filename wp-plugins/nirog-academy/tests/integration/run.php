@@ -363,6 +363,7 @@ $check('help: team guides include the new Studio guides', isset($docs::admin()['
 $jobs = '\NirogBhumi\Academy\Media\Jobs';
 $bad = $jobs::start_upload(['name' => 'virus.exe', 'size' => 10]);
 $check('upload: only video files are accepted', is_wp_error($bad));
+nba()->settings->update(['ai_processing' => 1]); // These checks are about the processing computer.
 $vid = $jobs::start_upload(['title' => 'Test upload', 'name' => 'test.mp4', 'size' => 10]);
 $created_posts[] = $vid;
 $jobs::append($vid, 0, '12345');
@@ -420,6 +421,35 @@ $check('worker: captions in both languages are attached', array_column(NirogBhum
 NirogBhumi\Academy\Studio\Studio::delete_media($vid);
 $check('videos: deleting removes the files', !is_dir(NirogBhumi\Academy\Support\Storage::dir('media') . '/' . $folder) && !is_dir($jobs::dir($vid)) && !get_post($vid));
 delete_option('nba_worker');
+
+// ---------------------------------------------------------------- direct videos and the subtitle editor
+nba()->settings->update(['ai_processing' => 0]);
+$dv = $jobs::start_upload(['title' => 'Direct test', 'name' => 'direct.mp4', 'size' => 6, 'duration' => 95, 'width' => 720, 'height' => 1280]);
+$created_posts[] = $dv;
+$jobs::append($dv, 0, 'abcdef');
+$jobs::finish_upload($dv);
+$check('direct: without a processing computer the upload is ready at once', $jobs::get($dv)['state'] === 'ready' && get_post_meta($dv, '_nba_provider', true) === 'file');
+$check('direct: length and shape come from the browser', (int) get_post_meta($dv, '_nba_duration_sec', true) === 95 && (float) get_post_meta($dv, '_nba_aspect', true) === 0.5625);
+$check('direct: the file is private, not in the public media folder', str_starts_with((string) get_post_meta($dv, '_nba_file', true), 'videos/') && !is_dir($jobs::dir($dv)));
+$t = $jobs::save_full($dv, ['source_lang' => 'en', 'targets' => ['hi'], 'segments' => [
+  ['start' => 0, 'end' => 2.5, 'text' => ['en' => 'Sit comfortably.', 'hi' => 'आराम से बैठिए।']],
+  ['start' => 3, 'end' => 6, 'text' => ['en' => 'If you feel dizzy, stop.', 'hi' => 'अगर चक्कर आए, तो रुक जाइए।']],
+]]);
+$tracks = NirogBhumi\Academy\Media\Tracks::all($dv);
+$check('editor: saving writes English and Hindi subtitles', array_column($tracks, 'lang') === ['en', 'hi']);
+$hi = NirogBhumi\Academy\Media\Tracks::cues((string) file_get_contents($tracks[1]['path']));
+$check('editor: Hindi lines keep their exact times', count($hi) === 2 && abs($hi[1][0] - 3.0) < 0.01 && abs($hi[1][1] - 6.0) < 0.01 && $hi[1][2] === 'अगर चक्कर आए, तो रुक जाइए।', wp_json_encode($hi, JSON_UNESCAPED_UNICODE));
+$same = $jobs::merge_cues($jobs::lines($dv), 'hi', [[0, 2.5, 'पहली पंक्ति'], [3, 6, 'दूसरी पंक्ति']]);
+$check('editor: a Hindi file with the same times fills the lines one for one', $same['segments'][1]['text']['hi'] === 'दूसरी पंक्ति' && !array_filter(array_column($same['segments'], 'flag')));
+$diff = $jobs::merge_cues($jobs::lines($dv), 'hi', [[0, 1, 'एक'], [1, 2.4, 'दो']]);
+$check('editor: a file with other times marks the lines to check', $diff['segments'][0]['text']['hi'] === 'एक दो' && str_contains($diff['segments'][0]['flag'], 'joined') && str_contains($diff['segments'][1]['flag'], 'no'));
+$jobs::save_full($dv, ['source_lang' => 'en', 'targets' => ['hi'], 'segments' => [['start' => 0, 'end' => 2.5, 'text' => ['en' => 'Sit comfortably.', 'hi' => '']]]]);
+$check('editor: a language with no lines has no subtitles', array_column(NirogBhumi\Academy\Media\Tracks::all($dv), 'lang') === ['en']);
+update_post_meta($l0, '_nba_media_id', $dv);
+$pc = nba()->stream->player_config($l0);
+$check('direct: the lesson plays the private file with its subtitles', $pc && $pc['kind'] === 'file' && str_contains($pc['src'], 'nba_stream=file') && count($pc['tracks']) === 1);
+delete_post_meta($l0, '_nba_media_id');
+NirogBhumi\Academy\Studio\Studio::delete_media($dv);
 
 // ---------------------------------------------------------------- cleanup
 foreach ($created_users as $id) {

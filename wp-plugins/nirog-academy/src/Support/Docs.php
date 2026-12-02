@@ -35,7 +35,7 @@ final class Docs {
     'admin' => [
       'Start here' => ['setup-checklist', 'using-the-studio', 'demo-programme'],
       'Programmes and lessons' => ['create-a-programme', 'booklets', 'batches-and-release', 'live-sessions'],
-      'Videos' => ['upload-and-process-videos', 'processing-computer', 'prepare-and-upload-videos'],
+      'Videos' => ['upload-and-process-videos', 'prepare-and-upload-videos', 'processing-computer'],
       'Participants' => ['enrollments-and-payments', 'device-requests', 'announcements-and-emails', 'reports-and-roles'],
       'Running safely' => ['security-and-backups', 'incident-playbook'],
     ],

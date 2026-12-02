@@ -445,3 +445,33 @@ body.nba-studio-screen #wpfooter { display: none; }
 .st-prose ul { list-style: disc; padding-left: 22px; }
 .st-prose ol { list-style: decimal; padding-left: 22px; }
 .st-prose li { margin: 4px 0; }
+
+/* ------------------------------------------------------------------ subtitle editor */
+
+.st-warn-text { color: var(--fire-ink); }
+.st-sub-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-weight: 600; font-size: 13px; padding-bottom: 6px; }
+.st-preview video, .st-preview img { width: 100%; max-height: 62vh; border-radius: 10px; background: #1d241f; object-fit: contain; display: block; }
+.st-yt-box { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1d241f; }
+.st-yt-box iframe, .st-yt-box .st-yt-target { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.st-side-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.st-side-box .st-field-label { margin: 0; }
+.st-file-btn { cursor: pointer; width: 100%; }
+.st-toolbar-tight { margin: 0 0 8px; }
+.st-empty-sub { padding: 22px 24px; border: 1px dashed var(--line); border-radius: 14px; background: var(--white); }
+.st-empty-sub .st-h2 { margin-top: 0; }
+.st-empty-sub ol { padding-left: 20px; }
+.st-empty-sub li { margin: 6px 0; }
+.st-review .st-lines > li { grid-template-columns: 116px minmax(0, 1fr) 30px; align-items: start; }
+.st-line-times { display: flex; flex-direction: column; gap: 4px; padding-top: 16px; }
+.st-line-times .st-line-time { margin: 0; }
+.st-line-times input { width: 100%; min-height: 28px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); font: 12.5px var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
+.st-line-times .st-link { font-size: 11.5px; }
+.st-review .st-line-flag { grid-column: 2 / 4; }
+.st-mark-del { align-self: start; margin-top: 18px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.st-mark-del:hover { background: var(--soft); color: var(--danger); }
+.st-paste textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; line-height: 1.6; }
+@media (max-width: 900px) {
+  .st-review .st-lines > li { grid-template-columns: 1fr 30px; }
+  .st-line-times { flex-direction: row; flex-wrap: wrap; grid-column: 1 / -1; padding-top: 0; }
+  .st-line-times input { width: 80px; }
+}

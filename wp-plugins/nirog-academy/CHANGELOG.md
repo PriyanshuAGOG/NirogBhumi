@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.0 — 2026-12-02
+
+Videos and subtitles work on the website alone. A processing computer is no longer needed.
+
+- **Uploaded videos play directly.** After the upload finishes, the video is ready to use: a private file streamed only to participants who may watch the lesson. The browser reads the length and shape before uploading, and warns when the file may not play everywhere (HEVC).
+- **Subtitle editor for every video** (Videos → Subtitles), for uploaded, protected and YouTube videos alike:
+  - the video plays beside the lines; each line has a start and end time, English and Hindi;
+  - import a `.srt` or `.vtt` per language, or write lines while watching ("+ Add a line at this moment", "start = now");
+  - copy all English lines to translate them, then paste the Hindi back line for line, keeping the same times;
+  - counters show how many lines are done per language; filters show lines missing Hindi and lines that need a look (overlaps, too long for a phone, or times that did not match on import);
+  - saves by itself and is live for participants at once. Participants choose English or हिन्दी with CC, and read the same lines as the transcript.
+- Automatic transcripts, translation and the AI voice are now optional (**Settings → Automatic transcripts**, off by default); without them, the Studio shows no processing steps.
+- The team guide "Uploading videos and adding subtitles" replaces "Uploading and processing videos".
+
 ## 1.8.0 — 2026-12-01
 
 The Course Studio becomes the one place to run the courses, with a clear menu: **Programmes · Videos · Questions · Wording · Help centre · Participants · Settings**.

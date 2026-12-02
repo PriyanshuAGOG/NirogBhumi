@@ -128,6 +128,41 @@ final class Tracks {
     return true;
   }
 
+  /** Store captions for one language (written in the Studio). */
+  public static function put(int $media_id, string $lang, string $vtt): void {
+    Storage::ensure_directories();
+    $relative = 'tracks/' . $media_id . '/' . $lang . '.vtt';
+    $target = Storage::dir('files') . '/' . $relative;
+    wp_mkdir_p(dirname($target));
+    file_put_contents($target, $vtt);
+    $keep = array_filter((array) get_post_meta($media_id, self::META, true), static fn($t) => is_array($t) && ($t['lang'] ?? '') !== $lang);
+    $keep[] = ['lang' => $lang, 'area' => 'files', 'file' => $relative];
+    update_post_meta($media_id, self::META, array_values($keep));
+  }
+
+  /**
+   * Cues of a caption file.
+   *
+   * @return array<int, array{0: float, 1: float, 2: string}>
+   */
+  public static function cues(string $text): array {
+    $vtt = self::to_vtt($text);
+    $out = [];
+    foreach (preg_split('/\n{2,}/', $vtt) as $block) {
+      $lines = explode("\n", trim($block));
+      if (count($lines) < 2 || !preg_match('/^(\S+)\s+-->\s+(\S+)/', $lines[0], $m)) {
+        continue;
+      }
+      $out[] = [self::seconds($m[1]), self::seconds($m[2]), trim(implode(' ', array_slice($lines, 1)))];
+    }
+    return $out;
+  }
+
+  private static function seconds(string $t): float {
+    $p = array_map('floatval', explode(':', $t));
+    return count($p) === 3 ? $p[0] * 3600 + $p[1] * 60 + $p[2] : $p[0] * 60 + ($p[1] ?? 0);
+  }
+
   public static function remove(int $media_id, string $lang): void {
     $keep = [];
     foreach ((array) get_post_meta($media_id, self::META, true) as $t) {

@@ -809,6 +809,7 @@ final class Pages {
     echo '</tbody></table>';
 
     echo '<h2>' . esc_html__('Video', 'nirog-academy') . '</h2><table class="form-table"><tbody>';
+    $field(__('Automatic transcripts', 'nirog-academy'), $check('ai_processing', __('Use a processing computer for automatic transcripts, translation and an AI voice', 'nirog-academy')), __('Off: uploaded videos play as they are, and subtitles are written or imported in the Studio. On: a team computer running the AI lesson helper processes each upload first (see the guide "The processing computer").', 'nirog-academy'));
     $field(__('Original videos', 'nirog-academy'), $check('keep_originals', __('Keep the original file of videos uploaded in the Studio', 'nirog-academy')), __('Needed to remake a video later (for example a new Hindi voice after correcting the translation). Turn off to save hosting space; originals can also be deleted one by one in the Video library.', 'nirog-academy'));
     $field(__('Watermark', 'nirog-academy'), $check('watermark', __('Show the participant\'s name and phone ending on the video', 'nirog-academy')), __('A faint, moving watermark. It discourages screen recording because any leak can be traced.', 'nirog-academy'));
     $field(__('Video link lifetime (seconds)', 'nirog-academy'), $num('signed_url_ttl', 300, 86400), __('How long a page of video stays playable before it needs a reload. Links only work for the logged-in participant on their registered device.', 'nirog-academy'));

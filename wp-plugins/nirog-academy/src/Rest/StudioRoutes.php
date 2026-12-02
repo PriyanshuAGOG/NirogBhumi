@@ -454,6 +454,7 @@ final class StudioRoutes {
       $id = Jobs::start_upload([
         'title' => (string) $r['title'], 'name' => (string) $r['name'], 'size' => (int) $r['size'],
         'lang' => (string) $r['lang'], 'voice' => $r['voice'] === null ? true : (bool) $r['voice'], 'voice_name' => (string) $r['voice_name'],
+        'duration' => (int) $r['duration'], 'width' => (int) $r['width'], 'height' => (int) $r['height'],
       ]);
       return is_wp_error($id) ? $id : rest_ensure_response(['id' => $id, 'chunk' => Jobs::chunk(), 'received' => 0]);
     });
@@ -478,15 +479,51 @@ final class StudioRoutes {
       if (is_wp_error($id)) {
         return $id;
       }
-      return rest_ensure_response(['title' => get_the_title($id), 'transcript' => Jobs::transcript($id), 'job' => Jobs::summary($id), 'source' => Jobs::source_path($id) ? add_query_arg('_wpnonce', wp_create_nonce('wp_rest'), rest_url(self::NS . '/studio/media/' . $id . '/source')) : '']);
+      return rest_ensure_response([
+        'title' => get_the_title($id),
+        'transcript' => Jobs::lines($id),
+        'job' => Jobs::summary($id),
+        'provider' => (string) get_post_meta($id, '_nba_provider', true),
+        'youtube' => (string) get_post_meta($id, '_nba_youtube_id', true),
+        'poster' => (string) wp_get_attachment_image_url((int) get_post_meta($id, '_nba_thumb_id', true), 'medium_large'),
+        'duration' => (int) get_post_meta($id, '_nba_duration_sec', true),
+        'source' => Jobs::preview_path($id) ? add_query_arg('_wpnonce', wp_create_nonce('wp_rest'), rest_url(self::NS . '/studio/media/' . $id . '/source')) : '',
+      ]);
     });
     self::route('/media/(?P<id>\d+)/transcript', 'POST', static function (\WP_REST_Request $r) {
       $id = self::media_id($r);
       if (is_wp_error($id)) {
         return $id;
       }
+      if (is_array($r['segments'])) {
+        $t = Jobs::save_full($id, ['source_lang' => (string) $r['source_lang'], 'targets' => (array) $r['targets'], 'segments' => $r['segments']]);
+        return rest_ensure_response(['saved' => true, 'lines' => count($t['segments'])]);
+      }
       $t = Jobs::edit_transcript($id, (array) $r['edits']);
       return is_wp_error($t) ? $t : rest_ensure_response(['saved' => true]);
+    });
+    // Bring a subtitle file (.srt or .vtt) into one language column of the editor.
+    self::route('/media/(?P<id>\d+)/transcript/import', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $lang = (string) $r['lang'] === 'hi' ? 'hi' : 'en';
+      $file = $r->get_file_params()['file'] ?? null;
+      $text = $file && !empty($file['tmp_name']) && is_uploaded_file($file['tmp_name']) && (int) $file['size'] < 2 * 1024 * 1024 ? (string) file_get_contents($file['tmp_name']) : '';
+      $cues = $text !== '' ? \NirogBhumi\Academy\Media\Tracks::cues($text) : [];
+      if (!$cues) {
+        return new \WP_Error('nba_track', __('This does not look like a subtitle file (.srt or .vtt).', 'nirog-academy'), ['status' => 400]);
+      }
+      $t = Jobs::lines($id);
+      if (!$t['segments']) {
+        $t['source_lang'] = $lang;
+        $t['targets'] = [$lang === 'hi' ? 'en' : 'hi'];
+      }
+      $t = Jobs::merge_cues($t, $lang, $cues);
+      $t = Jobs::save_full($id, $t);
+      $flags = count(array_filter($t['segments'], static fn($s) => ($s['flag'] ?? '') !== ''));
+      return rest_ensure_response(['transcript' => $t, 'imported' => count($cues), 'flags' => $flags]);
     });
     self::route('/media/(?P<id>\d+)/approve', 'POST', static function (\WP_REST_Request $r) {
       $id = self::media_id($r);
@@ -518,7 +555,7 @@ final class StudioRoutes {
       if (is_wp_error($id)) {
         return $id;
       }
-      $path = Jobs::source_path($id);
+      $path = Jobs::preview_path($id);
       if (!$path) {
         return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
       }

@@ -96,6 +96,10 @@ final class Jobs {
       'size' => $size,
       'received' => 0,
       'options' => self::options($args),
+      'direct' => !nba()->settings->get('ai_processing'),
+      'duration' => max(0, (int) ($args['duration'] ?? 0)),
+      'width' => max(0, (int) ($args['width'] ?? 0)),
+      'height' => max(0, (int) ($args['height'] ?? 0)),
       'by' => get_current_user_id(),
       'created' => time(),
       'log' => [],
@@ -148,9 +152,53 @@ final class Jobs {
     if (($job['state'] ?? '') !== 'uploading' || !is_file($path) || filesize($path) !== (int) $job['size']) {
       return new \WP_Error('nba_upload', __('The upload is not complete yet.', 'nirog-academy'), ['status' => 409]);
     }
-    $job['state'] = 'waiting';
     $job['log'][] = [time(), 'uploaded'];
+    if (!empty($job['direct'])) {
+      return self::make_direct($media_id, $job);
+    }
+    $job['state'] = 'waiting';
     return self::put($media_id, $job);
+  }
+
+  /**
+   * Without a processing computer the video plays as it was uploaded: a
+   * private file, streamed only to participants who may watch the lesson.
+   */
+  private static function make_direct(int $media_id, array $job): array|\WP_Error {
+    $from = Storage::dir('incoming') . '/' . $job['source'];
+    $ext = strtolower(pathinfo($from, PATHINFO_EXTENSION));
+    $relative = 'videos/' . $media_id . '.' . $ext;
+    $to = Storage::dir('files') . '/' . $relative;
+    wp_mkdir_p(dirname($to));
+    if (!@rename($from, $to)) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+      return new \WP_Error('nba_upload', __('Could not move the video into place.', 'nirog-academy'), ['status' => 500]);
+    }
+    Importer::remove_dir(self::dir($media_id));
+    update_post_meta($media_id, '_nba_provider', 'file');
+    update_post_meta($media_id, '_nba_file', $relative);
+    if (!empty($job['duration'])) {
+      update_post_meta($media_id, '_nba_duration_sec', (int) $job['duration']);
+    }
+    if (!empty($job['width']) && !empty($job['height'])) {
+      update_post_meta($media_id, '_nba_aspect', round($job['width'] / $job['height'], 4));
+    }
+    $job['state'] = 'ready';
+    $job['source'] = '';
+    $job['ready_at'] = time();
+    return self::put($media_id, $job);
+  }
+
+  /** A file the reviewer can watch in the Studio: the original, or the private video itself. */
+  public static function preview_path(int $media_id): ?string {
+    $path = self::source_path($media_id);
+    if ($path) {
+      return $path;
+    }
+    if ((string) get_post_meta($media_id, '_nba_provider', true) === 'file') {
+      $file = Storage::resolve('files', (string) get_post_meta($media_id, '_nba_file', true));
+      return $file && is_file($file) ? $file : null;
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ the processing computer
@@ -377,7 +425,7 @@ final class Jobs {
       foreach (array_merge([$src], $targets) as $lang) {
         $text[$lang] = trim(sanitize_textarea_field(mb_substr((string) ($s['text'][$lang] ?? ''), 0, 2000)));
       }
-      if ($text[$src] === '') {
+      if (implode('', $text) === '') {
         continue;
       }
       $words = [];
@@ -424,18 +472,124 @@ final class Jobs {
       }
     }
     self::save_transcript($media_id, $t);
-    // A video already in lessons gets the corrected captions at once.
+    if ((self::get($media_id)['state'] ?? 'ready') !== 'review') {
+      self::publish_captions($media_id, $t);
+    }
+    return $t;
+  }
+
+  /**
+   * The subtitle editor saves every line at once (text and times, lines
+   * added or removed). Captions change for participants straight away,
+   * except while a processing computer's translation waits for approval.
+   */
+  public static function save_full(int $media_id, array $data): array {
+    $t = self::clean_transcript($data);
+    self::save_transcript($media_id, $t);
+    if ((self::get($media_id)['state'] ?? 'ready') !== 'review') {
+      self::publish_captions($media_id, $t);
+    }
+    return $t;
+  }
+
+  /** Write the English and Hindi caption files from the lines. */
+  public static function publish_captions(int $media_id, array $t): void {
     $folder = (string) get_post_meta($media_id, '_nba_path', true);
-    if ($folder !== '' && (self::get($media_id)['state'] ?? 'ready') !== 'review') {
-      $dir = Storage::resolve('media', $folder);
+    $dir = $folder !== '' && (string) get_post_meta($media_id, '_nba_provider', true) === 'hls' ? Storage::resolve('media', $folder) : null;
+    foreach (self::languages($t) as $lang) {
+      $has = (bool) array_filter($t['segments'], static fn($s) => trim((string) ($s['text'][$lang] ?? '')) !== '');
+      if (!$has) {
+        Tracks::remove($media_id, $lang);
+        if ($dir && is_file($dir . '/subs/' . $lang . '.vtt')) {
+          wp_delete_file($dir . '/subs/' . $lang . '.vtt');
+        }
+        continue;
+      }
       if ($dir) {
         wp_mkdir_p($dir . '/subs');
-        foreach ($langs as $lang) {
-          file_put_contents($dir . '/subs/' . $lang . '.vtt', self::vtt($t, $lang));
-        }
-        Tracks::scan_folder($media_id, $folder);
+        file_put_contents($dir . '/subs/' . $lang . '.vtt', self::vtt($t, $lang));
+      } else {
+        Tracks::put($media_id, $lang, self::vtt($t, $lang));
       }
     }
+    if ($dir) {
+      delete_post_meta($media_id, Tracks::META);
+      Tracks::scan_folder($media_id, $folder);
+    }
+  }
+
+  /**
+   * The lines for the editor. A video that only has caption files (uploaded
+   * earlier, or from a protected folder) starts from those files.
+   */
+  public static function lines(int $media_id): array {
+    $t = self::transcript($media_id);
+    if ($t['segments']) {
+      return $t;
+    }
+    $tracks = Tracks::all($media_id);
+    $langs = array_column($tracks, 'lang');
+    $src = in_array('en', $langs, true) || !$langs ? 'en' : $langs[0];
+    $t = ['source_lang' => $src, 'targets' => [$src === 'hi' ? 'en' : 'hi'], 'segments' => []];
+    foreach ($tracks as $tr) {
+      $t = self::merge_cues($t, $tr['lang'], Tracks::cues((string) file_get_contents($tr['path'])));
+    }
+    return $t;
+  }
+
+  /**
+   * Put a caption file's lines into one language column. Lines are matched
+   * by time to the lines already there; extra lines become new lines.
+   *
+   * @param array<int, array{0: float, 1: float, 2: string}> $cues
+   */
+  public static function merge_cues(array $t, string $lang, array $cues): array {
+    if (!in_array($lang, self::languages($t), true)) {
+      $t['targets'][] = $lang;
+    }
+    $segs = $t['segments'];
+    if (!$segs) {
+      foreach ($cues as [$a, $b, $x]) {
+        $segs[] = ['start' => round($a, 2), 'end' => round($b, 2), 'src' => '', 'text' => [$lang => $x], 'flag' => '', 'words' => []];
+      }
+    } else {
+      foreach ($segs as &$s) {
+        $s['text'][$lang] = '';
+      }
+      unset($s);
+      $count = array_fill(0, count($segs), 0);
+      foreach ($cues as [$a, $b, $x]) {
+        $best = -1;
+        $best_overlap = 0.0;
+        foreach ($segs as $i => $s) {
+          $overlap = min($b, (float) $s['end']) - max($a, (float) $s['start']);
+          if ($overlap > $best_overlap) {
+            $best_overlap = $overlap;
+            $best = $i;
+          }
+        }
+        if ($best === -1) {
+          $segs[] = ['start' => round($a, 2), 'end' => round($b, 2), 'src' => '', 'text' => [$lang => $x], 'flag' => '', 'words' => []];
+        } else {
+          $segs[$best]['text'][$lang] = trim($segs[$best]['text'][$lang] . ' ' . $x);
+          $count[$best] = ($count[$best] ?? 0) + 1;
+        }
+      }
+      // Files with other timings cannot be matched line for line: say where to look.
+      $name = Tracks::label($lang);
+      foreach ($count as $i => $n) {
+        if (!isset($segs[$i])) {
+          continue;
+        }
+        if ($n === 0) {
+          $segs[$i]['flag'] = sprintf('no %s line matched this time — write it or move it here', $name);
+        } elseif ($n > 1) {
+          $segs[$i]['flag'] = sprintf('%d %s lines were joined here — check the split', $n, $name);
+        }
+      }
+      usort($segs, static fn($p, $q) => $p['start'] <=> $q['start']);
+    }
+    $t['segments'] = $segs;
     return $t;
   }
 
