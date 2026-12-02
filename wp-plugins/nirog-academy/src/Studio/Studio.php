@@ -189,6 +189,7 @@ final class Studio {
       'file_url' => $file ? nba()->stream->booklet_admin_url($l->ID) : '',
       'cover' => (string) wp_get_attachment_image_url((int) get_post_meta($l->ID, '_nba_cover_id', true), 'medium_large'),
       'resources' => $resources,
+      'asset' => ($asset = (int) get_post_meta($l->ID, '_nba_asset_id', true)) && get_post($asset) ? ['id' => $asset, 'title' => get_the_title($asset), 'kind' => \NirogBhumi\Academy\Library\Library::kind($asset)] : null,
       'view_url' => $l->post_status === 'publish' ? Router::lesson_url($l->ID) : '',
     ];
   }
@@ -530,9 +531,14 @@ final class Studio {
     if (!move_uploaded_file($file['tmp_name'], Storage::dir('files') . '/' . $relative) && !rename($file['tmp_name'], Storage::dir('files') . '/' . $relative)) {
       return new \WP_Error('nba_move', __('Could not save the file on the server.', 'nirog-academy'), ['status' => 500]);
     }
+    // A booklet from the Library is shared: only the lesson's own file is deleted.
     $old = (string) get_post_meta($item_id, '_nba_file', true);
-    if ($old && ($old_path = Storage::resolve('files', $old))) {
+    if ($old && !get_post_meta($item_id, '_nba_asset_id', true) && ($old_path = Storage::resolve('files', $old))) {
       wp_delete_file($old_path);
+    }
+    if (get_post_meta($item_id, '_nba_asset_id', true)) {
+      delete_post_meta($item_id, '_nba_asset_id');
+      delete_post_meta($item_id, '_nba_cover_id');
     }
     update_post_meta($item_id, '_nba_file', $relative);
     update_post_meta($item_id, '_nba_file_name', sanitize_file_name($file['name']));
@@ -577,11 +583,15 @@ final class Studio {
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/image.php';
     Storage::ensure_directories();
-    $private = static function (array $u): array {
-      $u['path'] = Storage::dir('files') . '/lessons';
-      $u['url'] = Storage::base_url() . '/files/lessons';
+    // Worked out before the filter is added: Storage asks WordPress for the
+    // uploads folder, which would run this filter again (endless loop).
+    $dir = Storage::dir('files') . '/lessons';
+    $url = Storage::base_url() . '/files/lessons';
+    wp_mkdir_p($dir);
+    $private = static function (array $u) use ($dir, $url): array {
+      $u['path'] = $dir;
+      $u['url'] = $url;
       $u['subdir'] = '/nirog-academy/files/lessons';
-      wp_mkdir_p($u['path']);
       return $u;
     };
     add_filter('upload_dir', $private, 99);

@@ -492,9 +492,17 @@ final class MetaBoxes {
     if ($name === '' || str_starts_with((string) $type['type'], 'image/')) {
       return $uploads;
     }
+    // Storage asks WordPress for the uploads folder, which runs this filter
+    // again: answer that inner call unchanged instead of looping forever.
+    static $busy = false;
+    if ($busy) {
+      return $uploads;
+    }
+    $busy = true;
     Storage::ensure_directories();
     $uploads['path'] = Storage::dir('files') . '/lessons';
     $uploads['url'] = Storage::base_url() . '/files/lessons';
+    $busy = false;
     $uploads['subdir'] = '/nirog-academy/files/lessons';
     wp_mkdir_p($uploads['path']);
     return $uploads;

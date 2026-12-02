@@ -9,9 +9,9 @@ related: admin-create-a-programme, admin-processing-computer
 ---
 # In short
 
-1. **Course Studio → Videos → Upload a video.** Choose the file and give it a title. When the upload finishes, the video is ready: it plays as a private video that only participants of the lesson can open.
+1. **Course Studio → Library → Upload.** Choose the file and give it a title. When the upload finishes, the video is ready: it plays as a private video that only participants of the lesson can open.
 2. Press **Subtitles** on the video and add the English and Hindi lines (below).
-3. Choose the video in a lesson: **Programmes → the lesson → Video**.
+3. Choose the video in a lesson: **Programmes → the lesson → Choose from the Library**.
 
 Participants then press **CC** under the video and choose **English** or **हिन्दी**. The same lines appear as the transcript under the video.
 

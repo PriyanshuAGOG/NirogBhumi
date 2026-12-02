@@ -451,6 +451,90 @@ $check('direct: the lesson plays the private file with its subtitles', $pc && $p
 delete_post_meta($l0, '_nba_media_id');
 NirogBhumi\Academy\Studio\Studio::delete_media($dv);
 
+// ---------------------------------------------------------------- library: folders, uploads, ZIPs, lessons
+$lib = '\NirogBhumi\Academy\Library\Library';
+$top = $lib::create_folder('NBA Test Library', 0);
+$week = $lib::create_folder('Week 1', $top);
+$check('library: folders nest', !is_wp_error($top) && !is_wp_error($week) && $lib::folder_path($week) === 'NBA Test Library / Week 1');
+$check('library: two folders with one name in one place are refused', is_wp_error($lib::create_folder('week 1', $top)));
+$check('library: a folder cannot go inside itself', is_wp_error($lib::update_folder($top, null, $week)));
+$lib::update_folder($week, 'Week 1 · Basics', null);
+$check('library: folders can be renamed', $lib::folder_path($week) === 'NBA Test Library / Week 1 · Basics');
+
+// A reading, written in the Studio, used in a lesson and kept in step.
+$rid = $lib::save_reading(0, ['title' => 'Test reading', 'body' => '<p>First version</p>', 'folder' => $week]);
+$created_posts[] = $rid;
+$check('library: a reading is filed in its folder', $lib::folder_of($rid) === $week && $lib::kind($rid) === 'reading');
+$lib::use_in_lesson($l7, $rid, 'reading');
+$lib::save_reading($rid, ['title' => 'Test reading', 'body' => '<p>Second version</p>']);
+$check('library: editing a reading updates the lessons that use it', str_contains(get_post_field('post_content', $l7), 'Second version') && get_post_meta($l7, '_nba_type', true) === 'reading');
+$check('library: an item in use cannot be deleted', is_wp_error($lib::delete_item($rid)));
+$lib::unlink($l7);
+$check('library: after unlinking, the lesson keeps its text and the item can be deleted', str_contains(get_post_field('post_content', $l7), 'Second version') && $lib::delete_item($rid) === true);
+update_post_meta($l7, '_nba_type', 'reading');
+
+// A ZIP with folders, a PDF booklet, a text reading, a worksheet and a video.
+if (class_exists('ZipArchive')) {
+  $zpath = wp_tempnam('nba-test.zip');
+  $z = new ZipArchive();
+  $z->open($zpath, ZipArchive::OVERWRITE);
+  $z->addFromString('Programme A/Week 1/Booklets/Week 1 booklet.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+  $z->addFromString('Programme A/Week 1/Readings/Daily rhythm.md', "# Daily rhythm\n\nWake early.");
+  $z->addFromString('Programme A/Week 1/Files/Tracker.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+  $z->addFromString('Programme A/Week 1/Live sessions/Live session 1.mp4', str_repeat('v', 64));
+  $z->addFromString('Programme A/Week 1/notes.exe', 'x');
+  $z->addFromString('__MACOSX/._junk', 'x');
+  $z->addFromString('../escape.txt', 'x');
+  $z->close();
+  $size = filesize($zpath);
+  $up = $lib::start_upload(['name' => 'programme-a.zip', 'size' => $size, 'folder' => $top]);
+  $lib::append($up['id'], 0, (string) file_get_contents($zpath));
+  $fin = $lib::finish_upload($up['id']);
+  $check('zip: an uploaded ZIP is unpacked in steps', !empty($fin['unpack']));
+  $guard = 0;
+  do {
+    $step = $lib::unpack_step($up['id']);
+  } while (!is_wp_error($step) && !$step['done'] && ++$guard < 20);
+  $check('zip: four files became Library items, unsafe or unknown files were skipped', !is_wp_error($step) && $step['created'] === 4 && count($step['skipped']) >= 1, wp_json_encode($step));
+  $in = static function (string $path) use ($lib, $top): array {
+    $f = $lib::ensure_path(explode('/', $path), $top);
+    return array_values(array_filter($lib::items(), static fn($i) => $i['folder'] === $f));
+  };
+  $booklets = $in('Programme A/Week 1/Booklets');
+  $readings = $in('Programme A/Week 1/Readings');
+  $files = $in('Programme A/Week 1/Files');
+  $live = $in('Programme A/Week 1/Live sessions');
+  $check('zip: the folders of the ZIP are kept', count($booklets) === 1 && count($readings) === 1 && count($files) === 1 && count($live) === 1);
+  $check('zip: each file has the right type', $booklets[0]['kind'] === 'booklet' && $readings[0]['kind'] === 'reading' && $files[0]['kind'] === 'file' && in_array($live[0]['kind'], ['recording', 'video'], true), wp_json_encode([$booklets[0]['kind'] ?? '', $live[0]['kind'] ?? '']));
+  $check('zip: the ZIP itself is not kept', !get_post($up['id']));
+  $lib::use_in_lesson($l0, $booklets[0]['id'], 'booklet');
+  $bf = nba()->stream->booklet_file($l0);
+  $check('library: a booklet from the Library opens in the lesson', $bf && $bf['path'] === $lib::booklet_path($booklets[0]['id']) && get_post_meta($l0, '_nba_type', true) === 'booklet');
+  $lib::use_in_lesson($l0, $files[0]['id'], 'file');
+  $check('library: a file from the Library becomes a lesson download', count(nba()->curriculum->resources($l0)) === 1);
+  $check('library: the live recording can be the lesson video', $lib::use_in_lesson($l0, $live[0]['id'], 'media') === true && (int) get_post_meta($l0, '_nba_media_id', true) === $live[0]['id']);
+  // Clean up the lesson links, then the items.
+  $lib::unlink($l0);
+  delete_post_meta($l0, '_nba_resources');
+  delete_post_meta($l0, '_nba_media_id');
+  update_post_meta($l0, '_nba_type', 'reading');
+  foreach (array_merge($booklets, $readings, $files, $live) as $it) {
+    $lib::delete_item($it['id']);
+  }
+  wp_delete_file($zpath);
+}
+$lib::delete_folder($week);
+$check('library: deleting a folder keeps what was inside', $lib::folder_exists($top));
+// Deleting a folder whose sub-folder has the same name as one above: they merge.
+$a = $lib::ensure_path(['Inner', 'Videos'], $top);
+$lib::ensure_folder('Videos', $top);
+$lib::delete_folder($lib::ensure_folder('Inner', $top));
+$check('library: same-named folders merge instead of doubling', count(array_filter($lib::folders(), static fn($f) => $f['parent'] === $top && $f['name'] === 'Videos')) === 1);
+$check('library: a folder cannot be moved next to one with the same name', is_wp_error($lib::update_folder($lib::ensure_path(['Other', 'Videos'], $top), null, $top)));
+foreach (array_reverse(array_filter($lib::folders(), static fn($f) => str_starts_with($lib::folder_path($f['id']), 'NBA Test Library'))) as $f) {
+  wp_delete_term($f['id'], $lib::TAX);
+}
+
 // ---------------------------------------------------------------- cleanup
 foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('enrollments'), ['user_id' => $id]);

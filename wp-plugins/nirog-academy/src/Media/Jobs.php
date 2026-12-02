@@ -68,7 +68,8 @@ final class Jobs {
     $name = sanitize_file_name((string) ($args['name'] ?? ''));
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
     $size = (int) ($args['size'] ?? 0);
-    if (!in_array($ext, self::VIDEO_TYPES, true)) {
+    $audio = !empty($args['audio']) && in_array($ext, \NirogBhumi\Academy\Library\Library::AUDIO_TYPES, true);
+    if (!in_array($ext, self::VIDEO_TYPES, true) && !$audio) {
       return new \WP_Error('nba_upload', __('Choose a video file (MP4, MOV, MKV, WebM).', 'nirog-academy'), ['status' => 400]);
     }
     $max = (int) apply_filters('nba_max_video_upload', 4 * 1024 * 1024 * 1024);
@@ -80,7 +81,7 @@ final class Jobs {
       ), ['status' => 400]);
     }
     Storage::ensure_directories();
-    $title = sanitize_text_field((string) ($args['title'] ?? '')) ?: ucwords(trim(preg_replace('/[-_]+/', ' ', pathinfo($name, PATHINFO_FILENAME))));
+    $title = sanitize_text_field((string) ($args['title'] ?? '')) ?: \NirogBhumi\Academy\Library\Library::title_from($name);
     $id = wp_insert_post(['post_type' => PostTypes::MEDIA, 'post_status' => 'publish', 'post_title' => $title], true);
     if (is_wp_error($id)) {
       return $id;
@@ -96,7 +97,7 @@ final class Jobs {
       'size' => $size,
       'received' => 0,
       'options' => self::options($args),
-      'direct' => !nba()->settings->get('ai_processing'),
+      'direct' => !nba()->settings->get('ai_processing') || $audio,
       'duration' => max(0, (int) ($args['duration'] ?? 0)),
       'width' => max(0, (int) ($args['width'] ?? 0)),
       'height' => max(0, (int) ($args['height'] ?? 0)),
@@ -158,6 +159,33 @@ final class Jobs {
     }
     $job['state'] = 'waiting';
     return self::put($media_id, $job);
+  }
+
+  /**
+   * A video already on the server (for example from an unpacked ZIP) goes
+   * the same way as an upload: played directly, or queued for processing.
+   */
+  public static function from_file(string $path, string $name, string $title): int|\WP_Error {
+    $size = (int) filesize($path);
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    $id = self::start_upload(['name' => $name, 'size' => max(1, $size), 'title' => $title, 'audio' => true]);
+    if (is_wp_error($id)) {
+      return $id;
+    }
+    $job = self::get($id);
+    $target = Storage::dir('incoming') . '/' . $job['source'];
+    if (!@rename($path, $target)) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+      wp_delete_post($id, true);
+      return new \WP_Error('nba_upload', 'Could not move the file', ['status' => 500]);
+    }
+    $job['received'] = $size;
+    $job['size'] = $size;
+    if (in_array($ext, \NirogBhumi\Academy\Library\Library::AUDIO_TYPES, true)) {
+      $job['direct'] = true;
+    }
+    self::put($id, $job);
+    $done = self::finish_upload($id);
+    return is_wp_error($done) ? $done : $id;
   }
 
   /**

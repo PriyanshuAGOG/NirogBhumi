@@ -33,7 +33,7 @@ final class Docs {
       'If something does not work' => ['troubleshooting', 'faq'],
     ],
     'admin' => [
-      'Start here' => ['setup-checklist', 'using-the-studio', 'demo-programme'],
+      'Start here' => ['setup-checklist', 'using-the-studio', 'the-library', 'demo-programme'],
       'Programmes and lessons' => ['create-a-programme', 'booklets', 'batches-and-release', 'live-sessions'],
       'Videos' => ['upload-and-process-videos', 'prepare-and-upload-videos', 'processing-computer'],
       'Participants' => ['enrollments-and-payments', 'device-requests', 'announcements-and-emails', 'reports-and-roles'],

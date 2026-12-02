@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.10.0 — 2026-12-02
+
+**The Library** (Course Studio → Library) replaces the video list.
+
+- **What it holds:** every video, audio, live recording, booklet, reading and file, in nested folders.
+- **Tabs:** All · Videos · Booklets · Readings · Live recordings · Files. A type tab shows everything of that type in the open folder and below.
+- **Finding things:** a folder tree in a sidebar, with the address (breadcrumbs) above the list, and search.
+- **Uploads:**
+  - files, a whole folder (its folders are kept), or a ZIP;
+  - a ZIP is unpacked on the server a few files at a time, safely: unknown types, hidden files and paths leading out of the folder are skipped;
+  - files can also be dragged and dropped onto the page, folders included;
+  - each file goes to the right type by its extension; uploads are resumable and sized to the host's limits.
+- **Organising:**
+  - move items by drag and drop onto folders, by selecting several and choosing "Move to…", or from each item's menu;
+  - move folders by dragging;
+  - rename items and folders;
+  - deleting a folder moves its contents up a level, merging same-named folders;
+  - items used in lessons are protected from deletion.
+- **Folders for a programme:** one click makes Programme / Week n / Videos, Live sessions, Booklets, Readings, Files, plus a Bonus folder.
+- **Readings** can be written in the Library. Booklet covers and video lengths are completed by the Studio after an upload.
+- **Choose from the Library** in each lesson: for the video, the booklet, the reading text and the downloads. A booklet or reading used in a lesson stays linked, so editing it in the Library updates every lesson using it; "Stop following the Library" ends the link.
+- Fixed: uploading a worksheet or chart to a lesson in the Studio could exhaust memory, because finding the private folder re-ran the same upload-folder hook endlessly. The same fix applies to lesson uploads on the classic WordPress screens.
+- New team guide: *The Library*.
+
 ## 1.9.0 — 2026-12-02
 
 Videos and subtitles work on the website alone. A processing computer is no longer needed.

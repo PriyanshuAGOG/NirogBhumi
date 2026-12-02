@@ -55,6 +55,16 @@
    * shelf, so they always match the real booklet.
    */
   function makeCover(itemId, pdfUrl) {
+    return renderCover(pdfUrl).then(function (res) {
+      var form = new FormData();
+      form.append('file', res.blob, 'cover.jpg');
+      form.append('pages', String(res.pages));
+      return api('items/' + itemId + '/cover', { method: 'POST', form: form });
+    });
+  }
+
+  /* Page 1 of a PDF as a JPEG, with the page count. */
+  function renderCover(pdfUrl) {
     return import(CFG.pdfjs).then(function (lib) {
       lib.GlobalWorkerOptions.workerSrc = CFG.pdfWorker;
       return lib.getDocument({ url: pdfUrl, withCredentials: true, isEvalSupported: false }).promise;
@@ -72,11 +82,6 @@
           return new Promise(function (resolve) { canvas.toBlob(function (b) { resolve({ blob: b, pages: doc.numPages }); }, 'image/jpeg', 0.86); });
         });
       });
-    }).then(function (res) {
-      var form = new FormData();
-      form.append('file', res.blob, 'cover.jpg');
-      form.append('pages', String(res.pages));
-      return api('items/' + itemId + '/cover', { method: 'POST', form: form });
     });
   }
 
@@ -148,7 +153,7 @@
   function parseHash() {
     var m = (window.location.hash || '').match(/^#\/([a-z]+)(?:\/([\w-]+))?(?:\/(\w+))?/);
     if (!m) { return { screen: 'home' }; }
-    var screen = m[1] === 'library' ? 'videos' : m[1];
+    var screen = m[1];
     return { screen: screen, id: m[2] && /^\d+$/.test(m[2]) ? parseInt(m[2], 10) : 0, slug: m[2] || '', tab: m[3] || '' };
   }
 
@@ -174,7 +179,7 @@
         <a className="st-brand" href="#/">Nirog Bhumi <span>Course Studio</span></a>
         <nav className="st-top-nav" aria-label="Studio">
           <a href="#/" className=${on(['home', 'programme'])}>Programmes</a>
-          <a href="#/videos" className=${on(['videos', 'video'])}>Videos</a>
+          <a href="#/library" className=${on(['library', 'videos', 'video', 'reading'])}>Library</a>
           <a href=${CFG.links.feedback}>Questions${parseInt(CFG.waitingQuestions, 10) ? html` <span className="st-count">${CFG.waitingQuestions}</span>` : null}</a>
           <a href="#/wording" className=${on(['wording'])}>Wording</a>
           <a href="#/help" className=${on(['help', 'article'])}>Help centre</a>
@@ -598,6 +603,31 @@
     var up = useState(''), uploading = up[0], setUploading = up[1];
     var ue = useState(''), uploadError = ue[0], setUploadError = ue[1];
     var bookletInput = useRef(null), fileInput = useRef(null), coverInput = useRef(null);
+    var pk = useState(''), picking = pk[0], setPicking = pk[1];
+    var PICK_KINDS = { media: ['video', 'audio', 'recording'], media_hi: ['video', 'audio', 'recording'], booklet: ['booklet'], reading: ['reading'], file: ['file'] };
+    // Something chosen in the Library goes into this lesson.
+    var useFromLibrary = function (slot, item) {
+      setPicking('');
+      if (slot === 'media' || slot === 'media_hi') {
+        api('media').then(function (list) { if (props.onMedia) { props.onMedia(list); } set(slot, item.id, true); });
+        return;
+      }
+      setUploadError('');
+      props.track(api('items/' + it.id + '/use', { method: 'POST', body: { item: item.id, slot: slot } }))
+        .then(function (fresh) {
+          setDraft(function (x) { return Object.assign({}, x, { type: fresh.type, body: fresh.body, file: fresh.file, cover: fresh.cover, file_url: fresh.file_url, resources: fresh.resources, asset: fresh.asset }); });
+          props.onSaved(fresh);
+        }).catch(function (err) { setUploadError(err.message); });
+    };
+    var unlink = function () {
+      props.track(api('items/' + it.id + '/unlink', { method: 'POST' })).then(function (fresh) {
+        setDraft(function (x) { return Object.assign({}, x, { file: fresh.file, cover: fresh.cover, file_url: fresh.file_url, asset: null }); });
+        props.onSaved(fresh);
+      });
+    };
+    var pickButton = function (slot, label) {
+      return html`<button type="button" className="st-btn st-btn-quiet st-pick" onClick=${function () { setPicking(slot); }}>${label || 'Choose from the Library'}</button>`;
+    };
 
     var upload = function (kind, file) {
       if (!file) { return; }
@@ -654,6 +684,8 @@
       <textarea className="st-inspector-title" rows="2" value=${d.title} onChange=${function (e) { set('title', e.target.value); }} aria-label="Title"></textarea>
       ${h(Toggle, { on: d.status === 'publish', onLabel: 'Visible to participants', offLabel: 'Draft — hidden from participants', onChange: function (on) { set('status', on ? 'publish' : 'draft', true); } })}
       ${it.view_url ? html`<a className="st-link" href=${it.view_url} target="_blank" rel="noopener">Open as participant ↗</a>` : null}
+      ${picking && window.NBAStudioKit.LibraryPicker ? h(window.NBAStudioKit.LibraryPicker, { kinds: PICK_KINDS[picking], onPick: function (item) { useFromLibrary(picking, item); }, onClose: function () { setPicking(''); } }) : null}
+      ${d.asset ? html`<p className="st-callout st-from-library">From the Library: <strong>${d.asset.title}</strong>. Edit it in the <a href="#/library">Library</a>; every lesson using it changes too. <button type="button" className="st-link" onClick=${unlink}>Stop following the Library</button></p>` : null}
 
       <div className="st-section">
         <h3>Type and timing</h3>
@@ -671,6 +703,7 @@
         <h3>${d.type === 'booklet' ? 'Booklet' : d.type === 'reading' ? 'Text' : 'Video or audio'}</h3>
         ${(d.type === 'video' || d.type === 'audio') ? html`<${Fragment}>
           ${chosen && chosen.thumb ? html`<img className="st-yt-thumb" src=${chosen.thumb} alt="" />` : null}
+          ${pickButton('media', d.media ? 'Choose another from the Library' : 'Choose from the Library')}
           ${h(Field, { label: 'Video', help: chosen && chosen.provider === 'youtube' ? 'YouTube video. Viewing is tracked; YouTube videos are not protected — anyone with the link can watch.' : null }, mediaSelect('media'))}
           <form className="st-yt-add" onSubmit=${addYouTube}>
             <input type="url" value=${ytUrl} placeholder="Or paste a YouTube link" onChange=${function (e) { setYtUrl(e.target.value); }} aria-label="YouTube link" />
@@ -678,9 +711,10 @@
           </form>
           ${ytError ? html`<p className="st-error">${ytError}</p>` : null}
           ${h(Field, { label: 'Hindi version (optional)' }, mediaSelect('media_hi'))}
-          <a className="st-link" href="#/library">Video library →</a>
+          <a className="st-link" href="#/library">Library →</a>
         </${Fragment}>` : null}
         ${d.type === 'booklet' ? html`<${Fragment}>
+          ${pickButton('booklet', d.file ? 'Use another booklet from the Library' : 'Choose a booklet from the Library')}
           <div className=${'st-drop' + (d.file ? ' has-file' : '')}
             onDragOver=${function (e) { e.preventDefault(); }}
             onDrop=${function (e) { e.preventDefault(); upload('booklet', e.dataTransfer.files[0]); }}>
@@ -696,7 +730,8 @@
           </div>
           ${h(Check, { checked: d.allow_download, label: 'Also let participants download the PDF', onChange: function (v) { set('allow_download', v, true); } })}
         </${Fragment}>` : null}
-        ${d.type === 'reading' ? h(Field, { label: 'Text', help: 'Leave a blank line between paragraphs.', wide: true }, html`<textarea rows="10" value=${d.body} onChange=${function (e) { set('body', e.target.value); }}></textarea>`) : null}
+        ${d.type === 'reading' ? pickButton('reading', 'Use a reading from the Library') : null}
+        ${d.type === 'reading' ? h(Field, { label: 'Text', help: d.asset ? 'This text comes from the Library; edit it there.' : 'Leave a blank line between paragraphs.', wide: true }, html`<textarea rows="10" value=${d.body} readOnly=${!!d.asset} onChange=${function (e) { set('body', e.target.value); }}></textarea>`) : null}
         ${uploadError ? html`<p className="st-error">${uploadError}</p>` : null}
       </div>
 
@@ -713,6 +748,7 @@
           ${(d.resources || []).map(function (f) { return html`<li key=${f.id}><span>${f.name}</span><span className="st-muted">${f.size}</span><button type="button" className="st-link st-danger" onClick=${function () { removeFile(f.id); }}>Remove</button></li>`; })}
         </ul>
         <button type="button" className="st-btn st-btn-quiet" disabled=${uploading === 'file'} onClick=${function () { fileInput.current.click(); }}>${uploading === 'file' ? 'Uploading…' : 'Add a worksheet or chart'}</button>
+        ${pickButton('file', 'Add a file from the Library')}
         <input type="file" hidden ref=${fileInput} accept=".pdf,.mp3,.m4a,.jpg,.jpeg,.png,.docx,.xlsx" onChange=${function (e) { upload('file', e.target.files[0]); e.target.value = ''; }} />
       </div>
 
@@ -957,7 +993,7 @@
 
   // Shared with the other Studio files (videos, wording, help centre), which
   // add their screens to window.NBAStudioScreens before the Studio starts.
-  window.NBAStudioKit = { h: h, html: html, el: el, useState: useState, useEffect: useEffect, useRef: useRef, useMemo: useMemo, Fragment: Fragment, CFG: CFG, api: api, Field: Field, Toggle: Toggle, Check: Check, SaveState: SaveState, minutes: minutes };
+  window.NBAStudioKit = { h: h, html: html, el: el, useState: useState, useEffect: useEffect, useRef: useRef, useMemo: useMemo, Fragment: Fragment, CFG: CFG, api: api, Field: Field, Toggle: Toggle, Check: Check, SaveState: SaveState, minutes: minutes, renderCover: renderCover };
   window.NBAStudioScreens = window.NBAStudioScreens || {};
 
   var mount = function () {

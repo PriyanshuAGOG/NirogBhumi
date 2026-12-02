@@ -14,8 +14,8 @@ Everything about the courses is managed in **Courses → Course Studio**. The me
 
 | Menu | What you do there |
 | --- | --- |
-| **Programmes** | Create programmes, weeks and lessons; write titles, summaries, safety notes and the Hindi versions; choose each lesson's video, booklet or text; set when lessons open; add live sessions. |
-| **Videos** | Upload a video; give every video English and Hindi **subtitles**; add YouTube links; delete videos no lesson uses. |
+| **Programmes** | Create programmes, weeks and lessons; write titles, summaries, safety notes and the Hindi versions; choose each lesson's video, booklet, reading and downloads from the Library; set when lessons open; add live sessions. |
+| **Library** | Everything lessons use, in folders: videos, live recordings, booklets, readings and files. Upload files, whole folders or ZIPs; give every video English and Hindi **subtitles**. |
 | **Questions** | Read feedback after lessons and answer participants' questions. The number shows questions waiting for an answer. |
 | **Wording** | Change any sentence participants read on the course pages and in emails, in English and Hindi. |
 | **Help centre** | The articles participants find under **Help**, and the guides for the team (like this one). Edit, hide or add articles. |

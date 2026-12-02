@@ -402,6 +402,119 @@ final class StudioRoutes {
       }
       return rest_ensure_response(Studio::media_library());
     });
+    // ---- Library: folders, items, uploads (files, folders, ZIPs), and use in lessons.
+    $lib = '\NirogBhumi\Academy\Library\Library';
+    $library = static fn() => ['folders' => $lib::folders(), 'items' => $lib::items()];
+    self::route('/library', 'GET', static fn() => rest_ensure_response($library()));
+    self::route('/library/folders', 'POST', static function (\WP_REST_Request $r) use ($lib, $library) {
+      // "ensure" (used by folder uploads) returns the folder if it is already there.
+      $id = $r['ensure'] ? ($lib::folder_exists((int) $r['parent']) ? $lib::ensure_folder((string) $r['name'], (int) $r['parent']) : 0) : $lib::create_folder((string) $r['name'], (int) $r['parent']);
+      return is_wp_error($id) ? $id : rest_ensure_response(['id' => $id] + $library());
+    });
+    self::route('/library/folders/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $ok = $lib::update_folder((int) $r['id'], $r['name'] !== null ? (string) $r['name'] : null, $r['parent'] !== null ? (int) $r['parent'] : null);
+      return is_wp_error($ok) ? $ok : rest_ensure_response($library());
+    });
+    self::route('/library/folders/(?P<id>\d+)', 'DELETE', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $lib::delete_folder((int) $r['id']);
+      return rest_ensure_response($library());
+    });
+    self::route('/library/folders/programme/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $pid = self::programme_id($r);
+      if (is_wp_error($pid)) {
+        return $pid;
+      }
+      return rest_ensure_response(['id' => $lib::programme_folders($pid)] + $library());
+    });
+    self::route('/library/move', 'POST', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $lib::move(array_map('intval', (array) $r['ids']), (int) $r['folder']);
+      return rest_ensure_response($library());
+    });
+    self::route('/library/items/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $ok = $lib::update_item((int) $r['id'], (array) $r->get_json_params());
+      return is_wp_error($ok) ? $ok : rest_ensure_response($library());
+    });
+    self::route('/library/items/(?P<id>\d+)', 'DELETE', static function (\WP_REST_Request $r) use ($lib, $library) {
+      $ok = $lib::delete_item((int) $r['id']);
+      return is_wp_error($ok) ? $ok : rest_ensure_response($library());
+    });
+    self::route('/library/uploads', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $res = $lib::start_upload([
+        'name' => (string) $r['name'], 'size' => (int) $r['size'], 'title' => (string) $r['title'], 'folder' => (int) $r['folder'], 'kind' => (string) $r['kind'],
+        'duration' => (int) $r['duration'], 'width' => (int) $r['width'], 'height' => (int) $r['height'],
+      ]);
+      return is_wp_error($res) ? $res : rest_ensure_response($res);
+    });
+    self::route('/library/uploads/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $res = $lib::append((int) $r['id'], (int) $r['offset'], (string) $r->get_body());
+      return is_wp_error($res) ? $res : rest_ensure_response($res);
+    });
+    self::route('/library/uploads/(?P<id>\d+)/finish', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $res = $lib::finish_upload((int) $r['id']);
+      return is_wp_error($res) ? $res : rest_ensure_response($res);
+    });
+    self::route('/library/unpack/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $res = $lib::unpack_step((int) $r['id']);
+      return is_wp_error($res) ? $res : rest_ensure_response($res);
+    });
+    self::route('/library/readings/(?P<id>\d+)', 'GET', static function (\WP_REST_Request $r) use ($lib) {
+      $reading = $lib::reading((int) $r['id']);
+      return $reading ? rest_ensure_response($reading) : new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+    });
+    self::route('/library/readings(?:/(?P<id>\d+))?', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $id = $lib::save_reading((int) $r['id'], (array) $r->get_json_params());
+      return is_wp_error($id) ? $id : rest_ensure_response($lib::reading($id));
+    });
+    self::route('/library/assets/(?P<id>\d+)/file', 'GET', static function (\WP_REST_Request $r) use ($lib) {
+      $path = $lib::booklet_path((int) $r['id']);
+      if (!$path) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      while (ob_get_level()) {
+        ob_end_clean();
+      }
+      Storage::send_file($path, basename($path), true);
+      exit;
+    });
+    self::route('/library/assets/(?P<id>\d+)/cover', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $file = $r->get_file_params()['file'] ?? null;
+      if (!$file) {
+        return new \WP_Error('nba_cover', 'No file', ['status' => 400]);
+      }
+      $ok = $lib::save_cover((int) $r['id'], $file, (int) $r['pages']);
+      return is_wp_error($ok) ? $ok : rest_ensure_response($lib::item((int) $r['id']));
+    });
+    self::route('/items/(?P<id>\d+)/use', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $id = self::owned((int) $r['id'], PostTypes::LESSON);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $ok = $lib::use_in_lesson($id, (int) $r['item'], (string) $r['slot']);
+      return is_wp_error($ok) ? $ok : rest_ensure_response(Studio::item(get_post($id)));
+    });
+    self::route('/items/(?P<id>\d+)/unlink', 'POST', static function (\WP_REST_Request $r) use ($lib) {
+      $id = self::owned((int) $r['id'], PostTypes::LESSON);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      $lib::unlink($id);
+      return rest_ensure_response(Studio::item(get_post($id)));
+    });
+    // Length and shape of a video read by the Studio (for files that came in a ZIP).
+    self::route('/media/(?P<id>\d+)/meta', 'POST', static function (\WP_REST_Request $r) {
+      $id = self::media_id($r);
+      if (is_wp_error($id)) {
+        return $id;
+      }
+      if ((int) $r['duration'] > 0 && !(int) get_post_meta($id, '_nba_duration_sec', true)) {
+        update_post_meta($id, '_nba_duration_sec', (int) $r['duration']);
+      }
+      if ((int) $r['width'] > 0 && (int) $r['height'] > 0 && !get_post_meta($id, '_nba_aspect', true)) {
+        update_post_meta($id, '_nba_aspect', round((int) $r['width'] / (int) $r['height'], 4));
+      }
+      return rest_ensure_response(['saved' => true]);
+    });
+
     // ---- Help centre: guides for participants and the team.
     $docs = '\NirogBhumi\Academy\Support\Docs';
     $aud = static fn(\WP_REST_Request $r) => $r['audience'] === 'admin' ? 'admin' : 'participant';
