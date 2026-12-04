@@ -515,7 +515,11 @@
       zoomed = false; root.classList.remove('is-zoomed');
       btnZoom.setAttribute('aria-pressed', 'false');
       if (!fromHistory && location.hash === '#read') {
-        if (history.state && history.state.nbaReader) { history.back(); } else { history.replaceState(null, '', location.pathname + location.search); }
+        if (history.state && history.state.nbaReader) { history.back(); return; }
+        // Opened straight from the Library, programme or Today: Back returns there,
+        // without stopping at the booklet's own page.
+        if (openedOnLoad && document.referrer && document.referrer.indexOf(location.origin) === 0 && document.referrer.split('#')[0] !== location.href.split('#')[0] && history.length > 1) { history.back(); return; }
+        history.replaceState(null, '', location.pathname + location.search);
       }
       if (lastFocus && lastFocus.focus) { lastFocus.focus({ preventScroll: true }); }
     }
@@ -565,7 +569,8 @@
       if (e.key === 'z' || e.key === '+') { btnZoom.click(); }
     });
 
-    if (location.hash === '#read') { open(false); }
+    var openedOnLoad = location.hash === '#read';
+    if (openedOnLoad) { open(false); }
 
     return {
       flush: function () {
@@ -683,13 +688,39 @@
       }
     });
   }
+  // Full screen turns the phone to fit the video: sideways for wide videos,
+  // upright for upright (phone-shot) videos.
   var lockLandscape = function () {
     var fs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fs && playerEl && !playerEl.contains(fs) && fs !== playerEl) { return; }
+    var watch = page.querySelector('.nba-watch');
+    var upright = watch && watch.classList.contains('is-portrait');
     try {
-      if (fs && screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); }
+      if (fs && screen.orientation && screen.orientation.lock) { screen.orientation.lock(upright ? 'portrait' : 'landscape').catch(function () {}); }
       else if (!fs && screen.orientation && screen.orientation.unlock) { screen.orientation.unlock(); }
     } catch (err) { /* not supported */ }
+    if (playerEl) { playerEl.classList.toggle('is-full', !!fs); }
   };
+  // The big full-screen button under the video. The whole frame goes full
+  // screen, so captions and the name watermark stay. iPhones only allow the
+  // video itself, so there the phone's own player is used.
+  if (playerEl) {
+    var fsBtn = playerEl.querySelector('[data-fs]');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        var frame = playerEl.querySelector('.nba-player-frame');
+        var fs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        var req = frame && (frame.requestFullscreen || frame.webkitRequestFullscreen);
+        if (req) {
+          var pr = req.call(frame);
+          if (pr && pr.catch) { pr.catch(function () { if (media && media.webkitEnterFullscreen) { media.webkitEnterFullscreen(); } }); }
+        } else if (media && media.webkitEnterFullscreen) {
+          media.webkitEnterFullscreen();
+        }
+      });
+    }
+  }
   document.addEventListener('fullscreenchange', lockLandscape);
   document.addEventListener('webkitfullscreenchange', lockLandscape);
 

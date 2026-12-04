@@ -5,6 +5,7 @@
  * @var WP_Post     $programme
  * @var object|null $enrollment
  * @var array       $weeks
+ * @var array       $checkins
  * @var array       $summary
  * @var int         $bonus_count
  */
@@ -63,6 +64,18 @@ $next = $summary['resume_lesson'] ?: $summary['next_lesson'];
       </div>
       <div>
         <?php View::include('parts/items', ['items' => $week['items'], 'live' => $week['live'], 'highlight' => $next]); ?>
+        <?php foreach ($checkins as $cs) :
+          if ($cs['form']['week'] !== $week['id']) {
+            continue;
+          }
+          $cf = \NirogBhumi\Academy\Feedback\Forms::localise($cs['form']);
+          $tag = $cs['open'] ? 'a' : 'div'; ?>
+          <<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="nba-checkin-row<?php echo $cs['done'] ? ' is-done' : ($cs['open'] ? ' is-open' : ''); ?>"<?php echo $cs['open'] ? ' href="' . esc_url(\NirogBhumi\Academy\Feedback\Forms::url($cf['id'])) . '"' : ''; ?>>
+            <span class="nba-eyebrow"><?php esc_html_e('Check-in', 'nirog-academy'); ?></span>
+            <strong><?php echo esc_html($cf['title']); ?></strong>
+            <span class="nba-meta"><?php echo $cs['done'] ? esc_html__('Sent — thank you', 'nirog-academy') : ($cs['open'] ? esc_html__('Ready · about 2 minutes', 'nirog-academy') : esc_html__('Opens after this week\'s lessons', 'nirog-academy')); ?></span>
+          </<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+        <?php endforeach; ?>
       </div>
     </section>
   <?php endforeach; ?>

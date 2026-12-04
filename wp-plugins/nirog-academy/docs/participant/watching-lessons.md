@@ -47,8 +47,15 @@ Below every lesson is one box with tabs:
 
 - **Transcript**: every word of the video, as text. The line being spoken is highlighted. Tap any line to play from there. Search for a word, or download the whole text. Choose *Read in* English or हिन्दी when both are available.
 - **My notes**: only you can see them. While watching, write in *Note at 3:21* to keep a note with that moment; tap the time later to play from there. There is also space for other notes. Everything saves by itself and can be downloaded.
-- **Ask & feedback**: tell us how useful the lesson was and what we could explain better, and ask our team a question. The answer appears here and you get a notification. For anything urgent about your health, call your doctor.
 - **Downloads**: charts and worksheets for this lesson.
+
+# Weekly check-ins
+
+At the end of a week (when you have finished its lessons) a short check-in appears on your **Today** page: a few questions about how the week went. It takes about two minutes and helps our team guide you. You can open it again and change your answers.
+
+# Full screen
+
+Press **⛶** under the video to watch on the whole screen. An upright video stays upright; a wide video turns your phone sideways. Booklets open straight in the reader when you tap them; **Back** returns you to where you were.
 
 # Captions and language
 

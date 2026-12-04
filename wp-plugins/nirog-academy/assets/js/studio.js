@@ -178,9 +178,9 @@
       <header className="st-top">
         <a className="st-brand" href="#/">Nirog Bhumi <span>Course Studio</span></a>
         <nav className="st-top-nav" aria-label="Studio">
-          <a href="#/" className=${on(['home', 'programme'])}>Programmes</a>
+          <a href="#/" className=${on(['home', 'programme', 'import'])}>Programmes</a>
           <a href="#/library" className=${on(['library', 'videos', 'video', 'reading'])}>Library</a>
-          <a href=${CFG.links.feedback}>Questions${parseInt(CFG.waitingQuestions, 10) ? html` <span className="st-count">${CFG.waitingQuestions}</span>` : null}</a>
+          <a href="#/checkins" className=${on(['checkins'])}>Check-ins</a>
           <a href="#/wording" className=${on(['wording'])}>Wording</a>
           <a href="#/help" className=${on(['help', 'article'])}>Help centre</a>
           <a href=${CFG.links.enrollments}>Participants</a>
@@ -220,7 +220,7 @@
               <button className="st-btn" type="submit">Create</button>
               <button className="st-btn st-btn-quiet" type="button" onClick=${function () { setCreating(false); }}>Cancel</button>
             </form>`
-          : html`<button className="st-btn" onClick=${function () { setCreating(true); }}>New programme</button>`}
+          : html`<div className="st-hero-actions"><button className="st-btn" onClick=${function () { setCreating(true); }}>New programme</button><a className="st-btn st-btn-quiet" href="#/import">Import from JSON</a></div>`}
       </section>
       <${Glance} />
       ${error ? html`<p className="st-error">${error}</p>` : null}
@@ -382,7 +382,7 @@
 
     var selectedItem = sel && sel.kind === 'item' && tab !== 'settings' ? findItem(sel.id) : null;
     var selectedLive = sel && sel.kind === 'live' && tab !== 'settings' ? prog.live.filter(function (l) { return l.id === sel.id; })[0] : null;
-    var tabs = [['weeks', 'Weeks'], ['bonus', 'Bonus'], ['live', 'Live sessions'], ['settings', 'Settings']];
+    var tabs = [['weeks', 'Weeks'], ['bonus', 'Bonus'], ['live', 'Live sessions'], ['checkins', 'Check-ins'], ['settings', 'Settings']];
 
     return html`<main className=${'st-page st-editor' + (selectedItem || selectedLive ? ' has-inspector' : '')}>
       <div className="st-editor-main">
@@ -409,6 +409,7 @@
         ${tab === 'weeks' ? h(WeeksTab, { prog: prog, setProg: setProg, sel: sel, setSel: setSel, saveOrder: saveOrder, addItem: addItem, addLive: addLive, track: track, load: load }) : null}
         ${tab === 'bonus' ? h(BonusTab, { prog: prog, setProg: setProg, sel: sel, setSel: setSel, saveOrder: saveOrder, addItem: addItem }) : null}
         ${tab === 'live' ? h(LiveTab, { prog: prog, sel: sel, setSel: setSel, addLive: addLive }) : null}
+        ${tab === 'checkins' && window.NBAStudioKit.CheckinsTab ? h(window.NBAStudioKit.CheckinsTab, { prog: prog }) : null}
         ${tab === 'settings' ? h(SettingsTab, { prog: prog, setProg: setProg, patch: patchProgramme, go: props.go, track: track }) : null}
       </div>
 

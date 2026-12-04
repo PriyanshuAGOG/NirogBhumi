@@ -77,6 +77,7 @@ final class Plugin {
     PostTypes::register();
     \NirogBhumi\Academy\Support\Docs::register();
     \NirogBhumi\Academy\Library\Library::register();
+    \NirogBhumi\Academy\Feedback\Forms::register();
     MetaBoxes::register();
     $this->curriculum->register();
     $this->enrollments->register();

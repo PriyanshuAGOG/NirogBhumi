@@ -17,7 +17,7 @@ defined('ABSPATH') || exit;
  * templates/. All views are private, uncached and not indexed.
  */
 final class Router {
-  public const VIEWS = ['dashboard', 'login', 'logout', 'set-password', 'forgot', 'device', 'help', 'library', 'bonus', 'resources', 'live', 'profile', 'notifications', 'programme', 'lesson', 'orientation'];
+  public const VIEWS = ['dashboard', 'login', 'logout', 'set-password', 'forgot', 'device', 'help', 'library', 'bonus', 'resources', 'live', 'profile', 'notifications', 'programme', 'lesson', 'orientation', 'form'];
   private const PUBLIC_VIEWS = ['login', 'logout', 'set-password', 'forgot', 'help'];
 
   public static function register(): void {
@@ -42,8 +42,13 @@ final class Router {
     return home_url(user_trailingslashit(self::slug() . ($path !== '' ? '/' . trim($path, '/') : '')));
   }
 
-  public static function lesson_url(int $lesson_id): string {
-    return self::url('lesson/' . get_post_field('post_name', $lesson_id));
+  /**
+   * A lesson's address. Booklets open straight in the reader (#read): the
+   * participant taps a booklet and reads, without a page in between.
+   */
+  public static function lesson_url(int $lesson_id, bool $open = true): string {
+    $url = self::url('lesson/' . get_post_field('post_name', $lesson_id));
+    return $open && get_post_meta($lesson_id, '_nba_type', true) === 'booklet' ? $url . '#read' : $url;
   }
 
   public static function programme_url(int $programme_id): string {
@@ -53,7 +58,7 @@ final class Router {
   public static function rewrites(): void {
     $s = preg_quote(self::slug(), '#');
     add_rewrite_rule("^$s/?$", 'index.php?nba_view=dashboard', 'top');
-    add_rewrite_rule("^$s/(programme|lesson|help|orientation|live)/([^/]+)/?$", 'index.php?nba_view=$matches[1]&nba_slug=$matches[2]', 'top');
+    add_rewrite_rule("^$s/(programme|lesson|help|orientation|live|form)/([^/]+)/?$", 'index.php?nba_view=$matches[1]&nba_slug=$matches[2]', 'top');
     add_rewrite_rule("^$s/([a-z-]+)/?$", 'index.php?nba_view=$matches[1]', 'top');
     // Links from before the rename (/academy/...) go to the new address.
     if (self::slug() !== 'academy') {
@@ -210,6 +215,7 @@ final class Router {
       'programme' => self::programme($user_id),
       'lesson' => self::lesson($user_id),
       'orientation' => self::orientation($user_id),
+      'form' => self::form($user_id),
       'library', 'bonus', 'resources' => self::library($user_id),
       'live' => self::live($user_id),
       'profile' => self::profile($user_id),
@@ -474,6 +480,7 @@ final class Router {
       'weeks' => self::weeks($user_id, $programme->ID, $access->enrollment),
       'summary' => nba()->progress->summary($user_id, $programme->ID),
       'bonus_count' => count(nba()->curriculum->tree($programme->ID)['bonus']),
+      'checkins' => \NirogBhumi\Academy\Feedback\Forms::states($user_id, $programme->ID),
     ], ['title' => I18n::field($programme->ID, 'title')]);
   }
 
@@ -566,6 +573,27 @@ final class Router {
       'text' => I18n::field($programme->ID, 'ack_text'),
       'next' => $next,
     ], ['title' => __('Before you begin', 'nirog-academy')]);
+  }
+
+  /** A check-in form. */
+  private static function form(int $user_id): never {
+    $form = \NirogBhumi\Academy\Feedback\Forms::get(absint(get_query_var('nba_slug')));
+    if (!$form || $form['status'] !== 'publish') {
+      self::not_found();
+    }
+    $access = nba()->gate->check_programme($user_id, $form['programme']);
+    if (!$access->allowed) {
+      self::deny($access);
+    }
+    $open = \NirogBhumi\Academy\Feedback\Forms::is_open($form, $user_id) || current_user_can('edit_nba_items');
+    $response = \NirogBhumi\Academy\Feedback\Forms::response($form['id'], $user_id);
+    View::page('form', [
+      'form' => \NirogBhumi\Academy\Feedback\Forms::localise($form),
+      'open' => $open,
+      'answers' => $response ? (json_decode((string) $response->answers, true) ?: []) : [],
+      'done' => (bool) $response,
+      'errors' => Actions::form_errors(),
+    ], ['title' => $form['title']]);
   }
 
   private static function library(int $user_id): never {

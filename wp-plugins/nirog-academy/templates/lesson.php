@@ -47,7 +47,6 @@ $feedback = $feedback ?? null;
 $study_tabs = array_filter([
   'transcript' => $tracks ? __('Transcript', 'nirog-academy') : '',
   'notes' => __('My notes', 'nirog-academy'),
-  'ask' => __('Ask & feedback', 'nirog-academy'),
   'files' => $resources ? sprintf(
     /* translators: %d: number of files */
     __('Downloads (%d)', 'nirog-academy'),
@@ -210,6 +209,7 @@ $config = $player ? [
         <button type="button" data-speed aria-label="<?php esc_attr_e('Playback speed', 'nirog-academy'); ?>">1×</button>
         <button type="button" data-seek="10" aria-label="<?php esc_attr_e('Forward 10 seconds', 'nirog-academy'); ?>">10<?php esc_html_e('s', 'nirog-academy'); ?> ↻</button>
         <?php if ($tracks) : ?><button type="button" data-cc aria-pressed="false" aria-label="<?php esc_attr_e('Captions', 'nirog-academy'); ?>">CC</button><?php endif; ?>
+        <?php if ($player['type'] === 'video') : ?><button type="button" data-fs aria-label="<?php esc_attr_e('Full screen', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><?php endif; ?>
       </div>
       <?php if ($audio_langs || count($tracks) > 1) : ?>
         <div class="nba-langbar">
@@ -285,52 +285,6 @@ $config = $player ? [
         <p class="nba-note-status" role="status" aria-live="polite"></p>
         <button type="button" class="nba-link-btn" data-download="notes"><?php esc_html_e('Download my notes', 'nirog-academy'); ?></button>
       </div>
-    </div>
-
-    <div class="nba-study-panel nba-ask" role="tabpanel" id="study-ask" aria-labelledby="study-tab-ask"<?php echo $first_key === 'ask' ? '' : ' hidden'; ?>>
-      <?php if ($feedback && $feedback->question !== '' && $feedback->question !== null) : ?>
-        <div class="nba-qa">
-          <p class="nba-eyebrow"><?php esc_html_e('Your question', 'nirog-academy'); ?></p>
-          <p><?php echo nl2br(esc_html((string) $feedback->question)); ?></p>
-          <?php if (!empty($feedback->answer)) : ?>
-            <div class="nba-qa-answer">
-              <p class="nba-eyebrow"><?php esc_html_e('Answer from our team', 'nirog-academy'); ?></p>
-              <p><?php echo nl2br(esc_html((string) $feedback->answer)); ?></p>
-            </div>
-          <?php else : ?>
-            <p class="nba-meta"><?php esc_html_e('Our team will answer here. You will also get a notification.', 'nirog-academy'); ?></p>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
-      <form class="nba-feedback">
-        <fieldset class="nba-rate">
-          <legend><?php esc_html_e('How useful was this lesson?', 'nirog-academy'); ?></legend>
-          <div class="nba-rate-row">
-            <?php
-            $rate_words = [1 => __('Not useful', 'nirog-academy'), 2 => __('A little', 'nirog-academy'), 3 => __('Useful', 'nirog-academy'), 4 => __('Very useful', 'nirog-academy'), 5 => __('Excellent', 'nirog-academy')];
-            foreach ($rate_words as $n => $word) : ?>
-              <label><input type="radio" name="rating" value="<?php echo (int) $n; ?>"<?php checked($feedback ? (int) $feedback->rating : 0, $n); ?>><span><b><?php echo (int) $n; ?></b><small><?php echo esc_html($word); ?></small></span></label>
-            <?php endforeach; ?>
-          </div>
-        </fieldset>
-        <fieldset class="nba-rate nba-rate-3">
-          <legend><?php esc_html_e('Was it easy to understand?', 'nirog-academy'); ?></legend>
-          <div class="nba-rate-row">
-            <?php foreach ([1 => __('Yes', 'nirog-academy'), 2 => __('Partly', 'nirog-academy'), 3 => __('No', 'nirog-academy')] as $n => $word) : ?>
-              <label><input type="radio" name="clear" value="<?php echo (int) $n; ?>"<?php checked($feedback ? (int) $feedback->clear : 0, $n); ?>><span><?php echo esc_html($word); ?></span></label>
-            <?php endforeach; ?>
-          </div>
-        </fieldset>
-        <label for="nba-improve"><?php esc_html_e('What could we explain better?', 'nirog-academy'); ?> <span class="nba-meta"><?php esc_html_e('(optional)', 'nirog-academy'); ?></span></label>
-        <textarea id="nba-improve" name="improve" rows="3" maxlength="2000"><?php echo esc_textarea((string) ($feedback->improve ?? '')); ?></textarea>
-        <label for="nba-question"><?php esc_html_e('A question for our team', 'nirog-academy'); ?> <span class="nba-meta"><?php esc_html_e('(optional)', 'nirog-academy'); ?></span></label>
-        <textarea id="nba-question" name="question" rows="3" maxlength="2000" placeholder="<?php esc_attr_e('For example: Can I do this practice after meals?', 'nirog-academy'); ?>"><?php echo esc_textarea((string) ($feedback->question ?? '')); ?></textarea>
-        <p class="nba-meta"><?php esc_html_e('For anything urgent about your health, please call your doctor. Questions here are answered by our team within a few days.', 'nirog-academy'); ?></p>
-        <div class="nba-study-foot">
-          <button type="submit" class="nba-btn"><?php echo $feedback ? esc_html__('Update', 'nirog-academy') : esc_html__('Send', 'nirog-academy'); ?></button>
-          <p class="nba-fb-status" role="status" aria-live="polite"></p>
-        </div>
-      </form>
     </div>
 
     <?php if ($resources) : ?>

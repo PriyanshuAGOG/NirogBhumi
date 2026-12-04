@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.11.0 — 2026-12-04
+
+- **Weekly check-ins designed by the programme team** replace the feedback box under every lesson.
+  - Each programme has a Check-ins tab with a form builder: rating 1–5, one choice, several choices, yes/no, scale 0–10, short and long answers, with Hindi.
+  - A form opens after the week's lessons are finished (optionally at the latest on a day) or on a set day.
+  - Starter questions include how the week felt, whether it was hard enough, and whether the mind wandered during meditation. A form can be copied to every week.
+  - Participants get a card on Today, a row in the week and a notification, and see a phone-first form.
+  - Answers show averages, counts and written answers, with a spreadsheet download.
+  - Database version 5 (form responses table).
+- **Import a programme from JSON** (Programmes → Import from JSON):
+  - copy an instruction for ChatGPT or Claude, paste the JSON it writes, and check a preview that shows which Library videos, booklets, readings and downloads were found;
+  - then create a draft programme with weeks, lessons, live sessions, YouTube links and check-ins, or add weeks to an existing programme.
+- **Fewer steps on phones:**
+  - booklets open straight in the reader from the Library, programme, Today and notifications, and Back returns to where you were;
+  - the per-lesson "Ask & feedback" tab and the end-of-video feedback prompt are gone.
+- **Full screen** button under every video: the frame with captions and watermark fills the screen (iPhone uses its own player). Full screen now keeps upright videos upright instead of turning the phone sideways.
+- **Mobile audit** of every participant page at 360 px and 390 px widths: no sideways scrolling; labels at least 12 px; links and buttons at least 44 px tall on phones (crumbs, Next lesson, Download, Menu, Show password, language switch); the language selector under videos has a proper margin; the reader's Back button no longer shows a focus ring after a tap.
+- Questions asked under lessons before this version stay in Courses → Questions & feedback.
+
 ## 1.10.0 — 2026-12-02
 
 **The Library** (Course Studio → Library) replaces the video list.

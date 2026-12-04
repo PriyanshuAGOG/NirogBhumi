@@ -62,6 +62,21 @@ $type_label = View::type_labels();
     $waiting = $enrollment->status === 'pending' || (empty($enrollment->staff_view) && Time::ts($enrollment->starts_at) > time());
     $cover = $programme_id ? (string) get_the_post_thumbnail_url($programme_id, 'large') : '';
     ?>
+    <?php
+    $checkins = $programme_id && in_array($enrollment->status, ['active', 'paused'], true) ? \NirogBhumi\Academy\Feedback\Forms::pending($user->ID, [$programme_id]) : [];
+    foreach ($checkins as $checkin) :
+      $checkin = \NirogBhumi\Academy\Feedback\Forms::localise($checkin); ?>
+      <a class="nba-checkin-card" href="<?php echo esc_url(\NirogBhumi\Academy\Feedback\Forms::url($checkin['id'])); ?>">
+        <span><span class="nba-eyebrow"><?php esc_html_e('Check-in', 'nirog-academy'); ?></span>
+          <strong><?php echo esc_html($checkin['title']); ?></strong>
+          <span class="nba-meta"><?php echo esc_html(sprintf(
+            /* translators: %d: number of questions */
+            _n('%d question · about 2 minutes', '%d questions · about 2 minutes', count($checkin['questions']), 'nirog-academy'),
+            count($checkin['questions'])
+          )); ?></span></span>
+        <span class="nba-btn nba-btn-sm"><?php esc_html_e('Start', 'nirog-academy'); ?></span>
+      </a>
+    <?php endforeach; ?>
     <section class="nba-next">
       <div class="nba-next-panel">
       <div class="nba-next-main">
@@ -116,7 +131,7 @@ $type_label = View::type_labels();
             <p class="nba-lead"><?php echo esc_html($next_state['label']); ?></p>
             <a class="nba-btn nba-btn-line" href="<?php echo esc_url(Router::programme_url($programme_id)); ?>"><?php esc_html_e('See the programme', 'nirog-academy'); ?></a>
           <?php else : ?>
-            <a class="nba-btn" href="<?php echo esc_url(Router::lesson_url($next) . ($type === 'booklet' ? '#read' : '')); ?>"><?php echo esc_html($resume ? __('Continue', 'nirog-academy') : ($type === 'booklet' ? __('Read the booklet', 'nirog-academy') : __('Start the lesson', 'nirog-academy'))); ?></a>
+            <a class="nba-btn" href="<?php echo esc_url(Router::lesson_url($next)); ?>"><?php echo esc_html($resume ? __('Continue', 'nirog-academy') : ($type === 'booklet' ? __('Read the booklet', 'nirog-academy') : __('Start the lesson', 'nirog-academy'))); ?></a>
           <?php endif; ?>
         <?php else : ?>
           <span class="nba-eyebrow"><?php esc_html_e('All done', 'nirog-academy'); ?></span>

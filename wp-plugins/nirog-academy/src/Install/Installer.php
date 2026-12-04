@@ -199,6 +199,17 @@ final class Installer {
   PRIMARY KEY  (user_id,lesson_id)
 ) $c;";
 
+    $sql[] = 'CREATE TABLE ' . self::table('form_responses') . " (
+  form_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  programme_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  answers longtext NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (form_id,user_id),
+  KEY user_programme (user_id,programme_id)
+) $c;";
+
     $sql[] = 'CREATE TABLE ' . self::table('feedback') . " (
   user_id bigint(20) unsigned NOT NULL,
   lesson_id bigint(20) unsigned NOT NULL,

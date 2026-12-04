@@ -16,7 +16,7 @@ Everything about the courses is managed in **Courses → Course Studio**. The me
 | --- | --- |
 | **Programmes** | Create programmes, weeks and lessons; write titles, summaries, safety notes and the Hindi versions; choose each lesson's video, booklet, reading and downloads from the Library; set when lessons open; add live sessions. |
 | **Library** | Everything lessons use, in folders: videos, live recordings, booklets, readings and files. Upload files, whole folders or ZIPs; give every video English and Hindi **subtitles**. |
-| **Questions** | Read feedback after lessons and answer participants' questions. The number shows questions waiting for an answer. |
+| **Check-ins** | The weekly feedback forms of every programme and their answers. Forms are designed in each programme's **Check-ins** tab. |
 | **Wording** | Change any sentence participants read on the course pages and in emails, in English and Hindi. |
 | **Help centre** | The articles participants find under **Help**, and the guides for the team (like this one). Edit, hide or add articles. |
 | **Participants** | Enrollments, batches, devices and each person's progress. |
@@ -26,7 +26,7 @@ Everything about the courses is managed in **Courses → Course Studio**. The me
 
 - **Administrators** can do everything, including creating the key for the processing computer.
 - **Course editors** can build programmes, upload and check videos, edit wording and the Help centre.
-- **Coaches** can read and answer questions and see participants.
+- **Coaches** can see participants and check-in answers.
 
 Roles are given in WordPress under **Users** (see "Reports and staff roles").
 

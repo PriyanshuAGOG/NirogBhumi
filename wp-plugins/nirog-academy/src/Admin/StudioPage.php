@@ -51,6 +51,8 @@ final class StudioPage {
     wp_enqueue_script('nba-studio', NBA_URL . 'assets/js/studio.js', ['wp-element', 'nba-htm', 'nba-sortable'], NBA_VERSION, true);
     wp_enqueue_script('nba-studio-videos', NBA_URL . 'assets/js/studio-videos.js', ['nba-studio'], NBA_VERSION, true);
     wp_enqueue_script('nba-studio-content', NBA_URL . 'assets/js/studio-content.js', ['nba-studio'], NBA_VERSION, true);
+    wp_enqueue_script('nba-studio-import', NBA_URL . 'assets/js/studio-import.js', ['nba-studio'], NBA_VERSION, true);
+    wp_enqueue_script('nba-studio-forms', NBA_URL . 'assets/js/studio-forms.js', ['nba-studio'], NBA_VERSION, true);
     wp_enqueue_script('nba-studio-library', NBA_URL . 'assets/js/studio-library.js', ['nba-studio', 'nba-studio-videos'], NBA_VERSION, true);
     wp_enqueue_style('nba-studio', NBA_URL . 'assets/css/studio.css', [], NBA_VERSION);
 

@@ -402,6 +402,112 @@ final class StudioRoutes {
       }
       return rest_ensure_response(Studio::media_library());
     });
+    // ---- Build a programme from JSON.
+    $import = '\NirogBhumi\Academy\Studio\Import';
+    self::route('/import/prompt', 'GET', static fn() => rest_ensure_response(['prompt' => $import::prompt(), 'example' => $import::example()]));
+    self::route('/import/preview', 'POST', static function (\WP_REST_Request $r) use ($import) {
+      $data = $import::parse((string) $r['json']);
+      return is_wp_error($data) ? $data : rest_ensure_response($import::plan($data));
+    });
+    self::route('/import', 'POST', static function (\WP_REST_Request $r) use ($import) {
+      $data = $import::parse((string) $r['json']);
+      if (is_wp_error($data)) {
+        return $data;
+      }
+      $into = (int) $r['into'];
+      if ($into && !current_user_can('edit_post', $into)) {
+        return new \WP_Error('nba_forbidden', 'Forbidden', ['status' => 403]);
+      }
+      $done = $import::apply($data, $into);
+      return is_wp_error($done) ? $done : rest_ensure_response($done);
+    });
+
+    // ---- Check-in forms (designed per week) and their answers.
+    $forms = '\NirogBhumi\Academy\Feedback\Forms';
+    $form_list = static function (int $pid) use ($forms) {
+      global $wpdb;
+      $counts = [];
+      foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT form_id, COUNT(*) n FROM ' . $forms::table() . ' WHERE programme_id = %d GROUP BY form_id', $pid)) as $row) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $counts[(int) $row->form_id] = (int) $row->n;
+      }
+      return array_map(static fn($f) => $f + ['responses' => $counts[$f['id']] ?? 0, 'url' => $forms::url($f['id'])], $forms::for_programme($pid, false));
+    };
+    self::route('/programmes/(?P<id>\d+)/forms', 'GET', static function (\WP_REST_Request $r) use ($form_list) {
+      $pid = self::programme_id($r);
+      return is_wp_error($pid) ? $pid : rest_ensure_response($form_list($pid));
+    });
+    self::route('/programmes/(?P<id>\d+)/forms', 'POST', static function (\WP_REST_Request $r) use ($forms, $form_list) {
+      $pid = self::programme_id($r);
+      if (is_wp_error($pid)) {
+        return $pid;
+      }
+      $id = $forms::save($pid, (array) $r->get_json_params());
+      return is_wp_error($id) ? $id : rest_ensure_response(['id' => $id, 'forms' => $form_list($pid)]);
+    });
+    // Copy a form to every week that has no check-in yet.
+    self::route('/forms/(?P<id>\d+)/copy-to-weeks', 'POST', static function (\WP_REST_Request $r) use ($forms, $form_list) {
+      $form = $forms::get((int) $r['id']);
+      if (!$form || !current_user_can('edit_post', $form['programme'])) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      $have = array_column($forms::for_programme($form['programme'], false), 'week');
+      $made = 0;
+      foreach (nba()->curriculum->tree($form['programme'])['modules'] as $i => $m) {
+        if (!$m['id'] || in_array($m['id'], $have, true)) {
+          continue;
+        }
+        $copy = $form;
+        $copy['week'] = $m['id'];
+        $copy['title'] = preg_replace('/^Week \d+/i', 'Week ' . ($i + 1), $form['title']) === $form['title'] ? 'Week ' . ($i + 1) . ' check-in' : preg_replace('/^Week \d+/i', 'Week ' . ($i + 1), $form['title']);
+        foreach ($copy['questions'] as &$q) {
+          unset($q['id']);
+        }
+        unset($q);
+        $forms::save($form['programme'], $copy);
+        $made++;
+      }
+      return rest_ensure_response(['made' => $made, 'forms' => $form_list($form['programme'])]);
+    });
+    self::route('/forms/(?P<id>\d+)', 'POST', static function (\WP_REST_Request $r) use ($forms, $form_list) {
+      $form = $forms::get((int) $r['id']);
+      if (!$form || !current_user_can('edit_post', $form['programme'])) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      $id = $forms::save($form['programme'], (array) $r->get_json_params(), $form['id']);
+      return is_wp_error($id) ? $id : rest_ensure_response(['id' => $id, 'forms' => $form_list($form['programme'])]);
+    });
+    self::route('/forms/(?P<id>\d+)', 'DELETE', static function (\WP_REST_Request $r) use ($forms, $form_list) {
+      $form = $forms::get((int) $r['id']);
+      if (!$form || !current_user_can('edit_post', $form['programme'])) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      $forms::delete($form['id']);
+      return rest_ensure_response(['forms' => $form_list($form['programme'])]);
+    });
+    self::route('/forms/(?P<id>\d+)/results', 'GET', static function (\WP_REST_Request $r) use ($forms) {
+      $res = $forms::results((int) $r['id']);
+      return $res ? rest_ensure_response($res) : new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+    });
+    self::route('/forms/(?P<id>\d+)/export', 'GET', static function (\WP_REST_Request $r) use ($forms) {
+      $rows = $forms::export_rows((int) $r['id']);
+      if (!$rows) {
+        return new \WP_Error('nba_not_found', 'Not found', ['status' => 404]);
+      }
+      while (ob_get_level()) {
+        ob_end_clean();
+      }
+      nocache_headers();
+      header('Content-Type: text/csv; charset=utf-8');
+      header('Content-Disposition: attachment; filename="check-in-' . (int) $r['id'] . '-' . gmdate('Ymd') . '.csv"');
+      $out = fopen('php://output', 'w');
+      fwrite($out, "\xEF\xBB\xBF");
+      foreach ($rows as $row) {
+        fputcsv($out, array_map([\NirogBhumi\Academy\Admin\Handlers::class, 'csv_safe'], $row));
+      }
+      fclose($out);
+      exit;
+    });
+
     // ---- Library: folders, items, uploads (files, folders, ZIPs), and use in lessons.
     $lib = '\NirogBhumi\Academy\Library\Library';
     $library = static fn() => ['folders' => $lib::folders(), 'items' => $lib::items()];

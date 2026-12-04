@@ -33,8 +33,36 @@ final class Actions {
       'device_confirm' => self::device_confirm(),
       'device_request' => self::device_request(),
       'profile' => self::profile(),
+      'form' => self::form(),
       default => self::redirect_with('error', __('Unknown action.', 'nirog-academy'), Router::url()),
     };
+  }
+
+  // ------------------------------------------------------------ check-in forms
+
+  /** @var array<string, string> */
+  private static array $form_errors = [];
+
+  public static function form_errors(): array {
+    return self::$form_errors;
+  }
+
+  private static function form(): void {
+    $forms = '\NirogBhumi\Academy\Feedback\Forms';
+    $form = $forms::get(isset($_POST['form_id']) ? absint($_POST['form_id']) : 0); // phpcs:ignore WordPress.Security.NonceVerification -- verified in handle().
+    $user_id = get_current_user_id();
+    if (!$form || $form['status'] !== 'publish' || !nba()->gate->check_programme($user_id, $form['programme'])->allowed || !$forms::is_open($form, $user_id)) {
+      self::redirect_with('error', __('This check-in is not open.', 'nirog-academy'), Router::url());
+    }
+    $answers = isset($_POST['a']) && is_array($_POST['a']) ? wp_unslash($_POST['a']) : []; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised per question in Forms::submit().
+    $result = $forms::submit($form, $user_id, $answers);
+    if ($result !== true) {
+      // Show the form again with what was filled in and what is missing.
+      self::$form_errors = $result;
+      self::$form_errors['_answers'] = wp_json_encode($answers);
+      return;
+    }
+    self::redirect_with('notice', __('Thank you. Your answers help us guide you better.', 'nirog-academy'), Router::url());
   }
 
   // ------------------------------------------------------------ flash messages

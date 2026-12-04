@@ -3,7 +3,7 @@
  *
  * Transcript that follows the video (search, tap a line to jump there),
  * captions, a choice of spoken language, notes pinned to moments in the
- * video, and feedback with a question for the team.
+ * video. (Feedback is collected by the weekly check-in forms.)
  *
  * Loaded by academy.js only on lesson pages. Talks to the video through
  * window.NBAPlayer, so it works the same for protected and YouTube videos.
@@ -413,44 +413,6 @@
         saveFile(title + ' - ' + t('transcriptFile') + ' (' + textLang + ')', out.join('\r\n'));
       }).catch(function () {});
     }
-  });
-
-  /* ---------------------------------------------------------------- feedback */
-
-  var fb = root.querySelector('.nba-feedback');
-  var fbStatus = fb.querySelector('.nba-fb-status');
-  var fbButton = fb.querySelector('button[type="submit"]');
-  fb.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var val = function (name) { var c = fb.querySelector('[name="' + name + '"]:checked'); return c ? parseInt(c.value, 10) : 0; };
-    var data = { rating: val('rating'), clear: val('clear'), improve: fb.improve.value, question: fb.question.value };
-    if (!data.rating && !data.clear && !data.improve.trim() && !data.question.trim()) { fbStatus.textContent = t('pickRating'); return; }
-    fbButton.disabled = true;
-    fbStatus.textContent = t('saving');
-    api('lessons/' + conf.lesson + '/feedback', data).then(function (r) {
-      fbStatus.textContent = r.ok ? (data.question.trim() ? t('thanksQ') : t('thanks')) : ((r.data && r.data.message) || t('error'));
-      if (r.ok) { root.classList.add('has-feedback'); if (prompt) { prompt.remove(); } }
-    }).catch(function () { fbStatus.textContent = t('error'); }).then(function () { fbButton.disabled = false; });
-  });
-
-  // When the video ends, a gentle invitation to give feedback (once).
-  var prompt = null;
-  var given = !!fb.querySelector('[name="rating"]:checked');
-  P.on('ended', function () {
-    if (given || prompt || !playerEl) { return; }
-    prompt = el('div', 'nba-fb-prompt');
-    prompt.appendChild(el('p', '', t('askNow')));
-    var go = el('button', 'nba-btn nba-btn-sm', t('askBtn'));
-    go.type = 'button';
-    go.addEventListener('click', function () {
-      select('ask');
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      var first = fb.querySelector('input');
-      if (first) { setTimeout(function () { first.focus({ preventScroll: true }); }, 400); }
-      prompt.remove();
-    });
-    prompt.appendChild(go);
-    playerEl.appendChild(prompt);
   });
 
   /* ---------------------------------------------------------------- start */

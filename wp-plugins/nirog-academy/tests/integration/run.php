@@ -535,6 +535,89 @@ foreach (array_reverse(array_filter($lib::folders(), static fn($f) => str_starts
   wp_delete_term($f['id'], $lib::TAX);
 }
 
+// ---------------------------------------------------------------- check-in forms
+$forms = '\NirogBhumi\Academy\Feedback\Forms';
+$fid = $forms::save($prog, ['title' => 'Week 1 check-in', 'week' => $mod, 'opens' => 'week_done', 'questions' => [
+  ['type' => 'rating', 'text' => 'How did this week feel?', 'required' => true],
+  ['type' => 'choice', 'text' => 'Were the practices…', 'options' => ['Too easy', 'Just right', 'Too hard'], 'options_hi' => ['बहुत आसान', 'ठीक-ठाक', 'बहुत कठिन'], 'required' => true],
+  ['type' => 'long', 'text' => 'Anything else?'],
+  ['type' => 'choice', 'text' => 'Empty choice question is dropped', 'options' => []],
+]]);
+$created_posts[] = $fid;
+$f = $forms::get($fid);
+$check('check-in: a form with its questions is saved', $f && count($f['questions']) === 3 && $f['week'] === $mod);
+// Earlier checks expired this person's access; give it back for these.
+$wpdb->update(Installer::table('enrollments'), ['status' => 'active', 'ends_at' => Time::add_days(Time::now(), 30)], ['user_id' => $u, 'programme_id' => $prog]);
+nba()->enrollments->forget();
+$check('check-in: it waits until the week is done', !$forms::is_open($f, $u));
+foreach (nba()->curriculum->tree($prog)['modules'] as $m) {
+  if ($m['id'] === $mod) {
+    foreach ($m['lessons'] as $lid) {
+      $wpdb->replace(Installer::table('progress'), ['user_id' => $u, 'lesson_id' => $lid, 'programme_id' => $prog, 'status' => 'completed', 'watched_pct' => 100, 'completed_at' => Time::now(), 'updated_at' => Time::now()]);
+    }
+  }
+}
+$check('check-in: it opens when every lesson of the week is done', $forms::is_open($f, $u));
+$forms::on_lesson_completed($u, $l0, $prog);
+$check('check-in: the person gets a notification', (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Installer::table('notifications') . " WHERE user_id = %d AND type = 'form'", $u)) === 1);
+$forms::on_lesson_completed($u, $l0, $prog);
+$check('check-in: only once', (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Installer::table('notifications') . " WHERE user_id = %d AND type = 'form'", $u)) === 1);
+$q = $f['questions'];
+$bad = $forms::submit($f, $u, [$q[0]['id'] => 9]);
+$check('check-in: required questions must be answered', is_array($bad) && isset($bad[$q[0]['id']], $bad[$q[1]['id']]));
+$check('check-in: it is still waiting', count($forms::pending($u, [$prog])) === 1);
+$ok = $forms::submit($f, $u, [$q[0]['id'] => '4', $q[1]['id'] => '1', $q[2]['id'] => 'Felt calmer <b>today</b>']);
+$check('check-in: answers are saved and it is no longer waiting', $ok === true && !$forms::pending($u, [$prog]));
+$res = $forms::results($fid);
+$check('check-in: results add up', $res['responses'] === 1 && $res['questions'][0]['average'] == 4 && $res['questions'][1]['counts'][1] === 1 && $res['questions'][2]['texts'][0]['text'] === 'Felt calmer today');
+$rows = $forms::export_rows($fid);
+$check('check-in: the spreadsheet has the chosen words', count($rows) === 2 && $rows[1][4] === 'Just right');
+switch_to_locale('hi_IN');
+add_filter('nba_current_locale_test', '__return_true');
+$wpdb->delete(Installer::table('form_responses'), ['form_id' => $fid]);
+$forms::delete($fid);
+$check('check-in: deleting removes the form and its answers', !get_post($fid) && !(int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $forms::table() . ' WHERE form_id = %d', $fid)));
+restore_previous_locale();
+$wpdb->delete(Installer::table('progress'), ['user_id' => $u]);
+
+// ---------------------------------------------------------------- import a programme from JSON
+$imp = '\NirogBhumi\Academy\Studio\Import';
+$rid = $lib::save_reading(0, ['title' => 'NBA import test reading', 'body' => '<p>Read me.</p>']);
+$created_posts[] = $rid;
+$check('import: names match the Library loosely', ($imp::match('nba import test reading.md', ['reading'], $lib::items())['id'] ?? 0) === $rid && $imp::match('something else entirely', ['reading'], $lib::items()) === null);
+$json = wp_json_encode([
+  'programme' => ['title' => 'NBA Import Test', 'release' => 'self-paced', 'access_days' => 90, 'summary' => 'Imported.'],
+  'weeks' => [
+    ['title' => 'Basics', 'title_hi' => 'बुनियाद', 'items' => [
+      ['type' => 'reading', 'title' => 'Read this', 'day' => 0, 'reading' => 'NBA import test reading'],
+      ['type' => 'reading', 'title' => 'Written here', 'day' => 1, 'text' => "One.\n\nTwo."],
+      ['type' => 'video', 'title' => 'Missing video', 'day' => 2, 'video' => 'No such video anywhere'],
+      ['type' => 'live', 'title' => 'Live Q&A', 'starts_at' => '2027-01-10 19:00', 'minutes' => 45],
+    ], 'checkin' => ['title' => 'Basics check-in', 'questions' => [['type' => 'rating', 'text' => 'How was it?', 'required' => true]]]],
+    ['title' => 'Week two', 'items' => [['type' => 'video', 'title' => 'From YouTube', 'youtube' => 'https://youtu.be/fXckGQWwwgk']]],
+  ],
+]);
+$check('import: bad JSON is explained', is_wp_error($imp::parse('{"weeks": [')));
+$plan = $imp::plan($imp::parse("```json\n" . $json . "\n```"));
+$check('import: the preview counts everything and lists what is missing', count($plan['weeks']) === 2 && $plan['count']['lessons'] === 4 && $plan['count']['live'] === 1 && $plan['count']['checkins'] === 1 && $plan['count']['missing'] === 1 && count($plan['warnings']) === 1, wp_json_encode($plan['count']));
+$done = $imp::apply($imp::parse($json));
+$ip = is_array($done) ? $done['programme'] : 0;
+$tree = $ip ? nba()->curriculum->tree($ip) : ['modules' => []];
+$check('import: a draft programme with its weeks is created', $ip && get_post_status($ip) === 'draft' && count($tree['modules']) === 2 && get_the_title($tree['modules'][0]['id']) === 'Basics');
+$first = $tree['modules'][0]['lessons'] ?? [];
+$check('import: lessons in order, linked to the Library', count($first) === 3 && (int) get_post_meta($first[0], '_nba_asset_id', true) === $rid && str_contains(get_post_field('post_content', $first[1]), 'Two.') && (int) get_post_meta($first[1], '_nba_release_day', true) === 1);
+$check('import: live session, YouTube video and check-in are made', is_array($done) && $done['live'] === 1 && $done['checkins'] === 1 && get_post_meta((int) get_post_meta($tree['modules'][1]['lessons'][0] ?? 0, '_nba_media_id', true), '_nba_youtube_id', true) === 'fXckGQWwwgk');
+// Clean up the imported programme.
+foreach (get_posts(['post_type' => [PostTypes::LESSON, PostTypes::MODULE, PostTypes::LIVE, '\NirogBhumi\Academy\Feedback\Forms'::POST_TYPE], 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_nba_programme_id', 'meta_value' => $ip]) as $x) {
+  $mid = (int) get_post_meta($x, '_nba_media_id', true);
+  if ($mid) {
+    wp_delete_post($mid, true);
+  }
+  wp_delete_post($x, true);
+}
+wp_delete_post($ip, true);
+$lib::delete_item($rid);
+
 // ---------------------------------------------------------------- cleanup
 foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('enrollments'), ['user_id' => $id]);
@@ -544,6 +627,7 @@ foreach ($created_users as $id) {
   $wpdb->delete(Installer::table('acknowledgements'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('notes'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('feedback'), ['user_id' => $id]);
+  $wpdb->delete(Installer::table('form_responses'), ['user_id' => $id]);
   $wpdb->delete(Installer::table('audit_log'), ['subject_user_id' => $id]);
   require_once ABSPATH . 'wp-admin/includes/user.php';
   wp_delete_user($id);

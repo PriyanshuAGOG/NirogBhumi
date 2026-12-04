@@ -23,6 +23,7 @@ $screens = [
   'live' => ['Live sessions', ['templates/live.php', 'templates/live-session.php']],
   'account' => ['Account, device and inbox', ['templates/profile.php', 'templates/device.php', 'templates/notifications.php', 'templates/notice.php']],
   'help' => ['Help centre', ['templates/help.php', 'templates/help-article.php']],
+  'checkins' => ['Check-ins', ['templates/form.php', 'src/Feedback/Forms.php']],
   'frame' => ['Menu, header and footer', ['templates/layout.php', 'src/Frontend/View.php']],
   'messages' => ['Messages and locked lessons', ['src/Frontend/Router.php', 'src/Frontend/Actions.php', 'src/Access/Gate.php', 'src/Rest/Routes.php']],
   'emails' => ['Emails and notifications', ['templates/email.php', 'src/Notify/Notifications.php', 'src/Notify/Scheduler.php', 'src/Progress/Feedback.php']],
