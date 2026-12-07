@@ -29,6 +29,28 @@ final class Roles {
     'nba_view_audit',
   ];
 
+  /**
+   * Older versions named these roles "Academy …". add_role() never renames an
+   * existing role, so bring the stored names up to date (cheap; runs on load).
+   */
+  public static function sync_names(): void {
+    $names = ['nba_participant' => 'Course Participant', 'nba_coach' => 'Course Coach', 'nba_manager' => 'Course Manager'];
+    $roles = wp_roles();
+    $changed = false;
+    foreach ($names as $key => $name) {
+      if (isset($roles->roles[$key]) && $roles->roles[$key]['name'] !== $name) {
+        $roles->roles[$key]['name'] = $name;
+        if (isset($roles->role_names[$key])) {
+          $roles->role_names[$key] = $name;
+        }
+        $changed = true;
+      }
+    }
+    if ($changed && $roles->use_db) {
+      update_option($roles->role_key, $roles->roles);
+    }
+  }
+
   public static function install(): void {
     add_role('nba_participant', __('Course Participant', 'nirog-academy'), ['read' => true]);
 

@@ -45,6 +45,7 @@ final class Installer {
       update_option('nba_db_version', NBA_DB_VERSION, false);
       update_option('nba_flush_rewrites', 1, false);
     }
+    Roles::sync_names();
     if (get_option('nba_flush_rewrites')) {
       add_action('init', static function (): void {
         flush_rewrite_rules(false);

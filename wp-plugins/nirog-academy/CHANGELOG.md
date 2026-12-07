@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 — 2026-12-07
+
+- Staff role names are brought up to date on sites first installed under the old name, so **Users → Role** shows Course Manager, Course Coach and Course Participant (not "Academy …").
+
 ## 1.11.0 — 2026-12-04
 
 - **Weekly check-ins designed by the programme team** replace the feedback box under every lesson.
