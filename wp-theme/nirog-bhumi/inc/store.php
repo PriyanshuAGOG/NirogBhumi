@@ -601,8 +601,11 @@ function nirog_bhumi_store_dispatch_note() {
  * Every order ships something physical, so a shipping fee is mandatory
  * rather than something the admin has to configure a WooCommerce shipping
  * zone for. Added as a cart fee (not a WC shipping rate) so it works the
- * moment the store opens, with no zones/methods setup required. Waived
- * once the cart subtotal reaches the free-shipping threshold.
+ * moment the store opens, with no zones/methods setup required, and marked
+ * not-taxable so it is added on top of the order total rather than itself
+ * being subject to GST. Flat Rs. 100 on every physical-goods order by
+ * default (never waived - free_shipping_threshold now defaults to 0); an
+ * admin can still configure a waiver threshold from Store settings.
  */
 function nirog_bhumi_store_add_shipping_fee($cart) {
   if (is_admin() && !defined('DOING_AJAX')) {

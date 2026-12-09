@@ -131,6 +131,8 @@ function nirog_bhumi_store_catalogue() {
       'disclosure' => __('Jala Neti is a traditional yogic nasal-cleansing practice intended to support nasal hygiene and general wellness. It is not intended to diagnose, treat, cure or prevent diabetes or any other disease. Individual experiences vary, and nasal irrigation should never replace medical evaluation or treatment.', 'nirog-bhumi'),
       'hsn' => '7323',
       'gst_rate' => '5',
+      'invoice_name' => __('Stainless-steel Jal Neti Pot', 'nirog-bhumi'),
+      'invoice_unit' => __('piece', 'nirog-bhumi'),
       'cross_sell' => ['NB-TOOL-02'],
     ],
     [

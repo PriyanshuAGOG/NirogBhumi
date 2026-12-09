@@ -203,20 +203,11 @@ function nirog_bhumi_render_invoice_pdf($data) {
   $green = '0.188 0.286 0.212';
   $ink = '0.094 0.133 0.098';
   $muted = '0.38 0.43 0.38';
+  $warn = '0.62 0.33 0.08';
   $paper = '0.98 0.972 0.94';
-  $logo_path = get_template_directory() . '/assets/img/invoice-logo.jpg';
-  $logo_bytes = is_readable($logo_path) ? file_get_contents($logo_path) : '';
-  $logo_size = $logo_bytes ? getimagesize($logo_path) : false;
   $ops = "1 1 1 rg 0 0 595 842 re f\n";
   $ops .= nirog_bhumi_pdf_line(38, 36, 557, 36, 3, $green);
-  if ($logo_bytes && $logo_size) {
-    $logo_width = 174;
-    $logo_height = $logo_width * ($logo_size[1] / $logo_size[0]);
-    $logo_y = 842 - 49 - $logo_height;
-    $ops .= sprintf("q %.2F 0 0 %.2F %.2F %.2F cm /Im1 Do Q\n", $logo_width, $logo_height, 40, $logo_y);
-  } else {
-    $ops .= nirog_bhumi_pdf_text(40, 70, 23, 'NIROG BHUMI', 'F3', $green);
-  }
+  $ops .= nirog_bhumi_pdf_text(40, 70, 23, 'NIROG BHUMI', 'F3', $green);
   $ops .= nirog_bhumi_pdf_text(410, 68, 21, 'TAX INVOICE', 'F3', $ink);
   $ops .= nirog_bhumi_pdf_line(38, 112, 557, 112, .6, '0.82 0.79 0.72');
 
@@ -228,7 +219,15 @@ function nirog_bhumi_render_invoice_pdf($data) {
     $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, $line, 'F1', $ink);
     $top += 12;
   }
-  $ops .= nirog_bhumi_pdf_text(40, $top + 1, 8.5, $data['business_email'] ?: 'priyanshu@nirogbhumi.com', 'F1', $ink);
+  $top += 1;
+  $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, $data['business_email'] ?: 'info@nirogbhumi.com', 'F1', $ink);
+  $top += 12;
+  $business_phone = trim((string) $data['business_phone']);
+  if ($business_phone === '') {
+    $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, 'Phone: [ADD BUSINESS PHONE NUMBER]', 'F1', $warn);
+  } else {
+    $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, 'Phone: ' . $business_phone, 'F1', $ink);
+  }
   $ops .= nirog_bhumi_pdf_text(405, 132, 8, 'GSTIN', 'F2', $muted);
   $ops .= nirog_bhumi_pdf_text(462, 132, 8.5, $data['business_gstin'], 'F2', $ink);
   if ($data['business_cin']) {
@@ -284,50 +283,56 @@ function nirog_bhumi_render_invoice_pdf($data) {
   $ops .= nirog_bhumi_pdf_text(486, 386, 9, number_format($data['base'], 2), 'F2', $ink);
   $ops .= nirog_bhumi_pdf_line(38, 414, 557, 414, .5, '0.88 0.86 0.81');
 
-  $ops .= nirog_bhumi_pdf_text(42, 445, 8, 'TAX SUMMARY', 'F2', $muted);
-  $ops .= nirog_bhumi_pdf_text(42, 466, 8.5, number_format($data['rate'], 2) . '%', 'F1', $ink);
-  $ops .= nirog_bhumi_pdf_text(100, 466, 8.5, 'Taxable: Rs. ' . number_format($data['base'], 2), 'F1', $ink);
+  $half_rate = round($data['rate'] / 2, 2);
+  $tax_row = 448;
+  $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'Taxable Value', 'F1', $ink);
+  $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['base'], 2), 'F2', $ink);
+  $tax_row += 20;
   if ($data['intra']) {
-    $ops .= nirog_bhumi_pdf_text(100, 484, 8.5, 'CGST: Rs. ' . number_format($data['cgst'], 2), 'F1', $ink);
-    $ops .= nirog_bhumi_pdf_text(220, 484, 8.5, 'SGST: Rs. ' . number_format($data['sgst'], 2), 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'CGST @ ' . number_format($half_rate, 2) . '%', 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['cgst'], 2), 'F2', $ink);
+    $tax_row += 18;
+    $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, $data['business_state'] . ' SGST @ ' . number_format($half_rate, 2) . '%', 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['sgst'], 2), 'F2', $ink);
+    $tax_row += 18;
   } else {
-    $ops .= nirog_bhumi_pdf_text(100, 484, 8.5, 'IGST: Rs. ' . number_format($data['igst'], 2), 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'IGST @ ' . number_format($data['rate'], 2) . '%', 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['igst'], 2), 'F2', $ink);
+    $tax_row += 18;
   }
+  $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'Total GST', 'F2', $ink);
+  $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['tax'], 2), 'F2', $ink);
+  $total_box_top = $tax_row + 24;
+  $ops .= nirog_bhumi_pdf_rect(368, $total_box_top, 189, 42, $green, $green);
+  $ops .= nirog_bhumi_pdf_text(382, $total_box_top + 26, 10, 'TOTAL PAID', 'F2', '1 1 1');
+  $ops .= nirog_bhumi_pdf_text(476, $total_box_top + 26, 13, 'Rs. ' . number_format($data['total'], 2), 'F2', '1 1 1');
 
-  $ops .= nirog_bhumi_pdf_text(380, 448, 9, 'Taxable Value', 'F1', $ink);
-  $ops .= nirog_bhumi_pdf_text(494, 448, 9, 'Rs. ' . number_format($data['base'], 2), 'F2', $ink);
-  $ops .= nirog_bhumi_pdf_text(380, 468, 9, $data['intra'] ? 'CGST + SGST' : 'IGST', 'F1', $ink);
-  $ops .= nirog_bhumi_pdf_text(494, 468, 9, 'Rs. ' . number_format($data['tax'], 2), 'F2', $ink);
-  $ops .= nirog_bhumi_pdf_rect(368, 492, 189, 42, $green, $green);
-  $ops .= nirog_bhumi_pdf_text(382, 518, 10, 'TOTAL PAID', 'F2', '1 1 1');
-  $ops .= nirog_bhumi_pdf_text(476, 518, 13, 'Rs. ' . number_format($data['total'], 2), 'F2', '1 1 1');
+  $words_top = $total_box_top + 68;
+  $ops .= nirog_bhumi_pdf_rect(38, $words_top, 519, 42, '0.933 0.91 0.85', '0.933 0.91 0.85');
+  $ops .= nirog_bhumi_pdf_text(52, $words_top + 25, 7.5, 'AMOUNT IN WORDS', 'F2', $muted);
+  $ops .= nirog_bhumi_pdf_text(150, $words_top + 25, 9, nirog_bhumi_amount_in_words($data['total']), 'F3', $ink);
 
-  $ops .= nirog_bhumi_pdf_rect(38, 560, 519, 42, '0.933 0.91 0.85', '0.933 0.91 0.85');
-  $ops .= nirog_bhumi_pdf_text(52, 585, 7.5, 'AMOUNT IN WORDS', 'F2', $muted);
-  $ops .= nirog_bhumi_pdf_text(150, 585, 9, nirog_bhumi_amount_in_words($data['total']), 'F3', $ink);
-
-  $ops .= nirog_bhumi_pdf_line(38, 650, 557, 650, .6, '0.82 0.79 0.72');
-  $ops .= nirog_bhumi_pdf_text(40, 674, 8, 'DECLARATION', 'F2', $muted);
+  $footer_divider_top = max(650, $words_top + 90);
+  $ops .= nirog_bhumi_pdf_line(38, $footer_divider_top, 557, $footer_divider_top, .6, '0.82 0.79 0.72');
+  $declaration_top = $footer_divider_top + 24;
+  $ops .= nirog_bhumi_pdf_text(40, $declaration_top, 8, 'DECLARATION', 'F2', $muted);
   foreach (nirog_bhumi_pdf_wrap('We declare that this invoice shows the actual price of the service described and that all particulars are true and correct.', 92) as $index => $line) {
-    $ops .= nirog_bhumi_pdf_text(40, 692 + ($index * 12), 8, $line, 'F1', $muted);
+    $ops .= nirog_bhumi_pdf_text(40, $declaration_top + 18 + ($index * 12), 8, $line, 'F1', $muted);
   }
-  $ops .= nirog_bhumi_pdf_text(370, 674, 9, 'For Nirog Bhumi Pvt. Ltd.', 'F2', $green);
-  $ops .= nirog_bhumi_pdf_text(370, 706, 8, 'Authorised signatory', 'F1', $muted);
-  $ops .= nirog_bhumi_pdf_text(272, 780, 8, 'nirogbhumi.com', 'F2', $muted);
-  $ops .= nirog_bhumi_pdf_text(223, 794, 8, 'This is a computer-generated invoice.', 'F1', $muted);
+  $ops .= nirog_bhumi_pdf_text(370, $declaration_top, 9, 'For Nirog Bhumi Pvt. Ltd.', 'F2', $green);
+  $ops .= nirog_bhumi_pdf_text(370, $declaration_top + 32, 8, 'Authorised signatory', 'F1', $muted);
+  $footer_top = max(780, $declaration_top + 60);
+  $ops .= nirog_bhumi_pdf_text(272, $footer_top, 8, 'nirogbhumi.com', 'F2', $muted);
+  $ops .= nirog_bhumi_pdf_text(223, $footer_top + 14, 8, 'This is a computer-generated invoice.', 'F1', $muted);
 
   $objects = [];
   $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   $objects[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
-  $image_resource = ($logo_bytes && $logo_size) ? ' /XObject << /Im1 8 0 R >>' : '';
-  $objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >>' . $image_resource . ' >> /Contents 4 0 R >>';
+  $objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>';
   $objects[4] = '<< /Length ' . strlen($ops) . ">>\nstream\n" . $ops . "endstream";
   $objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
   $objects[6] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
   $objects[7] = '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>';
-  if ($logo_bytes && $logo_size) {
-    $objects[8] = '<< /Type /XObject /Subtype /Image /Width ' . (int) $logo_size[0] . ' /Height ' . (int) $logo_size[1] . ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($logo_bytes) . ">>\nstream\n" . $logo_bytes . "\nendstream";
-  }
   $pdf = "%PDF-1.4\n";
   $offsets = [0];
   foreach ($objects as $number => $object) {
@@ -387,7 +392,7 @@ function nirog_bhumi_order_invoice_data($order_id) {
   $rate_groups = [];
   $row_number = 0;
 
-  $add_row = function ($name, $hsn, $qty, $line_total, $rate) use (&$items, &$rate_groups, &$row_number) {
+  $add_row = function ($name, $hsn, $qty, $unit, $line_total, $rate) use (&$items, &$rate_groups, &$row_number) {
     $row_number++;
     $rate = (float) $rate;
     $taxable = $rate > 0 ? round($line_total / (1 + $rate / 100), 2) : round($line_total, 2);
@@ -397,6 +402,7 @@ function nirog_bhumi_order_invoice_data($order_id) {
       'name' => $name,
       'hsn' => $hsn,
       'qty' => $qty,
+      'unit' => $unit,
       'unit_rate' => $qty > 0 ? round($taxable / $qty, 2) : $taxable,
       'taxable' => $taxable,
       'tax' => $tax,
@@ -410,11 +416,19 @@ function nirog_bhumi_order_invoice_data($order_id) {
     $rate_groups[$rate]['tax'] += $tax;
   };
 
+  // A product can carry its own invoice-facing name/unit (_nb_invoice_name,
+  // _nb_invoice_unit - set via the catalogue, see
+  // nirog_bhumi_apply_catalogue_meta() in inc/store-seeder.php) distinct
+  // from its storefront name, for when the two should read differently on
+  // a tax document. Falls back to the order line's own name when absent.
   foreach ($order->get_items() as $item) {
     $hsn = (string) $item->get_meta('_nb_hsn');
     $rate = (string) $item->get_meta('_nb_gst_rate');
     $rate = '' !== $rate ? (float) $rate : $default_rate;
-    $add_row($item->get_name(), $hsn, (int) $item->get_quantity(), (float) $item->get_total(), $rate);
+    $product = $item->get_product();
+    $invoice_name = $product ? trim((string) $product->get_meta('_nb_invoice_name')) : '';
+    $unit = $product ? trim((string) $product->get_meta('_nb_invoice_unit')) : '';
+    $add_row($invoice_name !== '' ? $invoice_name : $item->get_name(), $hsn, (int) $item->get_quantity(), $unit, (float) $item->get_total(), $rate);
   }
 
   // Shipping is a flat, GST-inclusive charge, not a catalogue product - it
@@ -489,20 +503,11 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   $green = '0.188 0.286 0.212';
   $ink = '0.094 0.133 0.098';
   $muted = '0.38 0.43 0.38';
+  $warn = '0.62 0.33 0.08';
   $paper = '0.98 0.972 0.94';
-  $logo_path = get_template_directory() . '/assets/img/invoice-logo.jpg';
-  $logo_bytes = is_readable($logo_path) ? file_get_contents($logo_path) : '';
-  $logo_size = $logo_bytes ? getimagesize($logo_path) : false;
   $ops = "1 1 1 rg 0 0 595 842 re f\n";
   $ops .= nirog_bhumi_pdf_line(38, 36, 557, 36, 3, $green);
-  if ($logo_bytes && $logo_size) {
-    $logo_width = 174;
-    $logo_height = $logo_width * ($logo_size[1] / $logo_size[0]);
-    $logo_y = 842 - 49 - $logo_height;
-    $ops .= sprintf("q %.2F 0 0 %.2F %.2F %.2F cm /Im1 Do Q\n", $logo_width, $logo_height, 40, $logo_y);
-  } else {
-    $ops .= nirog_bhumi_pdf_text(40, 70, 23, 'NIROG BHUMI', 'F3', $green);
-  }
+  $ops .= nirog_bhumi_pdf_text(40, 70, 23, 'NIROG BHUMI', 'F3', $green);
   $ops .= nirog_bhumi_pdf_text(410, 68, 21, 'TAX INVOICE', 'F3', $ink);
   $ops .= nirog_bhumi_pdf_line(38, 112, 557, 112, .6, '0.82 0.79 0.72');
 
@@ -514,7 +519,15 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
     $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, $line, 'F1', $ink);
     $top += 12;
   }
-  $ops .= nirog_bhumi_pdf_text(40, $top + 1, 8.5, $data['business_email'] ?: 'priyanshu@nirogbhumi.com', 'F1', $ink);
+  $top += 1;
+  $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, $data['business_email'] ?: 'info@nirogbhumi.com', 'F1', $ink);
+  $top += 12;
+  $business_phone = trim((string) $data['business_phone']);
+  if ($business_phone === '') {
+    $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, 'Phone: [ADD BUSINESS PHONE NUMBER]', 'F1', $warn);
+  } else {
+    $ops .= nirog_bhumi_pdf_text(40, $top, 8.5, 'Phone: ' . $business_phone, 'F1', $ink);
+  }
   $ops .= nirog_bhumi_pdf_text(405, 132, 8, 'GSTIN', 'F2', $muted);
   $ops .= nirog_bhumi_pdf_text(462, 132, 8.5, $data['business_gstin'], 'F2', $ink);
   if ($data['business_cin']) {
@@ -564,7 +577,7 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   // charged, a shipping row), each a single compact line since every
   // product name in the catalogue is short enough not to need wrapping.
   $ops .= nirog_bhumi_pdf_rect(38, 330, 519, 30, '0.933 0.91 0.85');
-  $headers = [[46, '#'], [70, 'DESCRIPTION'], [318, 'HSN'], [366, 'QTY'], [400, 'RATE'], [486, 'AMOUNT']];
+  $headers = [[46, '#'], [70, 'DESCRIPTION'], [300, 'HSN'], [344, 'QTY'], [400, 'RATE'], [486, 'AMOUNT']];
   foreach ($headers as [$x, $label]) $ops .= nirog_bhumi_pdf_text($x, 349, 7.5, $label, 'F2', $green);
 
   $row_height = 16;
@@ -572,11 +585,15 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   foreach ($data['items'] as $item) {
     $y = $rows_top + (($item['no'] - 1) * $row_height);
     $ops .= nirog_bhumi_pdf_text(47, $y, 8.5, (string) $item['no'], 'F1', $ink);
-    foreach (nirog_bhumi_pdf_wrap($item['name'], 38) as $line_index => $name_line) {
+    foreach (nirog_bhumi_pdf_wrap($item['name'], 36) as $line_index => $name_line) {
       $ops .= nirog_bhumi_pdf_text(70, $y + ($line_index * 10), 8.5, $name_line, 'F2', $ink);
     }
-    $ops .= nirog_bhumi_pdf_text(318, $y, 8, $item['hsn'] ?: '-', 'F1', $ink);
-    $ops .= nirog_bhumi_pdf_text(370, $y, 8, (string) $item['qty'], 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(300, $y, 8, $item['hsn'] ?: '-', 'F1', $ink);
+    $qty_display = (string) $item['qty'];
+    if (!empty($item['unit'])) {
+      $qty_display .= ' ' . $item['unit'] . ((int) $item['qty'] !== 1 ? 's' : '');
+    }
+    $ops .= nirog_bhumi_pdf_text(344, $y, 8, $qty_display, 'F1', $ink);
     $ops .= nirog_bhumi_pdf_text(400, $y, 8, number_format($item['unit_rate'], 2), 'F1', $ink);
     $ops .= nirog_bhumi_pdf_text(486, $y, 8.5, number_format($item['taxable'], 2), 'F2', $ink);
   }
@@ -585,39 +602,40 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   $divider_top = $rows_top + ($item_count * $row_height) + 10;
   $ops .= nirog_bhumi_pdf_line(38, $divider_top, 557, $divider_top, .5, '0.88 0.86 0.81');
 
-  $ops .= nirog_bhumi_pdf_text(42, $divider_top + 20, 8, 'TAX SUMMARY', 'F2', $muted);
-  $summary_y = $divider_top + 38;
-  foreach (array_slice($data['tax_summary'], 0, 3) as $group) {
-    $ops .= nirog_bhumi_pdf_text(42, $summary_y, 8.5, number_format($group['rate'], 2) . '%', 'F1', $ink);
-    $ops .= nirog_bhumi_pdf_text(100, $summary_y, 8.5, 'Taxable: Rs. ' . number_format($group['taxable'], 2), 'F1', $ink);
-    if ($data['intra']) {
-      $ops .= nirog_bhumi_pdf_text(220, $summary_y, 8.5, 'CGST: Rs. ' . number_format($group['cgst'], 2), 'F1', $ink);
-      $ops .= nirog_bhumi_pdf_text(340, $summary_y, 8.5, 'SGST: Rs. ' . number_format($group['sgst'], 2), 'F1', $ink);
-    } else {
-      $ops .= nirog_bhumi_pdf_text(220, $summary_y, 8.5, 'IGST: Rs. ' . number_format($group['igst'], 2), 'F1', $ink);
-    }
-    $summary_y += 16;
-  }
-
-  // Starts only once the left-hand tax-summary rows above are done, so a
-  // second (or third) tax-rate group can never run into this block - the
-  // two used to sit at fixed offsets from the divider and collided as soon
-  // as the left column had more than one line.
-  $totals_top = max($divider_top + 24, $summary_y + 8);
   $subtotal = array_sum(array_column($data['items'], 'taxable'));
-  $ops .= nirog_bhumi_pdf_text(380, $totals_top, 9, 'Taxable Value', 'F1', $ink);
-  $ops .= nirog_bhumi_pdf_text(494, $totals_top, 9, 'Rs. ' . number_format($subtotal, 2), 'F2', $ink);
-  $ops .= nirog_bhumi_pdf_text(380, $totals_top + 20, 9, $data['intra'] ? 'CGST + SGST' : 'IGST', 'F1', $ink);
-  $ops .= nirog_bhumi_pdf_text(494, $totals_top + 20, 9, 'Rs. ' . number_format($data['tax_total'], 2), 'F2', $ink);
+  $tax_row = $divider_top + 24;
+  $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'Taxable Value', 'F1', $ink);
+  $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($subtotal, 2), 'F2', $ink);
+  $tax_row += 20;
+  foreach ($data['tax_summary'] as $group) {
+    $half_rate = round($group['rate'] / 2, 2);
+    if ($data['intra']) {
+      $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'CGST @ ' . number_format($half_rate, 2) . '%', 'F1', $ink);
+      $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($group['cgst'], 2), 'F2', $ink);
+      $tax_row += 18;
+      $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, $data['business_state'] . ' SGST @ ' . number_format($half_rate, 2) . '%', 'F1', $ink);
+      $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($group['sgst'], 2), 'F2', $ink);
+      $tax_row += 18;
+    } else {
+      $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'IGST @ ' . number_format($group['rate'], 2) . '%', 'F1', $ink);
+      $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($group['igst'], 2), 'F2', $ink);
+      $tax_row += 18;
+    }
+  }
+  $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'Total GST', 'F2', $ink);
+  $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['tax_total'], 2), 'F2', $ink);
+  $tax_row += 24;
   // Shipping is a flat, GST-inclusive charge added on top of the goods -
   // shown here as its own line, not folded into the taxable value or the
   // GST breakdown above, since it is not a catalogue product.
   $has_shipping = $data['shipping_total'] > 0;
   if ($has_shipping) {
-    $ops .= nirog_bhumi_pdf_text(380, $totals_top + 40, 9, 'Shipping (incl. GST)', 'F1', $ink);
-    $ops .= nirog_bhumi_pdf_text(494, $totals_top + 40, 9, 'Rs. ' . number_format($data['shipping_total'], 2), 'F2', $ink);
+    $tax_row -= 4;
+    $ops .= nirog_bhumi_pdf_text(380, $tax_row, 9, 'Shipping (flat, no GST)', 'F1', $ink);
+    $ops .= nirog_bhumi_pdf_text(494, $tax_row, 9, 'Rs. ' . number_format($data['shipping_total'], 2), 'F2', $ink);
+    $tax_row += 24;
   }
-  $total_box_top = $totals_top + ($has_shipping ? 64 : 44);
+  $total_box_top = $tax_row;
   $ops .= nirog_bhumi_pdf_rect(368, $total_box_top, 189, 38, $green, $green);
   $ops .= nirog_bhumi_pdf_text(382, $total_box_top + 24, 10, 'TOTAL PAID', 'F2', '1 1 1');
   $ops .= nirog_bhumi_pdf_text(476, $total_box_top + 24, 13, 'Rs. ' . number_format($data['total'], 2), 'F2', '1 1 1');
@@ -647,15 +665,11 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   $objects = [];
   $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   $objects[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
-  $image_resource = ($logo_bytes && $logo_size) ? ' /XObject << /Im1 8 0 R >>' : '';
-  $objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >>' . $image_resource . ' >> /Contents 4 0 R >>';
+  $objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>';
   $objects[4] = '<< /Length ' . strlen($ops) . ">>\nstream\n" . $ops . "endstream";
   $objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
   $objects[6] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
   $objects[7] = '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>';
-  if ($logo_bytes && $logo_size) {
-    $objects[8] = '<< /Type /XObject /Subtype /Image /Width ' . (int) $logo_size[0] . ' /Height ' . (int) $logo_size[1] . ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($logo_bytes) . ">>\nstream\n" . $logo_bytes . "\nendstream";
-  }
   $pdf = "%PDF-1.4\n";
   $offsets = [0];
   foreach ($objects as $number => $object) {

@@ -233,6 +233,12 @@ function nirog_bhumi_apply_catalogue_meta($product_id, $entry) {
   if (isset($entry['gst_rate']) && '' !== $entry['gst_rate']) {
     update_post_meta($product_id, '_nb_gst_rate', (string) $entry['gst_rate']);
   }
+  if (!empty($entry['invoice_name'])) {
+    update_post_meta($product_id, '_nb_invoice_name', $entry['invoice_name']);
+  }
+  if (!empty($entry['invoice_unit'])) {
+    update_post_meta($product_id, '_nb_invoice_unit', $entry['invoice_unit']);
+  }
   if (!empty($entry['enquiry_url'])) {
     update_post_meta($product_id, '_nb_enquiry_url', $entry['enquiry_url']);
   }

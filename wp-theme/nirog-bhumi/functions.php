@@ -42,7 +42,7 @@ function nirog_bhumi_settings_defaults() {
     'invoice_state_code' => '08',
     'invoice_sac' => '999319',
     'invoice_gst_rate' => '18',
-    'invoice_email' => 'priyanshu@nirogbhumi.com',
+    'invoice_email' => 'info@nirogbhumi.com',
     'invoice_phone' => '+91 7357542882',
     'takeaway_booklet_url' => '',
     'takeaway_feedback_url' => home_url('/consultation-feedback/'),
@@ -54,6 +54,27 @@ function nirog_bhumi_settings_defaults() {
     'calcom_webhook_secret' => '',
   ];
 }
+
+/**
+ * The invoice_email setting was saved on the live site as
+ * gk@nirogbhumi.com, before info@nirogbhumi.com became the address printed
+ * on tax invoices. Changing the default above does nothing for a value
+ * already saved in the database, so correct it once, in place, the same
+ * versioned-option-guard pattern used elsewhere in this file. Never touches
+ * the setting if an admin has since pointed it at some other address.
+ */
+function nirog_bhumi_fix_invoice_email_address() {
+  if (get_option('nirog_bhumi_invoice_email_fix_v1') === '1') {
+    return;
+  }
+  $settings = get_option('nirog_bhumi_settings', []);
+  if (is_array($settings) && isset($settings['invoice_email']) && 'gk@nirogbhumi.com' === $settings['invoice_email']) {
+    $settings['invoice_email'] = 'info@nirogbhumi.com';
+    update_option('nirog_bhumi_settings', $settings);
+  }
+  update_option('nirog_bhumi_invoice_email_fix_v1', '1');
+}
+add_action('init', 'nirog_bhumi_fix_invoice_email_address', 20);
 
 function nirog_bhumi_get_settings() {
   $saved = get_option('nirog_bhumi_settings', []);
@@ -105,7 +126,7 @@ function nirog_bhumi_sanitize_settings($input) {
     'invoice_state_code' => isset($input['invoice_state_code']) ? str_pad(substr(preg_replace('/\D/', '', $input['invoice_state_code']), 0, 2), 2, '0', STR_PAD_LEFT) : '08',
     'invoice_sac' => isset($input['invoice_sac']) ? sanitize_text_field($input['invoice_sac']) : '999319',
     'invoice_gst_rate' => isset($input['invoice_gst_rate']) ? (string) max(0, min(100, (float) $input['invoice_gst_rate'])) : '18',
-    'invoice_email' => isset($input['invoice_email']) ? sanitize_email($input['invoice_email']) : 'priyanshu@nirogbhumi.com',
+    'invoice_email' => isset($input['invoice_email']) ? sanitize_email($input['invoice_email']) : 'info@nirogbhumi.com',
     'invoice_phone' => isset($input['invoice_phone']) ? sanitize_text_field($input['invoice_phone']) : '+91 7357542882',
     'takeaway_booklet_url' => !empty($input['takeaway_booklet_url']) ? esc_url_raw($input['takeaway_booklet_url']) : '',
     'takeaway_feedback_url' => !empty($input['takeaway_feedback_url']) ? esc_url_raw($input['takeaway_feedback_url']) : home_url('/consultation-feedback/'),

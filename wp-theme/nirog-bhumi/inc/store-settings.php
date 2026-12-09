@@ -14,8 +14,8 @@ function nirog_bhumi_store_settings_defaults() {
   return [
     'store_status' => 'coming_soon',
     'store_note' => 'Dispatched from Jaipur. Delivery across India within 14 working days.',
-    'free_shipping_threshold' => '1500',
-    'shipping_fee' => '150',
+    'free_shipping_threshold' => '0',
+    'shipping_fee' => '100',
     'goods_gst_rate' => '5',
     'default_hsn' => '',
     'waitlist_enabled' => 'yes',
@@ -53,6 +53,37 @@ function nirog_bhumi_register_store_settings() {
   ]);
 }
 add_action('admin_init', 'nirog_bhumi_register_store_settings');
+
+/**
+ * The live site already has nirog_bhumi_store_settings saved with the old
+ * shipping defaults (a Rs. 150 fee, waived above a Rs. 1500 subtotal).
+ * Changing the defaults above does nothing for a value already saved in the
+ * database, so force both over to the new flat Rs. 100 / never-waived model
+ * once, the same versioned-option-guard pattern used elsewhere in this
+ * theme. Never touches either value if an admin has since set their own.
+ */
+function nirog_bhumi_fix_shipping_fee_defaults() {
+  if (get_option('nirog_bhumi_shipping_fee_fix_v1') === '1') {
+    return;
+  }
+  $settings = get_option('nirog_bhumi_store_settings', []);
+  if (is_array($settings)) {
+    $changed = false;
+    if (isset($settings['shipping_fee']) && '150' === $settings['shipping_fee']) {
+      $settings['shipping_fee'] = '100';
+      $changed = true;
+    }
+    if (isset($settings['free_shipping_threshold']) && '1500' === $settings['free_shipping_threshold']) {
+      $settings['free_shipping_threshold'] = '0';
+      $changed = true;
+    }
+    if ($changed) {
+      update_option('nirog_bhumi_store_settings', $settings);
+    }
+  }
+  update_option('nirog_bhumi_shipping_fee_fix_v1', '1');
+}
+add_action('init', 'nirog_bhumi_fix_shipping_fee_defaults', 20);
 
 /**
  * Store status.
