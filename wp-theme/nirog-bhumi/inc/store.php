@@ -598,6 +598,31 @@ function nirog_bhumi_store_dispatch_note() {
 }
 
 /**
+ * True if the cart contains at least one line that actually needs shipping
+ * (i.e. a non-virtual product - the consultation product is forced virtual
+ * for shipping purposes by nirog_bhumi_consultation_is_virtual() above).
+ *
+ * Deliberately checks each product's own needs_shipping() rather than
+ * calling $cart->needs_shipping() - WooCommerce's cart-level version also
+ * requires wc_shipping_enabled() and at least one enabled shipping method
+ * in a configured shipping zone (wc_get_shipping_method_count(true)), and
+ * returns false for every cart, physical goods or not, the moment no zone
+ * is set up. Since this store is built to never need a shipping zone (the
+ * flat fee below stands in for one), that cart-level check always failed
+ * silently - the fee was never added to any order, store-wide, regardless
+ * of settings.
+ */
+function nirog_bhumi_cart_has_physical_goods($cart) {
+  foreach ($cart->get_cart() as $cart_item) {
+    $product = $cart_item['data'];
+    if ($product && $product->needs_shipping()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Every order ships something physical, so a shipping fee is mandatory
  * rather than something the admin has to configure a WooCommerce shipping
  * zone for. Added as a cart fee (not a WC shipping rate) so it works the
@@ -614,10 +639,7 @@ function nirog_bhumi_store_add_shipping_fee($cart) {
   if (!nirog_bhumi_store_selling_is_open() || $cart->is_empty()) {
     return;
   }
-  // Consultations are booked through this same WooCommerce cart as a
-  // virtual product - nothing to ship, so never charge shipping on a cart
-  // that needs no shipping at all (a pure consultation booking).
-  if (!$cart->needs_shipping()) {
+  if (!nirog_bhumi_cart_has_physical_goods($cart)) {
     return;
   }
   $fee = nirog_bhumi_store_shipping_fee();
