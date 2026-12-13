@@ -762,3 +762,56 @@ html.nba-reading, html.nba-reading body { overflow: hidden; overscroll-behavior:
 .nba-prose .nba-sources { margin-top: 1.6em; padding-top: 4px; border-top: 1px solid var(--nb-line); font-size: 15px; color: var(--nb-muted); }
 .nba-prose .nba-sources h3 { font-size: 18px; color: inherit; }
 .nba-prose .nba-sources a { color: var(--nb-green); overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ our video controls */
+.nba-player-frame.has-vc video { cursor: pointer; }
+.nba-player-frame.has-vc video:focus { outline: none; }
+.nba-vc { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #fff; font-family: var(--nb-sans); }
+.nba-vc > * { pointer-events: auto; }
+.nba-vc-top, .nba-vc-bottom { position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .25s ease; }
+.vc-show .nba-vc-top, .vc-show .nba-vc-bottom, .is-paused .nba-vc-top, .is-paused .nba-vc-bottom { opacity: 1; }
+.nba-player-frame:not(.vc-show):not(.is-paused) .nba-vc-top, .nba-player-frame:not(.vc-show):not(.is-paused) .nba-vc-bottom { pointer-events: none; }
+.nba-player-frame:not(.vc-show):not(.is-paused).has-vc { cursor: none; }
+.nba-vc-top { top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 28px; background: linear-gradient(rgba(10, 14, 11, .62), rgba(10, 14, 11, 0)); pointer-events: none; }
+.nba-vc-logo { height: 20px; width: auto; filter: brightness(0) invert(1); opacity: .92; flex: none; }
+.nba-vc-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
+.nba-vc-bottom { bottom: 0; padding: 30px 8px 4px; background: linear-gradient(rgba(10, 14, 11, 0), rgba(10, 14, 11, .72)); }
+.nba-vc-bar { position: relative; height: 22px; margin: 0 8px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.nba-vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+.nba-vc-track { position: relative; width: 100%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); transition: height .15s ease; }
+.nba-vc-bar:hover .nba-vc-track, .nba-vc-bar.is-drag .nba-vc-track { height: 6px; }
+.nba-vc-buf, .nba-vc-done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; }
+.nba-vc-buf { background: rgba(255, 255, 255, .38); width: 0; }
+.nba-vc-done { background: #7fb08a; width: 0; }
+.nba-vc-knob { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.nba-vc-row { display: flex; align-items: center; gap: 2px; }
+.nba-vc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 1px; min-width: 44px; height: 44px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: #fff; cursor: pointer; }
+.nba-vc-btn:hover { background: rgba(255, 255, 255, .12); }
+.nba-vc-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.nba-vc-btn small { font-size: 10px; font-weight: 700; margin-left: -2px; }
+.nba-vc-btn.is-on { color: #a9d4b3; }
+.nba-vc-cc.is-on svg rect { fill: rgba(169, 212, 179, .25); }
+.nba-vc-speed span { font-size: 14px; font-weight: 700; min-width: 30px; }
+.nba-vc-time { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 6px; white-space: nowrap; opacity: .95; }
+.nba-vc-gap { flex: 1; }
+.nba-vc-big { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 0; border-radius: 50%; background: rgba(20, 28, 22, .62); color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; padding-left: 4px; backdrop-filter: blur(2px); }
+.nba-vc-big:hover { background: rgba(48, 69, 53, .85); }
+.is-paused .nba-vc-big { display: flex; }
+.nba-vc-spin { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 3px solid rgba(255, 255, 255, .3); border-top-color: #fff; border-radius: 50%; display: none; animation: nba-vc-spin .8s linear infinite; pointer-events: none; }
+.is-wait:not(.is-paused) .nba-vc-spin { display: block; }
+@keyframes nba-vc-spin { to { transform: rotate(360deg); } }
+/* Captions, drawn by us; they move up while the controls show. */
+.nba-vc-cap { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); max-width: 88%; width: max-content; padding: 4px 12px; border-radius: 6px; background: rgba(20, 24, 21, .8); color: #fff; font: 600 clamp(15px, 2.4vw, 21px)/1.45 var(--nb-sans); text-align: center; white-space: pre-line; pointer-events: none; transition: bottom .25s ease; }
+.vc-show .nba-vc-cap, .is-paused .nba-vc-cap { bottom: 86px; }
+.nba-player-frame.is-fs .nba-vc-cap { font-size: clamp(18px, 3.2vw, 30px); }
+.nba-player-frame.is-fs.vc-show .nba-vc-cap, .nba-player-frame.is-fs.is-paused .nba-vc-cap { bottom: 104px; }
+/* Full screen, and the iPhone's "fill the screen" version of it. */
+.nba-player-frame.is-fill, .nba-lesson-video .nba-player .nba-player-frame.is-fill, .nba-watch.is-portrait .nba-player-frame.is-fill { position: fixed; inset: 0; z-index: 100000; width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; margin: 0; border-radius: 0; background: #000; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+html.nba-noscroll, html.nba-noscroll body { overflow: hidden; }
+.nba-player-frame.is-fs .nba-vc-top { padding: 18px 24px 36px; }
+.nba-player-frame.is-fs .nba-vc-logo { height: 26px; }
+.nba-player-frame.is-fs .nba-vc-title { font-size: 16px; }
+.nba-player-frame.is-fs .nba-vc-bottom { padding: 40px 16px 10px; }
+.nba-player-frame.is-fs .nba-watermark { font-size: clamp(13px, 1.6vw, 18px); }
+@media (max-width: 380px) { .nba-vc-btn { min-width: 38px; padding: 0 3px; } .nba-vc-time { font-size: 12px; margin-left: 2px; } }
+@media (prefers-reduced-motion: reduce) { .nba-vc-top, .nba-vc-bottom { transition: none; } }

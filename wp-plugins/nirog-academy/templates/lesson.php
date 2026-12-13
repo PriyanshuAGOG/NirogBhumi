@@ -77,6 +77,7 @@ $config = $player ? [
   'tracks' => $tracks,
   'audio' => $audio_langs,
   'next' => $autonext ?? null,
+  'title' => I18n::field($lesson->ID, 'title'),
 ] : null;
 ?>
 <article class="nba-wrap nba-page nba-lesson-page nba-lesson-<?php echo esc_attr($player ? $player['type'] : $type); ?>" data-lesson="<?php echo (int) $lesson->ID; ?>">

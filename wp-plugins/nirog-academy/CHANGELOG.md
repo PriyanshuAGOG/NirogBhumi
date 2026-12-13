@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 — 2026-12-13
+
+- **Our own video controls.** Recorded videos now use Nirog Bhumi's own controls inside the video frame, in place of the browser's: play/pause, back and forward 10 seconds, a position bar you can drag, time, speed (1×, 1.25×, 1.5×, 2×, 0.75×), captions and full screen. A tap shows them; they fade while the video plays. Keyboard: space, ←/→, F, C.
+- **Full screen keeps everything.** Full screen now takes the whole player, so the Nirog Bhumi logo with the lesson title, the participant's name watermark, captions and the up-next countdown all stay on screen. On iPhones (which cannot do this) the player fills the screen instead, and Back returns to the page.
+- **Captions drawn by the player**, the same in every browser, and they move up while the controls show.
+- YouTube lessons keep YouTube's own controls.
+
 ## 1.12.0 — 2026-12-13
 
 - **Up next countdown.** A programme can start the next lesson on its own when a video or audio ends (Programme → Settings → *When a video or audio ends*: stay, or 5, 8, 10 or 15 seconds). A ring counts down with the next lesson's name, **Play now** and **Stay here**; the countdown waits while the phone screen is off.

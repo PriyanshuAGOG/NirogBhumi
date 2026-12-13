@@ -14,7 +14,7 @@ Open **Today** and press the big button — it takes you to your next lesson, or
 # Videos and audio
 
 1. Press play. On a phone the video is at the top of the page; turn your phone sideways or press full screen for a bigger picture.
-2. Use the video's own controls to pause, move along the bar, change the speed (in the **⋮** menu) or go full screen.
+2. Tap the video to show the controls: play or pause, **↺ 10** and **10 ↻** to go back or forward 10 seconds, the bar to move to any moment, the speed (**1×**, 1.25×, 1.5×, 2×, 0.75×), **CC** for captions and **⛶** for full screen. They fade away while the video plays; tap again to bring them back.
 3. Read the **Before you start** box if there is one — it tells you who should skip or change a practice. Under the video you will also find what the lesson is about, its precautions and the sources we used.
 4. The lesson shows **Completed** when you have watched most of it (about 90%). Skipping ahead does not count.
 5. Audio practices (Yoga Nidra, pranayama) keep playing when you lock your phone.
@@ -57,11 +57,11 @@ At the end of a week (when you have finished its lessons) a short check-in appea
 
 # Full screen
 
-Press the full-screen button in the video's controls to watch on the whole screen. An upright video stays upright; a wide video turns your phone sideways. Booklets open straight in the reader when you tap them; **Back** returns you to where you were.
+Press **⛶** to watch on the whole screen. The countdown to the next lesson and captions show in full screen too. On an iPhone the video fills the screen; press **⛶** again or your Back gesture to return. An upright video stays upright; a wide video turns your phone sideways. Booklets open straight in the reader when you tap them; **Back** returns you to where you were.
 
 # Captions and language
 
-- Captions start off. Press **CC** in the video's controls (on some phones, in the **⋮** menu) to turn them on. **Read in** chooses English or हिन्दी.
+- Captions start off. Press **CC** on the video to turn them on. **Read in** chooses English or हिन्दी.
 - **Listen in** (on some videos) lets you hear the lesson in Hindi or English. The second language is an AI voice reading a translation checked by our team; the teacher's own voice stays quietly in the background.
 - Your choices are remembered on this device.
 

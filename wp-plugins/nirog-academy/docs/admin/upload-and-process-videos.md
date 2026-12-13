@@ -13,7 +13,7 @@ related: admin-create-a-programme, admin-processing-computer
 2. Press **Subtitles** on the video and add the English and Hindi lines (below).
 3. Choose the video in a lesson: **Programmes → the lesson → Choose from the Library**.
 
-Captions start off. Participants turn them on with **CC** in the video's own controls and choose **English** or **हिन्दी**. The same lines appear as the transcript under the video.
+Captions start off. Participants turn them on with **CC** on the video and choose **English** or **हिन्दी**. The same lines appear as the transcript under the video.
 
 # Adding subtitles
 

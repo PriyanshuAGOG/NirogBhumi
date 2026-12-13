@@ -231,15 +231,9 @@
 
   /* ---------------------------------------------------------------- captions on the video */
 
-  // Captions start off. People turn them on with the CC button in the
-  // video's own controls; "Read in" then picks the language shown.
-  function nativeTracks() { return P.media && P.media.textTracks ? Array.prototype.slice.call(P.media.textTracks) : []; }
-  function applyCaptions() {
-    var natives = nativeTracks();
-    var on = natives.some(function (tr) { return tr.mode === 'showing'; });
-    if (!on) { return; }
-    natives.forEach(function (tr) { tr.mode = tr.language === textLang ? 'showing' : 'disabled'; });
-  }
+  // Captions on the video are drawn by the lesson player (academy.js),
+  // which follows the "Read in" choice itself.
+  function applyCaptions() {}
   if (textSelect) {
     textSelect.addEventListener('change', function () {
       textLang = textSelect.value;

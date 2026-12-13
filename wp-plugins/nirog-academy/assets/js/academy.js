@@ -848,6 +848,15 @@
       });
     }
 
+    /*
+     * Our own video controls, drawn inside the video frame like a video
+     * app: play, back and forward 10 seconds, the position bar, time, speed,
+     * captions and full screen. Full screen takes the whole frame, so the
+     * logo, the name watermark and the up-next countdown stay on screen.
+     */
+    var vframe = playerEl.querySelector('.nba-player-frame');
+    if (vframe && media.tagName === 'VIDEO') { buildControls(vframe, media, attachOnce); }
+
     /* Moving watermark. */
     var mark = playerEl.querySelector('.nba-watermark');
     if (mark) {
@@ -858,6 +867,240 @@
       move();
       setInterval(move, 8000);
     }
+  }
+
+  function buildControls(frame, video, attachOnce) {
+    var ico = {
+      play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+      pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+      back: '<path d="M11.5 5.5A7 7 0 1 1 5 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 2.5v6l-4-3z" fill="currentColor"/>',
+      fwd: '<path d="M12.5 5.5A7 7 0 1 0 19 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 2.5v6l4-3z" fill="currentColor"/>',
+      cc: '<rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M16.5 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+      exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    };
+    var svg = function (name, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" aria-hidden="true">' + ico[name] + '</svg>'; };
+    var btn = function (cls, label, inner) { return '<button type="button" class="nba-vc-btn ' + cls + '" aria-label="' + label + '" title="' + label + '">' + inner + '</button>'; };
+    var hasTracks = video.textTracks && video.textTracks.length > 0;
+    var ui = document.createElement('div');
+    ui.className = 'nba-vc';
+    ui.innerHTML =
+      '<div class="nba-vc-top">' + (cfg.logo ? '<img class="nba-vc-logo" src="' + cfg.logo + '" alt="Nirog Bhumi" width="113" height="26">' : '') + '<span class="nba-vc-title"></span></div>' +
+      '<button type="button" class="nba-vc-big" aria-label="' + t('vPlay') + '">' + svg('play', 34) + '</button>' +
+      '<span class="nba-vc-spin" aria-hidden="true"></span>' +
+      '<div class="nba-vc-bottom">' +
+        '<div class="nba-vc-bar" role="slider" tabindex="0" aria-label="' + t('vSeek') + '" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="nba-vc-track"><i class="nba-vc-buf"></i><i class="nba-vc-done"></i><b class="nba-vc-knob"></b></div></div>' +
+        '<div class="nba-vc-row">' +
+          btn('nba-vc-play', t('vPlay'), svg('play')) +
+          btn('nba-vc-back', t('vBack'), svg('back') + '<small>10</small>') +
+          btn('nba-vc-fwd', t('vFwd'), svg('fwd') + '<small>10</small>') +
+          '<span class="nba-vc-time">0:00 / 0:00</span><span class="nba-vc-gap"></span>' +
+          btn('nba-vc-speed', t('vSpeed'), '<span>1×</span>') +
+          (hasTracks ? btn('nba-vc-cc', t('vCc'), svg('cc')) : '') +
+          btn('nba-vc-full', t('vFull'), svg('full')) +
+        '</div>' +
+      '</div>';
+    ui.querySelector('.nba-vc-title').textContent = (player && player.title) || '';
+    video.removeAttribute('controls');
+    frame.classList.add('has-vc');
+    frame.appendChild(ui);
+
+    var q = function (s) { return ui.querySelector(s); };
+    var playBtn = q('.nba-vc-play'), big = q('.nba-vc-big'), bar = q('.nba-vc-bar'), done = q('.nba-vc-done'), buf = q('.nba-vc-buf'), knob = q('.nba-vc-knob');
+    var timeEl = q('.nba-vc-time'), speedBtn = q('.nba-vc-speed'), ccBtn = q('.nba-vc-cc'), fullBtn = q('.nba-vc-full');
+    var fmt = function (s) {
+      s = Math.max(0, Math.floor(s || 0));
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+    };
+    var play = function () { attachOnce(); var pr = video.play(); if (pr && pr.catch) { pr.catch(function () {}); } };
+    var toggle = function () { if (video.paused || video.ended) { play(); } else { video.pause(); } };
+    var seekBy = function (d) { if (video.duration) { video.currentTime = Math.min(video.duration - 0.2, Math.max(0, video.currentTime + d)); } poke(); };
+
+    // The controls fade away while the video plays and come back on a touch.
+    var hideTimer = null;
+    var poke = function () {
+      frame.classList.add('vc-show');
+      clearTimeout(hideTimer);
+      if (!video.paused) { hideTimer = setTimeout(function () { if (!bar.classList.contains('is-drag')) { frame.classList.remove('vc-show'); } }, 3000); }
+    };
+    frame.classList.add('vc-show', 'is-paused');
+
+    var paint = function () {
+      var d = video.duration || 0, c = video.currentTime || 0;
+      var pct = d ? (c / d) * 100 : 0;
+      done.style.width = pct + '%';
+      knob.style.left = pct + '%';
+      timeEl.textContent = fmt(c) + ' / ' + fmt(d);
+      bar.setAttribute('aria-valuemax', String(Math.round(d)));
+      bar.setAttribute('aria-valuenow', String(Math.round(c)));
+      bar.setAttribute('aria-valuetext', fmt(c));
+      if (d && video.buffered && video.buffered.length) { buf.style.width = (video.buffered.end(video.buffered.length - 1) / d) * 100 + '%'; }
+    };
+    var setPlaying = function () {
+      var paused = video.paused || video.ended;
+      frame.classList.toggle('is-paused', paused);
+      playBtn.innerHTML = svg(paused ? 'play' : 'pause');
+      playBtn.setAttribute('aria-label', paused ? t('vPlay') : t('vPause'));
+      playBtn.title = playBtn.getAttribute('aria-label');
+      poke();
+    };
+    ['timeupdate', 'durationchange', 'loadedmetadata', 'progress', 'seeked'].forEach(function (e) { video.addEventListener(e, paint); });
+    ['play', 'pause', 'ended'].forEach(function (e) { video.addEventListener(e, setPlaying); });
+    video.addEventListener('waiting', function () { frame.classList.add('is-wait'); });
+    ['playing', 'canplay', 'pause'].forEach(function (e) { video.addEventListener(e, function () { frame.classList.remove('is-wait'); }); });
+
+    playBtn.addEventListener('click', toggle);
+    big.addEventListener('click', toggle);
+    q('.nba-vc-back').addEventListener('click', function () { seekBy(-10); });
+    q('.nba-vc-fwd').addEventListener('click', function () { seekBy(10); });
+
+    // A tap on the picture shows the controls; a tap while they show plays or pauses.
+    video.addEventListener('click', function () {
+      if (!frame.classList.contains('vc-show') && !video.paused) { poke(); return; }
+      toggle();
+    });
+    frame.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { poke(); } });
+    frame.addEventListener('mouseleave', function () { if (!video.paused) { frame.classList.remove('vc-show'); } });
+    ui.addEventListener('focusin', poke);
+
+    // Position bar: drag or tap anywhere on it; arrow keys move 5 seconds.
+    var fromX = function (x) { var r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+    var dragTo = function (x) {
+      if (!video.duration) { return; }
+      var f = fromX(x);
+      done.style.width = knob.style.left = f * 100 + '%';
+      timeEl.textContent = fmt(f * video.duration) + ' / ' + fmt(video.duration);
+      return f;
+    };
+    bar.addEventListener('pointerdown', function (e) {
+      attachOnce();
+      if (!video.duration) { return; }
+      e.preventDefault();
+      bar.classList.add('is-drag');
+      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
+      dragTo(e.clientX);
+      poke();
+    });
+    bar.addEventListener('pointermove', function (e) { if (bar.classList.contains('is-drag')) { dragTo(e.clientX); } });
+    var endDrag = function (e) {
+      if (!bar.classList.contains('is-drag')) { return; }
+      bar.classList.remove('is-drag');
+      var f = dragTo(e.clientX);
+      if (f !== undefined) { video.currentTime = Math.min(video.duration - 0.2, f * video.duration); }
+      poke();
+    };
+    bar.addEventListener('pointerup', endDrag);
+    bar.addEventListener('pointercancel', endDrag);
+    bar.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); seekBy(-5); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); seekBy(5); }
+      if (e.key === 'Home') { e.preventDefault(); video.currentTime = 0; }
+    });
+
+    // Speed: each tap moves to the next speed.
+    var speeds = [1, 1.25, 1.5, 2, 0.75];
+    speedBtn.addEventListener('click', function () {
+      var i = speeds.indexOf(video.playbackRate);
+      video.playbackRate = speeds[(i + 1) % speeds.length];
+      speedBtn.firstChild.textContent = String(video.playbackRate).replace(/^0\./, '0.') + '×';
+      speedBtn.classList.toggle('is-on', video.playbackRate !== 1);
+      poke();
+    });
+
+    // Captions start off. The CC button shows them in the language chosen
+    // under "Read in", drawn by us so they look the same in every browser,
+    // in full screen too, and move up while the controls show.
+    var tracks = function () { return Array.prototype.slice.call(video.textTracks || []); };
+    var capOn = false;
+    var capBox = null;
+    var capTrack = null;
+    var drawCap = function () {
+      if (!capBox) { return; }
+      var cues = capTrack && capTrack.activeCues ? Array.prototype.slice.call(capTrack.activeCues) : [];
+      var text = cues.map(function (c) { return (c.text || '').replace(/<[^>]+>/g, ''); }).join('\n');
+      capBox.textContent = text;
+      capBox.hidden = !text;
+    };
+    var useCaptions = function () {
+      var sel = page.querySelector('[data-text-lang]');
+      var lang = sel ? sel.value : '';
+      var list = tracks();
+      var pick = list.filter(function (tr) { return tr.language === lang; })[0] || list[0] || null;
+      list.forEach(function (tr) {
+        tr.removeEventListener('cuechange', drawCap);
+        tr.mode = capOn && tr === pick ? 'hidden' : 'disabled';
+      });
+      capTrack = capOn ? pick : null;
+      if (capTrack) { capTrack.addEventListener('cuechange', drawCap); }
+      if (ccBtn) { ccBtn.classList.toggle('is-on', capOn); ccBtn.setAttribute('aria-pressed', capOn ? 'true' : 'false'); }
+      drawCap();
+    };
+    if (ccBtn) {
+      capBox = document.createElement('div');
+      capBox.className = 'nba-vc-cap';
+      capBox.hidden = true;
+      capBox.setAttribute('aria-live', 'off');
+      ui.insertBefore(capBox, ui.firstChild);
+      ccBtn.addEventListener('click', function () { capOn = !capOn; useCaptions(); poke(); });
+      var langSel = page.querySelector('[data-text-lang]');
+      if (langSel) { langSel.addEventListener('change', function () { if (capOn) { useCaptions(); } }); }
+      useCaptions();
+    }
+
+    // Full screen: the whole frame (video, our controls, logo, name and the
+    // countdown). iPhones cannot put a frame in full screen, so there the
+    // frame fills the screen instead.
+    var realFs = !!(frame.requestFullscreen || frame.webkitRequestFullscreen);
+    var isFull = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement) || frame.classList.contains('is-fill'); };
+    var paintFull = function () {
+      var f = isFull();
+      fullBtn.innerHTML = svg(f ? 'exit' : 'full');
+      fullBtn.setAttribute('aria-label', f ? t('vExitFull') : t('vFull'));
+      fullBtn.title = fullBtn.getAttribute('aria-label');
+      frame.classList.toggle('is-fs', f);
+    };
+    var fill = function (on) {
+      frame.classList.toggle('is-fill', on);
+      document.documentElement.classList.toggle('nba-noscroll', on);
+      paintFull();
+    };
+    // The phone's Back button closes the filled screen rather than the lesson.
+    var openFill = function () { try { history.pushState({ nbaFill: 1 }, ''); } catch (err) { /* ignore */ } fill(true); };
+    var closeFill = function () { if (history.state && history.state.nbaFill) { history.back(); } else { fill(false); } };
+    window.addEventListener('popstate', function () { if (frame.classList.contains('is-fill')) { fill(false); } });
+    fullBtn.addEventListener('click', function () {
+      if (isFull()) {
+        if (frame.classList.contains('is-fill')) { closeFill(); return; }
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (realFs) {
+        var r = (frame.requestFullscreen || frame.webkitRequestFullscreen).call(frame);
+        if (r && r.catch) { r.catch(function () { openFill(); }); }
+      } else {
+        openFill();
+      }
+      poke();
+    });
+    document.addEventListener('fullscreenchange', paintFull);
+    document.addEventListener('webkitfullscreenchange', paintFull);
+    video.addEventListener('dblclick', function () { fullBtn.click(); });
+
+    // Keyboard, when the video or its controls have focus.
+    frame.addEventListener('keydown', function (e) {
+      if (e.target === bar || e.altKey || e.ctrlKey || e.metaKey) { return; }
+      var k = e.key.toLowerCase();
+      if (k === ' ' || k === 'k') { if (e.target.tagName === 'BUTTON' && k === ' ') { return; } e.preventDefault(); toggle(); }
+      else if (k === 'arrowleft' || k === 'j') { e.preventDefault(); seekBy(-10); }
+      else if (k === 'arrowright' || k === 'l') { e.preventDefault(); seekBy(10); }
+      else if (k === 'f') { e.preventDefault(); fullBtn.click(); }
+      else if (k === 'c' && ccBtn) { e.preventDefault(); ccBtn.click(); }
+      else if (k === 'escape' && frame.classList.contains('is-fill')) { closeFill(); }
+    });
+    video.setAttribute('tabindex', '0');
+    paint();
+    setPlaying();
   }
 
   /*
