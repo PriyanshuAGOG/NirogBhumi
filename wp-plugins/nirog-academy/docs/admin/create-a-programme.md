@@ -28,7 +28,7 @@ Tip: **Course Studio → Load demo programme** builds a complete, published exam
 # Create a programme
 
 1. **Course Studio → New programme**, type the name, **Create**. It starts as a **Draft** (only staff can see it) with one week.
-2. Open the **Settings** tab: short description, colour, cover image, access length (365 = one year), how lessons open (Self-paced, Batch or All at once), **When a video or audio ends** (stay on the lesson, or start the next lesson after a 5–15 second countdown), the health and safety note, Hindi name and description.
+2. Open the **Settings** tab: short description, colour, cover image, access length (365 = one year), how lessons open (Self-paced, Batch or All at once), **When a video or audio ends** (stay on the lesson, or start the next lesson after a 5–15 second countdown), **Start counting at Day 0** (for a programme that opens with a welcome day), the health and safety note, Hindi name and description.
 3. When it is ready, switch the toggle at the top to **Published**.
 
 # Add weeks and content

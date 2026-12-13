@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 — 2026-12-13
+
+- **Day 0.** A programme can start counting at Day 0, a welcome day before Day 1 (Programme → Settings → *Start counting at Day 0*, or `"day_zero": true` in an import). The week list headings and the "Day N" on Today follow it.
+- Import instructions explain `day_zero`, `autonext_seconds` and lesson `notes`.
+
 ## 1.13.0 — 2026-12-13
 
 - **Our own video controls.** Recorded videos now use Nirog Bhumi's own controls inside the video frame, in place of the browser's: play/pause, back and forward 10 seconds, a position bar you can drag, time, speed (1×, 1.25×, 1.5×, 2×, 0.75×), captions and full screen. A tap shows them; they fade while the video plays. Keyboard: space, ←/→, F, C.

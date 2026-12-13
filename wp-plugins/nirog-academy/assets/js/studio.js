@@ -959,6 +959,7 @@
           <p className="st-muted">${prog.cohorts.length ? prog.cohorts.length + ' batch(es) set up. ' : 'No batches yet. '}<a href=${CFG.links.batches}>Manage batches →</a></p>
         </div>` : null}
         ${h(Check, { checked: d.sequential, label: 'Participants must finish each lesson before the next one opens', onChange: function (v) { set('sequential', v, true); } })}
+        ${h(Check, { checked: d.day_zero, label: 'Start counting at Day 0 (a welcome day before Day 1)', onChange: function (v) { set('day_zero', v, true); } })}
         ${h(Field, { label: 'When a video or audio ends', help: d.autonext ? 'A short countdown shows the next lesson, which then starts by itself. Participants can start it at once or stay.' : 'Participants press "Next lesson" themselves.' }, html`<select value=${String(d.autonext || 0)} onChange=${function (e) { set('autonext', parseInt(e.target.value, 10), true); }}>
           <option value="0">Stay on the lesson</option>
           ${[5, 8, 10, 15].map(function (s) { return html`<option key=${s} value=${String(s)}>Start the next lesson after ${s} seconds</option>`; })}

@@ -414,7 +414,7 @@ final class Router {
       'next' => 0,
       'next_state' => null,
       'next_progress' => null,
-      'day' => 0,
+      'day' => null,
       'week' => null,
       'weeks_total' => 0,
       'booklet' => 0,
@@ -436,7 +436,8 @@ final class Router {
       }
       $base = empty($primary->staff_view) ? nba()->enrollments->drip_base($primary) : null;
       if ($base !== null && Time::ts($base) <= time()) {
-        $data['day'] = Time::days_between($base, Time::now()) + 1;
+        // Day numbers start at 1, or at 0 when the programme opens with a welcome day.
+        $data['day'] = Time::days_between($base, Time::now()) + (get_post_meta($pid, '_nba_day_zero', true) === '1' ? 0 : 1);
       }
 
       // The week to show: the one holding the next lesson, else the last week.

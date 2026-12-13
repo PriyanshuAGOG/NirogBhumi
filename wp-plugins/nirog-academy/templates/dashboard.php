@@ -10,7 +10,7 @@
  * @var int          $next
  * @var array|null   $next_state
  * @var object|null  $next_progress
- * @var int          $day
+ * @var int|null     $day
  * @var array|null   $week
  * @var int          $booklet
  * @var WP_Post|null $next_live
@@ -32,7 +32,7 @@ $type_label = View::type_labels();
 <div class="nba-wrap nba-page">
 
   <header class="nba-pagehead">
-    <span class="nba-eyebrow"><?php echo esc_html(wp_date('l, j F')); ?><?php if ($day) : ?> · <?php echo esc_html(sprintf(
+    <span class="nba-eyebrow"><?php echo esc_html(wp_date('l, j F')); ?><?php if ($day !== null) : ?> · <?php echo esc_html(sprintf(
       /* translators: %d: day number in the programme */
       __('Day %d', 'nirog-academy'),
       $day

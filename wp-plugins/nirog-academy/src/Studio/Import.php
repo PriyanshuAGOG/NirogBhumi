@@ -71,7 +71,7 @@ final class Import {
       . "- Use exactly the structure of the example. Leave out fields you do not know.\n"
       . "- \"weeks\" is the list of weeks in order. Each week has \"title\" and \"items\" in the order participants should follow them.\n"
       . "- Item \"type\" is one of: video, audio, booklet, reading, live.\n"
-      . "- \"day\" is the day the item opens, counted from the participant's start (0 = first day, 7 = second week).\n"
+      . "- \"day\" is the day the item opens, counted from the participant's start (0 = first day, 7 = second week). Set \"day_zero\": true on the programme when its first day is called Day 0 (a welcome day); then \"day\" matches the day names.\n"
       . "- \"video\", \"booklet\" and \"reading\" are the NAMES of files already in our Library (as close to the file name as possible). For a reading written here, use \"text\" instead (blank lines between paragraphs).\n"
       . "- \"downloads\" is a list of Library file names (worksheets, charts).\n"
       . "- For a YouTube video, put the link in \"youtube\" instead of \"video\".\n"
@@ -282,6 +282,7 @@ final class Import {
         'drip' => isset($p['release']) ? self::release($p['release']) : null,
         'sequential' => isset($p['sequential']) ? (bool) $p['sequential'] : null,
         'autonext' => isset($p['autonext_seconds']) ? (int) $p['autonext_seconds'] : null,
+        'day_zero' => isset($p['day_zero']) ? (bool) $p['day_zero'] : null,
         'ack' => isset($p['safety_note']) ? wpautop(esc_html((string) $p['safety_note'])) : null,
         'ack_hi' => isset($p['safety_note_hi']) ? wpautop(esc_html((string) $p['safety_note_hi'])) : null,
       ], static fn($v) => $v !== null));

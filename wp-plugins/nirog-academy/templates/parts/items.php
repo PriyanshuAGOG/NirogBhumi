@@ -25,6 +25,8 @@ foreach ($items as $item) {
 }
 $first = $items ? (int) get_post_meta($items[0]['id'], '_nba_programme_id', true) : 0;
 $by_day = $items && get_post_meta($first, '_nba_drip_mode', true) !== 'none' && count($days) > count(array_unique($days));
+// Most programmes call the first day "Day 1"; some open with a welcome "Day 0".
+$day_base = get_post_meta($first, '_nba_day_zero', true) === '1' ? 0 : 1;
 $last_day = null;
 $n = 0;
 ?>
@@ -37,7 +39,7 @@ $n = 0;
     <li class="nba-day-head"><?php echo esc_html(sprintf(
       /* translators: %d: day of the programme */
       __('Day %d', 'nirog-academy'),
-      $last_day + 1
+      $last_day + $day_base
     )); ?></li>
     <?php endif;
     $n++;
