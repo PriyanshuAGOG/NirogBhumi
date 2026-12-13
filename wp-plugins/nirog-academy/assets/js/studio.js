@@ -740,7 +740,7 @@
         <h3>What participants read</h3>
         ${h(Field, { label: 'Short summary' }, html`<textarea rows="3" value=${d.summary} onChange=${function (e) { set('summary', e.target.value); }}></textarea>`)}
         ${h(Field, { label: 'Safety note', help: 'Shown in a highlighted box above the lesson. Must be approved by your clinical team.' }, html`<textarea className="st-safety" rows="3" value=${d.safety} onChange=${function (e) { set('safety', e.target.value); }}></textarea>`)}
-        ${d.type !== 'reading' && d.type !== 'booklet' ? h(Field, { label: 'Lesson notes (optional)', help: 'Shown below the video.' }, html`<textarea rows="4" value=${d.body} onChange=${function (e) { set('body', e.target.value); }}></textarea>`) : null}
+        ${d.type !== 'reading' && d.type !== 'booklet' ? h(Field, { label: 'About this lesson, precautions and sources (optional)', help: 'Shown just below the video. Leave a blank line between paragraphs. Headings (<h3>), lists and links work; wrap precautions in <div class="nba-caution"> for the gold box and sources in <div class="nba-sources">.', wide: true }, html`<textarea rows="10" value=${d.body} onChange=${function (e) { set('body', e.target.value); }}></textarea>`) : null}
       </div>
 
       <div className="st-section">
@@ -959,6 +959,10 @@
           <p className="st-muted">${prog.cohorts.length ? prog.cohorts.length + ' batch(es) set up. ' : 'No batches yet. '}<a href=${CFG.links.batches}>Manage batches →</a></p>
         </div>` : null}
         ${h(Check, { checked: d.sequential, label: 'Participants must finish each lesson before the next one opens', onChange: function (v) { set('sequential', v, true); } })}
+        ${h(Field, { label: 'When a video or audio ends', help: d.autonext ? 'A short countdown shows the next lesson, which then starts by itself. Participants can start it at once or stay.' : 'Participants press "Next lesson" themselves.' }, html`<select value=${String(d.autonext || 0)} onChange=${function (e) { set('autonext', parseInt(e.target.value, 10), true); }}>
+          <option value="0">Stay on the lesson</option>
+          ${[5, 8, 10, 15].map(function (s) { return html`<option key=${s} value=${String(s)}>Start the next lesson after ${s} seconds</option>`; })}
+        </select>`)}
       </div>
 
       <div className="st-settings-group">

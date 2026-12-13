@@ -29,6 +29,7 @@ final class Import {
         'release' => 'self-paced',
         'access_days' => 180,
         'sequential' => false,
+        'autonext_seconds' => 8,
         'safety_note' => 'Keep taking your medicines as your doctor advised. If you feel dizzy, shaky or unwell, stop and rest.',
         'safety_note_hi' => 'अपनी दवाइयाँ डॉक्टर की सलाह के अनुसार लेते रहें। चक्कर, कंपकंपी या कमज़ोरी लगे तो रुकें और आराम करें।',
       ],
@@ -37,7 +38,7 @@ final class Import {
           'title' => 'Getting started',
           'title_hi' => 'शुरुआत',
           'items' => [
-            ['type' => 'video', 'title' => 'Welcome to the programme', 'title_hi' => 'प्रोग्राम में आपका स्वागत है', 'day' => 0, 'video' => 'Welcome to Nirog Bhumi', 'summary' => 'How the six months work.'],
+            ['type' => 'video', 'title' => 'Welcome to the programme', 'title_hi' => 'प्रोग्राम में आपका स्वागत है', 'day' => 0, 'video' => 'Welcome to Nirog Bhumi', 'summary' => 'How the six months work.', 'notes' => "<h3>About this video</h3>\n\nHow the programme works.\n\n<div class=\"nba-caution\"><h3>Before you begin</h3><ul><li>Keep taking your medicines as advised.</li></ul></div>"],
             ['type' => 'booklet', 'title' => 'Week 1 booklet', 'day' => 0, 'booklet' => 'Week 1 booklet'],
             ['type' => 'reading', 'title' => 'A simple rhythm for your day', 'day' => 1, 'reading' => 'A simple rhythm'],
             ['type' => 'reading', 'title' => 'Your first week at a glance', 'day' => 1, 'text' => "Wake before sunrise.\n\nWalk for 15 minutes after each meal."],
@@ -77,7 +78,8 @@ final class Import {
       . "- \"live\" items need \"starts_at\" as \"YYYY-MM-DD HH:MM\" (India time) and \"minutes\".\n"
       . "- Each week may have a \"checkin\" with \"questions\". Question \"type\" is one of: rating (1–5), scale (0–10), choice, multi, yesno, text, long. \"choice\" and \"multi\" need \"options\".\n"
       . "- Add Hindi in the *_hi fields (simple everyday Hindi) where you can.\n"
-      . "- \"release\" is self-paced, batch or all-at-once.\n\n"
+      . "- \"release\" is self-paced, batch or all-at-once. \"autonext_seconds\" (0, 5, 8, 10 or 15) starts the next lesson after a countdown when a video ends; 0 stays on the lesson.\n"
+      . "- \"notes\" on a video or audio is the text shown below it: what it is about, precautions in <div class=\"nba-caution\">…</div> and sources in <div class=\"nba-sources\">…</div>. Only list sources given in the programme; never invent one.\n\n"
       . "Example:\n" . $example . "\n\nThe programme:\n";
   }
 
@@ -279,6 +281,7 @@ final class Import {
         'access_days' => $p['access_days'] ?? null,
         'drip' => isset($p['release']) ? self::release($p['release']) : null,
         'sequential' => isset($p['sequential']) ? (bool) $p['sequential'] : null,
+        'autonext' => isset($p['autonext_seconds']) ? (int) $p['autonext_seconds'] : null,
         'ack' => isset($p['safety_note']) ? wpautop(esc_html((string) $p['safety_note'])) : null,
         'ack_hi' => isset($p['safety_note_hi']) ? wpautop(esc_html((string) $p['safety_note_hi'])) : null,
       ], static fn($v) => $v !== null));

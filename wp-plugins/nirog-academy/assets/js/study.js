@@ -231,45 +231,14 @@
 
   /* ---------------------------------------------------------------- captions on the video */
 
-  var ccBtn = playerEl ? playerEl.querySelector('[data-cc]') : null;
-  var ccOn = read('nba-cc') === '1';
-  var ccBox = null, ccCues = [], ccIndex = -2;
+  // Captions start off. People turn them on with the CC button in the
+  // video's own controls; "Read in" then picks the language shown.
   function nativeTracks() { return P.media && P.media.textTracks ? Array.prototype.slice.call(P.media.textTracks) : []; }
   function applyCaptions() {
-    if (ccBtn) {
-      ccBtn.setAttribute('aria-pressed', ccOn ? 'true' : 'false');
-      ccBtn.title = ccOn ? t('ccOn') : t('ccOff');
-    }
     var natives = nativeTracks();
-    if (natives.length) {
-      // Our own video: the browser draws the captions, full screen included.
-      natives.forEach(function (tr) { tr.mode = ccOn && tr.language === textLang ? 'showing' : 'disabled'; });
-      return;
-    }
-    // YouTube: our captions are drawn over the video.
-    if (!P.frame) { return; }
-    if (!ccBox) { ccBox = el('div', 'nba-cc'); ccBox.setAttribute('aria-hidden', 'true'); P.frame.appendChild(ccBox); }
-    ccBox.hidden = true;
-    ccCues = [];
-    ccIndex = -2;
-    if (ccOn && textLang) {
-      cues(textLang).then(function (list) { ccCues = list; drawCaption(P.time()); }).catch(function () {});
-    }
-  }
-  function drawCaption(time) {
-    if (!ccBox || !ccCues.length) { return; }
-    var i = cueAt(ccCues, time);
-    var live = i >= 0 && time <= ccCues[i].e ? i : -1;
-    if (live === ccIndex) { return; }
-    ccIndex = live;
-    ccBox.textContent = live >= 0 ? ccCues[live].x : '';
-    ccBox.hidden = live < 0;
-  }
-  if (ccBtn) {
-    ccBtn.addEventListener('click', function () { ccOn = !ccOn; store('nba-cc', ccOn ? '1' : '0'); applyCaptions(); });
-    P.on('time', drawCaption);
-    applyCaptions();
-    if (P.media) { P.media.addEventListener('loadedmetadata', applyCaptions); }
+    var on = natives.some(function (tr) { return tr.mode === 'showing'; });
+    if (!on) { return; }
+    natives.forEach(function (tr) { tr.mode = tr.language === textLang ? 'showing' : 'disabled'; });
   }
   if (textSelect) {
     textSelect.addEventListener('change', function () {

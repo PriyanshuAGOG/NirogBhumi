@@ -5,6 +5,7 @@
  * @var WP_Post     $lesson
  * @var string      $type
  * @var array|null  $booklet
+ * @var array|null  $autonext
  * @var int         $week_index
  * @var int         $programme_id
  * @var int         $module_id
@@ -33,12 +34,15 @@ $minutes = (int) get_post_meta($lesson->ID, '_nba_duration_min', true);
 $content = trim((string) $lesson->post_content);
 $manual_complete = $type === 'reading' || ($type !== 'booklet' && (!$player || !$player['trackable']));
 $crumb_url = $is_bonus ? add_query_arg('tab', 'bonus', Router::url('library')) : Router::programme_url($programme_id) . ($week_index ? '#week-' . $week_index : '');
-$crumb = $is_bonus ? __('Bonus', 'nirog-academy') : ($week_index ? sprintf(
+$week_name = $week_index ? View::week_title($module_id, $week_index) : '';
+/* translators: %d: week number */
+$week_plain = $week_index ? sprintf(__('Week %d', 'nirog-academy'), $week_index) : '';
+$crumb = $is_bonus ? __('Bonus', 'nirog-academy') : ($week_index ? ($week_name === $week_plain ? $week_plain : sprintf(
   /* translators: 1: week number, 2: week title */
   __('Week %1$d · %2$s', 'nirog-academy'),
   $week_index,
-  View::week_title($module_id, $week_index)
-) : I18n::field($programme_id, 'title'));
+  $week_name
+)) : I18n::field($programme_id, 'title'));
 $tracks = $player ? ($player['tracks'] ?? []) : [];
 $audio_langs = $player ? ($player['audio'] ?? []) : [];
 $portrait = $player && $player['type'] === 'video' && !empty($player['aspect']) && $player['aspect'] < 1;
@@ -72,6 +76,7 @@ $config = $player ? [
   'completed' => $completed,
   'tracks' => $tracks,
   'audio' => $audio_langs,
+  'next' => $autonext ?? null,
 ] : null;
 ?>
 <article class="nba-wrap nba-page nba-lesson-page nba-lesson-<?php echo esc_attr($player ? $player['type'] : $type); ?>" data-lesson="<?php echo (int) $lesson->ID; ?>">
@@ -204,13 +209,6 @@ $config = $player ? [
           <?php if ($watermark) : ?><div class="nba-watermark" aria-hidden="true"><?php echo esc_html($watermark); ?></div><?php endif; ?>
         </div>
       <?php endif; ?>
-      <div class="nba-pctl" role="group" aria-label="<?php esc_attr_e('Playback', 'nirog-academy'); ?>">
-        <button type="button" data-seek="-10" aria-label="<?php esc_attr_e('Back 10 seconds', 'nirog-academy'); ?>">↺ 10<?php esc_html_e('s', 'nirog-academy'); ?></button>
-        <button type="button" data-speed aria-label="<?php esc_attr_e('Playback speed', 'nirog-academy'); ?>">1×</button>
-        <button type="button" data-seek="10" aria-label="<?php esc_attr_e('Forward 10 seconds', 'nirog-academy'); ?>">10<?php esc_html_e('s', 'nirog-academy'); ?> ↻</button>
-        <?php if ($tracks) : ?><button type="button" data-cc aria-pressed="false" aria-label="<?php esc_attr_e('Captions', 'nirog-academy'); ?>">CC</button><?php endif; ?>
-        <?php if ($player['type'] === 'video') : ?><button type="button" data-fs aria-label="<?php esc_attr_e('Full screen', 'nirog-academy'); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><?php endif; ?>
-      </div>
       <?php if ($audio_langs || count($tracks) > 1) : ?>
         <div class="nba-langbar">
           <?php if ($audio_langs) : ?>
@@ -239,6 +237,9 @@ $config = $player ? [
       <span class="nba-meta"><?php esc_html_e('The next lesson opens later.', 'nirog-academy'); ?></span>
     <?php endif; ?>
   </div>
+
+  <?php // What the lesson is about, its precautions and sources sit right under the video. ?>
+  <?php if (!$prose_first) { $prose(); } ?>
 
   <section class="nba-study" id="study" aria-label="<?php esc_attr_e('Study tools', 'nirog-academy'); ?>" data-study="<?php echo esc_attr((string) wp_json_encode([
     'lesson' => $lesson->ID,
@@ -298,8 +299,6 @@ $config = $player ? [
     <?php endif; ?>
   </section>
   </div>
-
-  <?php if (!$prose_first) { $prose(); } ?>
 
   <?php if ($prev || ($next && $next_open)) : ?>
     <nav class="nba-pager" aria-label="<?php esc_attr_e('Lessons', 'nirog-academy'); ?>">

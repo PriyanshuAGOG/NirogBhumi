@@ -146,6 +146,8 @@
   var completeBtn = page.querySelector('.nba-complete');
 
   function markCompleted() {
+    lessonDone = true;
+    if (waitingForNext) { waitingForNext = false; showUpNext(); }
     if (badge) { badge.hidden = false; }
     if (completeBtn) { completeBtn.remove(); completeBtn = null; }
   }
@@ -201,6 +203,78 @@
   }
 
   var tracker = null;
+
+  /*
+   * Up next: when a video or audio ends, a short countdown shows the next
+   * lesson, which then opens and starts by itself (a programme setting).
+   * In a sequential programme it waits until this lesson counts as watched.
+   */
+  var lessonDone = !!(player && player.completed);
+  var waitingForNext = false;
+  function showUpNext() {
+    var nx = player && player.next;
+    if (!nx || !playerEl || playerEl.querySelector('.nba-upnext')) { return; }
+    var host = playerEl.querySelector('.nba-player-frame') || playerEl.querySelector('.nba-audio') || playerEl;
+    var left = Math.max(1, nx.seconds | 0);
+    var total = left;
+    var box = document.createElement('div');
+    box.className = 'nba-upnext';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t('upNext'));
+    var ring = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="nba-upnext-arc" cx="24" cy="24" r="21"/></svg>';
+    box.innerHTML = '<div class="nba-upnext-in"><div class="nba-upnext-ring">' + ring + '<b></b></div>' +
+      '<div class="nba-upnext-text"><span class="nba-upnext-eyebrow"></span><strong></strong><span class="nba-upnext-when" aria-live="polite"></span></div>' +
+      '<div class="nba-upnext-btns"><a class="nba-btn"></a><button type="button" class="nba-upnext-stay"></button></div></div>';
+    box.querySelector('.nba-upnext-eyebrow').textContent = t('upNext');
+    box.querySelector('strong').textContent = nx.title;
+    var go = box.querySelector('a');
+    go.href = nx.url;
+    go.textContent = t('playNow');
+    box.querySelector('.nba-upnext-stay').textContent = t('stayHere');
+    var num = box.querySelector('b');
+    var when = box.querySelector('.nba-upnext-when');
+    var arc = box.querySelector('.nba-upnext-arc');
+    var timer = null;
+    var leave = function () {
+      clearInterval(timer);
+      var done = tracker ? tracker.flush() : null;
+      var navigate = function () { location.href = nx.url; };
+      if (done && done.then) { done.then(navigate, navigate); setTimeout(navigate, 1500); } else { navigate(); }
+    };
+    var draw = function () {
+      num.textContent = String(left);
+      when.textContent = t('startsIn').replace('%d', String(left));
+      arc.style.strokeDashoffset = String(132 * (1 - left / total));
+    };
+    var tick = function () {
+      // The countdown waits while the page is in the background.
+      if (document.visibilityState === 'hidden') { return; }
+      left -= 1;
+      if (left <= 0) { num.textContent = '0'; leave(); return; }
+      draw();
+    };
+    go.addEventListener('click', function (e) { e.preventDefault(); leave(); });
+    box.querySelector('.nba-upnext-stay').addEventListener('click', function () { clearInterval(timer); box.remove(); });
+    draw();
+    host.appendChild(box);
+    timer = setInterval(tick, 1000);
+    go.focus({ preventScroll: true });
+  }
+  if (player && player.next) {
+    bridge.on('ended', function () {
+      if (player.next.open || lessonDone) { showUpNext(); return; }
+      // Sequential programme: the next lesson opens once the server agrees
+      // this one was watched; that answer arrives with the last report.
+      waitingForNext = true;
+      setTimeout(function () { waitingForNext = false; }, 8000);
+    });
+  }
+  // Arrived from a countdown: start playing straight away when the browser
+  // allows it; otherwise show a big "Tap to play" button.
+  var autoStart = /[?&]play=1/.test(location.search);
+  if (autoStart && history.replaceState) {
+    history.replaceState(null, '', location.pathname + location.search.replace(/([?&])play=1(&|$)/, function (m, a, b) { return b ? a : ''; }).replace(/[?&]$/, '') + location.hash);
+  }
 
 
   /*
@@ -607,6 +681,7 @@
       poster.addEventListener('pointerenter', requestYT);
       poster.addEventListener('touchstart', requestYT, { passive: true });
       poster.addEventListener('click', function () { wantPlay = true; poster.classList.add('is-loading'); requestYT(); tapped(); });
+      if (autoStart) { poster.click(); }
     } else { tapped(); }
     var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(requestYT, { timeout: 4000 }); };
     if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later); }
@@ -655,11 +730,6 @@
       });
       bridge.time = function () { return adapter.currentTime; };
       bridge.seek = function (to) { if (yp && yp.seekTo) { yp.seekTo(Math.max(0, to), true); if (yp.playVideo) { yp.playVideo(); } } };
-      control = {
-        seek: function (d) { if (yp && yp.seekTo) { yp.seekTo(Math.max(0, adapter.currentTime + d), true); } },
-        rate: function () { return yp && yp.getPlaybackRate ? yp.getPlaybackRate() : 1; },
-        setRate: function (r) { if (yp && yp.setPlaybackRate) { yp.setPlaybackRate(r); } },
-      };
       var frame = mount.querySelector('iframe');
       if (frame) { frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); frame.setAttribute('title', document.title); }
       if (player.trackable) {
@@ -670,24 +740,6 @@
     });
   }
 
-  /*
-   * Big, simple playback buttons under the player (−10 s, speed, +10 s), for
-   * both our own player and YouTube's. Full screen turns the phone sideways.
-   */
-  var control = null;
-  var speeds = [1, 1.25, 1.5, 0.75];
-  if (playerEl) {
-    playerEl.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-seek],[data-speed]') : null;
-      if (!b || !control) { return; }
-      if (b.hasAttribute('data-seek')) { control.seek(parseInt(b.dataset.seek, 10)); }
-      else {
-        var next = speeds[(speeds.indexOf(control.rate()) + 1) % speeds.length];
-        control.setRate(next);
-        b.textContent = String(next).replace(/^1$/, '1') + '×';
-      }
-    });
-  }
   // Full screen turns the phone to fit the video: sideways for wide videos,
   // upright for upright (phone-shot) videos.
   var lockLandscape = function () {
@@ -701,26 +753,6 @@
     } catch (err) { /* not supported */ }
     if (playerEl) { playerEl.classList.toggle('is-full', !!fs); }
   };
-  // The big full-screen button under the video. The whole frame goes full
-  // screen, so captions and the name watermark stay. iPhones only allow the
-  // video itself, so there the phone's own player is used.
-  if (playerEl) {
-    var fsBtn = playerEl.querySelector('[data-fs]');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', function () {
-        var frame = playerEl.querySelector('.nba-player-frame');
-        var fs = document.fullscreenElement || document.webkitFullscreenElement;
-        if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-        var req = frame && (frame.requestFullscreen || frame.webkitRequestFullscreen);
-        if (req) {
-          var pr = req.call(frame);
-          if (pr && pr.catch) { pr.catch(function () { if (media && media.webkitEnterFullscreen) { media.webkitEnterFullscreen(); } }); }
-        } else if (media && media.webkitEnterFullscreen) {
-          media.webkitEnterFullscreen();
-        }
-      });
-    }
-  }
   document.addEventListener('fullscreenchange', lockLandscape);
   document.addEventListener('webkitfullscreenchange', lockLandscape);
 
@@ -741,11 +773,6 @@
         if (watch) { watch.classList.toggle('is-portrait', media.videoHeight > media.videoWidth); }
       }
     });
-    control = {
-      seek: function (d) { var to = Math.max(0, (media.currentTime || 0) + d); if (isFinite(media.duration)) { to = Math.min(media.duration - 0.5, to); } media.currentTime = to; },
-      rate: function () { return media.playbackRate || 1; },
-      setRate: function (r) { media.playbackRate = r; },
-    };
 
     var attach = function () {
       if (player.kind === 'hls') {
@@ -785,7 +812,7 @@
     var frameEl = playerEl.querySelector('.nba-player-frame') || playerEl;
     ['pointerdown', 'touchstart', 'keydown', 'focusin'].forEach(function (type) { frameEl.addEventListener(type, attachOnce, { passive: true, once: true }); });
     var soon = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(attachOnce, { timeout: 2500 }); };
-    if (player.kind !== 'hls' || player.resume > 5) { attachOnce(); } else if (document.readyState === 'complete') { soon(); } else { window.addEventListener('load', soon); }
+    if (player.kind !== 'hls' || player.resume > 5 || autoStart) { attachOnce(); } else if (document.readyState === 'complete') { soon(); } else { window.addEventListener('load', soon); }
 
     attachOnce().then(function () {
       if (player.resume > 5) {
@@ -795,7 +822,25 @@
         };
         media.addEventListener('loadedmetadata', resumeOnce);
       }
+      if (autoStart) {
+        var pr = media.play();
+        if (pr && pr.catch) { pr.catch(function () { offerTapToPlay(); }); }
+      }
     });
+
+    // Browsers may block sound that starts without a tap: show one big button.
+    var offerTapToPlay = function () {
+      var host = playerEl.querySelector('.nba-player-frame') || playerEl.querySelector('.nba-audio');
+      if (!host || host.querySelector('.nba-tapplay')) { return; }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nba-tapplay';
+      b.innerHTML = '<span aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+      b.appendChild(document.createTextNode(t('tapToPlay')));
+      b.addEventListener('click', function () { b.remove(); var p2 = media.play(); if (p2 && p2.catch) { p2.catch(function () {}); } });
+      media.addEventListener('play', function () { b.remove(); }, { once: true });
+      host.appendChild(b);
+    };
 
     if (player.trackable) {
       tracker = createTracker(media, lessonId, function (result) {

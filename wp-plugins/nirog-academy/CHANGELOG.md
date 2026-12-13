@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0 — 2026-12-13
+
+- **Up next countdown.** A programme can start the next lesson on its own when a video or audio ends (Programme → Settings → *When a video or audio ends*: stay, or 5, 8, 10 or 15 seconds). A ring counts down with the next lesson's name, **Play now** and **Stay here**; the countdown waits while the phone screen is off.
+- **The video's own controls only.** The extra row under the video (−10 s, speed, +10 s, CC, full screen) is gone; the same things are in the video's own controls, as on any video site.
+- **Captions start off.** Participants turn them on with CC in the video's controls; *Read in* still picks English or हिन्दी.
+- **Text under the video.** A lesson's description, precautions (gold box) and sources now sit right below the video, above the transcript. In Course Studio the field is called *About this lesson, precautions and sources*.
+- **Day headings.** When several lessons open on the same day, the week list groups them under *Day 1*, *Day 2*, … and numbers them within the day.
+- The lesson breadcrumb no longer repeats "Week 1 · Week 1" when a week has no name of its own.
+
 ## 1.11.1 — 2026-12-07
 
 - Staff role names are brought up to date on sites first installed under the old name, so **Users → Role** shows Course Manager, Course Coach and Course Participant (not "Academy …").

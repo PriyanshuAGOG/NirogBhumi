@@ -120,6 +120,11 @@ final class Router {
         'completed' => __('Completed', 'nirog-academy'),
         'stopped' => __('Playback stopped because this account started playing somewhere else.', 'nirog-academy'),
         'expired' => __('This page has been open a long time. Reload to continue watching.', 'nirog-academy'),
+        'upNext' => __('Up next', 'nirog-academy'),
+        'startsIn' => __('Starts in %d seconds', 'nirog-academy'),
+        'playNow' => __('Play now', 'nirog-academy'),
+        'stayHere' => __('Stay here', 'nirog-academy'),
+        'tapToPlay' => __('Tap to play', 'nirog-academy'),
         'error' => __('Something went wrong. Check your connection and try again.', 'nirog-academy'),
         'notWatched' => __('Watch the lesson to the end to complete it.', 'nirog-academy'),
         'notRead' => __('Read the booklet to the last page to complete it.', 'nirog-academy'),
@@ -519,7 +524,24 @@ final class Router {
         'cover' => (string) wp_get_attachment_image_url((int) get_post_meta($lesson->ID, '_nba_cover_id', true), 'medium'),
       ];
     }
+    // Countdown to the next lesson when a video or audio ends (programme setting).
+    $autonext = null;
+    $wait = (int) get_post_meta($programme_id, '_nba_autonext', true);
+    if ($wait > 0 && $next) {
+      $check = nba()->gate->check_lesson($user_id, $next);
+      // A sequential programme opens the next lesson once this one counts as watched.
+      if ($check->allowed || $check->code === 'sequence') {
+        $next_type = (string) get_post_meta($next, '_nba_type', true) ?: 'video';
+        $autonext = [
+          'seconds' => $wait,
+          'url' => add_query_arg('play', '1', self::lesson_url($next, false)) . ($next_type === 'booklet' ? '#read' : ''),
+          'title' => I18n::field($next, 'title'),
+          'open' => $check->allowed,
+        ];
+      }
+    }
     View::page('lesson', [
+      'autonext' => $autonext,
       'lesson' => $lesson,
       'type' => $type,
       'booklet' => $booklet,
