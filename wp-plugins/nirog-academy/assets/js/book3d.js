@@ -28,7 +28,7 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 /* ------------------------------------------------------------------ sound */
 
 class Paper {
-  constructor() { this.ctx = null; this.noise = null; this.on = true; }
+  constructor() { this.ctx = null; this.noise = null; this.on = true; this.sample = null; this.loading = false; }
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -41,6 +41,7 @@ class Paper {
       for (let i = 0; i < len; i++) { d[i] = Math.random() * 2 - 1; } // plain white noise: paper is airy, not rumbly
     }
     if (this.ctx.state === 'suspended') { this.ctx.resume().catch(() => {}); }
+    this.load();
     return this.ctx;
   }
   burst({ dur, freq, q, gain, attack, type = 'bandpass', sweep = 1, delay = 0 }) {
@@ -62,36 +63,50 @@ class Paper {
     src.start(t0, Math.random() * 0.3);
     src.stop(t0 + dur + 0.05);
   }
-  /** A real page turn: one soft "fff" of paper-band noise that rises quickly and fades, with small crinkles in it. */
+  /** Loads the recorded page turn once; until it arrives (or if it cannot load) the soft generated sound is used. */
+  load() {
+    if (this.sample || this.loading || !this.ctx) { return; }
+    this.loading = true;
+    fetch(new URL('../audio/page-turn.mp3', import.meta.url))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no)))
+      .then((buf) => { this.sample = buf; })
+      .catch(() => {});
+  }
+  /** A real recorded page turn (CC0, see assets/audio/CREDITS.txt), slightly varied each time. */
   turn(strength = 1) {
     const ctx = this.ensure();
     if (!ctx || !this.on) { return; }
     const s = clamp(strength, 0.3, 1.2);
+    if (this.sample) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.sample;
+      src.playbackRate.value = 0.94 + Math.random() * 0.14;
+      const g = ctx.createGain();
+      g.gain.value = 0.55 * s * (0.85 + Math.random() * 0.3);
+      src.connect(g).connect(ctx.destination);
+      src.start();
+      return;
+    }
+    // Fallback while the recording loads: one soft paper "fff".
     const t0 = ctx.currentTime;
-    const dur = 0.26 + Math.random() * 0.06;
+    const dur = 0.28;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
-    bp.frequency.setValueAtTime(3600, t0);
-    bp.frequency.exponentialRampToValueAtTime(2000, t0 + dur);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+    bp.frequency.setValueAtTime(3200, t0);
+    bp.frequency.exponentialRampToValueAtTime(1800, t0 + dur);
     const g = ctx.createGain();
-    const peak = 0.11 * s;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(peak * 0.5, t0 + 0.025);
-    // Little crinkles: the level wobbles unevenly on the way up and down.
-    for (let t = 0.05; t < dur - 0.06; t += 0.03 + Math.random() * 0.025) {
-      const shape = Math.sin((Math.PI * t) / dur);
-      g.gain.linearRampToValueAtTime(peak * (0.45 + 0.55 * shape) * (0.55 + Math.random() * 0.45), t0 + t);
-    }
+    g.gain.exponentialRampToValueAtTime(0.09 * s, t0 + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(hp).connect(bp).connect(lp).connect(g).connect(ctx.destination);
+    src.connect(bp).connect(g).connect(ctx.destination);
     src.start(t0, Math.random() * 0.3);
     src.stop(t0 + dur + 0.05);
   }
   /** The page settling on the others: a tiny dry tap. */
   flop(strength = 1) {
+    if (this.sample) { return; }
     this.burst({ dur: 0.07, freq: 700, q: 0.8, gain: 0.04 * clamp(strength, 0.3, 1), attack: 0.003, type: 'lowpass', sweep: 0.6 });
   }
   /** Very light tick: page lifted at the edge, or the camera moving to the other page. */
