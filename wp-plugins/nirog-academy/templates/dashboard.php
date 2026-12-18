@@ -58,6 +58,18 @@ $type_label = View::type_labels();
       <p class="nba-lead"><?php esc_html_e('When you join a programme, your lessons, booklets and live sessions will appear here.', 'nirog-academy'); ?></p>
       <p><a class="nba-btn" href="<?php echo esc_url((string) apply_filters('nba_programmes_page_url', home_url('/programmes/'))); ?>"><?php esc_html_e('See our programmes', 'nirog-academy'); ?></a></p>
     </section>
+    <?php if (!empty($open_courses)) : ?>
+      <section class="nba-open-courses">
+        <h2 class="nba-title"><?php esc_html_e('Open to everyone', 'nirog-academy'); ?></h2>
+        <?php foreach ($open_courses as $oc) : ?>
+          <a class="nba-checkin-card" href="<?php echo esc_url($oc['url']); ?>">
+            <span><strong><?php echo esc_html($oc['title']); ?></strong>
+              <?php if ($oc['summary'] !== '') : ?><span class="nba-meta"><?php echo esc_html($oc['summary']); ?></span><?php endif; ?></span>
+            <span class="nba-btn"><?php esc_html_e('Start', 'nirog-academy'); ?></span>
+          </a>
+        <?php endforeach; ?>
+      </section>
+    <?php endif; ?>
   <?php else :
     $waiting = $enrollment->status === 'pending' || (empty($enrollment->staff_view) && Time::ts($enrollment->starts_at) > time());
     $cover = $programme_id ? (string) get_the_post_thumbnail_url($programme_id, 'large') : '';
@@ -234,5 +246,16 @@ $type_label = View::type_labels();
         </section>
       </div>
     </div>
+    <?php if (!empty($open_courses)) : ?>
+      <section class="nba-open-courses">
+        <h2 class="nba-title"><?php esc_html_e('Open to everyone', 'nirog-academy'); ?></h2>
+        <?php foreach ($open_courses as $oc) : ?>
+          <a class="nba-checkin-card" href="<?php echo esc_url($oc['url']); ?>">
+            <span><strong><?php echo esc_html($oc['title']); ?></strong></span>
+            <span class="nba-btn"><?php esc_html_e('Start', 'nirog-academy'); ?></span>
+          </a>
+        <?php endforeach; ?>
+      </section>
+    <?php endif; ?>
   <?php endif; ?>
 </div>

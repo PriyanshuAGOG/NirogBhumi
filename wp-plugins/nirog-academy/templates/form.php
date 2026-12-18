@@ -26,7 +26,7 @@ $rate_words = [1 => __('Not good', 'nirog-academy'), 2 => __('Could be better', 
   </header>
 
   <?php if (!$open) : ?>
-    <p class="nba-flash"><?php echo $form['opens'] === 'day'
+    <p class="nba-flash"><?php echo in_array($form['opens'], ['day', 'now'], true)
       ? esc_html__('This check-in opens later in the week.', 'nirog-academy')
       : esc_html__('This check-in opens when you finish this week\'s lessons.', 'nirog-academy'); ?></p>
   <?php else : ?>

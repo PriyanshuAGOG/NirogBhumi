@@ -18,6 +18,7 @@ Open **Programmes → the programme → Check-ins**.
 1. Press **+ Add a check-in** under a week. It starts with suggested questions in English and Hindi. Change, remove or add questions.
 2. Choose **when it opens**:
    - **After the week's lessons**: when a person has finished every lesson of that week. You can add "at the latest on day …" so people who skip a lesson still get it.
+   - **Open now**: open for everyone enrolled at once, whatever they have finished. Use it to run a check-in on your own timing. People who have not answered are notified. In the list of check-ins there is also a quick **Open now / Close early access** button, so you can switch it on or off without opening the form.
    - **On a day**: on a set day after each person's start (for example day 6 for the end of week 1), for everyone.
 3. Press **Save**. Use **See it as participants do ↗** to check it on your phone.
 4. **Copy to every week without a check-in** makes a copy for each week. Then change each week's copy as you like.

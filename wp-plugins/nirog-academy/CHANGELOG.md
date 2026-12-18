@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0 — 2026-12-18
+
+- **Open to everyone.** In Course Studio → a programme → Settings, tick *Open to everyone*. Any logged-in person then sees the programme under *Open to everyone* on their Today page and is enrolled automatically the first time they open it, with progress, opening days, check-ins and the access length working as usual. No purchase or manual enrolment is needed. Visitors who are not logged in still have to log in (progress and the one-device rule need an account). Untick it to stop new people joining; people already in keep their access. Import files accept `"open_access": true`. Use Self-paced or All at once for open programmes.
+- **Check-ins can be opened by you at any time.** Each check-in now has an **Open now** choice (besides *After the week's lessons* and *On a day*), and a quick button on every check-in in the list to open it for everyone enrolled, or to close that early access again. People who have not answered are notified. Import files accept `"opens": "now"`.
+- **A softer page-turn sound** in the booklet: a light lift, a quick paper rustle as the page swings, and a dry soft landing.
+
 ## 1.15.1 — 2026-12-18
 
 - **Work on many lessons at once in a programme.** In Course Studio → a programme → Weeks (and Bonus), every item has a tick box, and each week, *Not in a week* and the Bonus list have a box to tick all of their items. Shift-click ticks a range. A bar at the bottom of the screen then offers **Move to…** a week, **Publish**, **Make draft** and **Delete** for all ticked items in one go.

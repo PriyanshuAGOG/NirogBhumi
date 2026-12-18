@@ -743,6 +743,32 @@ update_post_meta($p15, '_nba_day_zero', '0');
 $check('day 0: switching it off counts from Day 1', NirogBhumi\Academy\Studio\Studio::programme($p15)['day_zero'] === false);
 wp_delete_post($p15, true);
 
+// ---- 1.16: open to everyone, and check-ins opened by staff.
+$po = wp_insert_post(['post_type' => 'nba_programme', 'post_status' => 'publish', 'post_title' => 'Open test']);
+$uo = wp_create_user('opener' . wp_rand(), 'Pw-' . wp_rand(), 'opener' . wp_rand() . '@example.com');
+nba()->devices->forget();
+nba()->devices->verify($uo);
+$check('open: not enrolled by default', !nba()->gate->check_programme($uo, $po)->allowed && !nba()->enrollments->current($uo, $po));
+update_post_meta($po, '_nba_open_access', '1');
+$check('open: Studio reads the setting', NirogBhumi\Academy\Studio\Studio::programme($po)['open_access'] === true);
+$ro = nba()->gate->check_programme($uo, $po);
+$eo = nba()->enrollments->current($uo, $po);
+$check('open: a logged-in person is enrolled on first use', $ro->allowed && $eo && $eo->source === 'open', json_encode($ro));
+$check('open: logged-out visitors still need to log in', nba()->gate->check_programme(0, $po)->code === 'login');
+$ocm = new ReflectionMethod(NirogBhumi\Academy\Frontend\Router::class, 'open_courses');
+$ocm->setAccessible(true);
+$check('open: listed until joined, then not', count($ocm->invoke(null, 1, [])) >= 1 && !in_array($po, array_map(static fn($c) => $c['url'], $ocm->invoke(null, $uo, [$eo])), true));
+$f16 = wp_insert_post(['post_type' => NirogBhumi\Academy\Feedback\Forms::POST_TYPE, 'post_status' => 'publish', 'post_title' => 'Open now check-in']);
+update_post_meta($f16, '_nba_programme_id', $po);
+update_post_meta($f16, '_nba_opens', 'week_done');
+update_post_meta($f16, '_nba_questions', NirogBhumi\Academy\Feedback\Forms::clean_questions([['type' => 'text', 'text' => 'How are you?']]));
+$check('check-in: closed until the week is done', !NirogBhumi\Academy\Feedback\Forms::is_open(NirogBhumi\Academy\Feedback\Forms::get($f16), $uo));
+update_post_meta($f16, '_nba_opens', 'now');
+$check('check-in: "now" opens it without finishing anything', NirogBhumi\Academy\Feedback\Forms::is_open(NirogBhumi\Academy\Feedback\Forms::get($f16), $uo));
+$check('check-in: unknown modes fall back to after-the-week', NirogBhumi\Academy\Feedback\Forms::opens_mode('zzz') === 'week_done' && NirogBhumi\Academy\Feedback\Forms::opens_mode('now') === 'now');
+wp_delete_post($f16, true);
+wp_delete_post($po, true);
+
 $failed = count(array_filter($results, static fn($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " checks passed\n";
 if ($failed && defined('WP_CLI')) {

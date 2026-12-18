@@ -50,6 +50,7 @@ final class Studio {
     'sequential' => '_nba_sequential',
     'autonext' => '_nba_autonext',
     'day_zero' => '_nba_day_zero',
+    'open_access' => '_nba_open_access',
     'cohort_assignment' => '_nba_cohort_assignment',
     'element' => '_nba_element',
     'ack' => '_nba_ack_text',
@@ -108,6 +109,7 @@ final class Studio {
     $data['sequential'] = $data['sequential'] === '1';
     $data['autonext'] = (int) $data['autonext'];
     $data['day_zero'] = $data['day_zero'] !== '0'; // Day 0 unless switched off
+    $data['open_access'] = $data['open_access'] === '1';
     $data['description'] = $p->post_content;
     $data['slug'] = $p->post_name;
     $data['view_url'] = $p->post_status === 'publish' && $p->post_name ? Router::programme_url($id) : '';
@@ -339,7 +341,7 @@ final class Studio {
         'drip' => in_array($v, ['none', 'enrollment', 'cohort'], true) ? $v : 'enrollment',
         'cohort_assignment' => $v === 'manual' ? 'manual' : 'auto',
         'element' => in_array($v, ['earth', 'water', 'fire', 'air', 'space'], true) ? $v : 'earth',
-        'sequential', 'day_zero' => $v ? '1' : '0',
+        'sequential', 'day_zero', 'open_access' => $v ? '1' : '0',
         'autonext' => (string) max(0, min(30, (int) $v)),
         'ack', 'ack_hi' => wp_kses_post((string) $v),
         'title_hi' => sanitize_text_field((string) $v),

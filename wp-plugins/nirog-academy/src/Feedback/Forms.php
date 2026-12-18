@@ -25,6 +25,21 @@ final class Forms {
     });
     add_action('nba_lesson_completed', [self::class, 'on_lesson_completed'], 20, 3);
     add_action('nba_daily', [self::class, 'notify_due']);
+    add_action('nba_form_open_now', [self::class, 'notify_open_now']);
+  }
+
+  /** A form was switched to "open now": a notification for everyone enrolled who has not answered. */
+  public static function notify_open_now(int $form_id): void {
+    $f = self::get($form_id);
+    if (!$f || $f['opens'] !== 'now' || $f['status'] !== 'publish') {
+      return;
+    }
+    foreach (nba()->enrollments->all_active($f['programme']) as $e) {
+      $uid = (int) $e->user_id;
+      if (self::is_open($f, $uid) && !self::response($f['id'], $uid)) {
+        self::notify($f, $uid);
+      }
+    }
   }
 
   public static function table(): string {
@@ -67,12 +82,17 @@ final class Forms {
       'intro_hi' => (string) get_post_meta($p->ID, '_nba_intro_hi', true),
       'programme' => (int) get_post_meta($p->ID, '_nba_programme_id', true),
       'week' => (int) get_post_meta($p->ID, '_nba_module_id', true),
-      'opens' => get_post_meta($p->ID, '_nba_opens', true) === 'day' ? 'day' : 'week_done',
+      'opens' => self::opens_mode((string) get_post_meta($p->ID, '_nba_opens', true)),
       'day' => (int) get_post_meta($p->ID, '_nba_open_day', true),
       'status' => $p->post_status,
       'order' => (int) $p->menu_order,
       'questions' => is_array($q) ? $q : [],
     ];
+  }
+
+  /** week_done (after the week's lessons), day (on a day) or now (open for everyone, switched by staff). */
+  public static function opens_mode(string $v): string {
+    return in_array($v, ['day', 'now'], true) ? $v : 'week_done';
   }
 
   public static function save(int $programme_id, array $data, int $id = 0): int|\WP_Error {
@@ -102,7 +122,13 @@ final class Forms {
     $week = (int) ($data['week'] ?? 0);
     update_post_meta($id, '_nba_programme_id', $programme_id);
     update_post_meta($id, '_nba_module_id', $week && (int) get_post_meta($week, '_nba_programme_id', true) === $programme_id ? $week : 0);
-    update_post_meta($id, '_nba_opens', ($data['opens'] ?? '') === 'day' ? 'day' : 'week_done');
+    $was = self::opens_mode((string) get_post_meta($id, '_nba_opens', true));
+    $mode = self::opens_mode((string) ($data['opens'] ?? ''));
+    update_post_meta($id, '_nba_opens', $mode);
+    // Switched to "open now": tell everyone soon (not inside this request).
+    if ($mode === 'now' && $was !== 'now' && ($post['post_status'] ?? '') === 'publish') {
+      wp_schedule_single_event(time() + 20, 'nba_form_open_now', [$id]);
+    }
     update_post_meta($id, '_nba_open_day', max(0, min(3650, (int) ($data['day'] ?? 0))));
     update_post_meta($id, '_nba_title_hi', sanitize_text_field((string) ($data['title_hi'] ?? '')));
     update_post_meta($id, '_nba_intro', sanitize_textarea_field((string) ($data['intro'] ?? '')));
@@ -198,6 +224,10 @@ final class Forms {
     $enrollment = nba()->enrollments->current($user_id, $form['programme']);
     if (!$enrollment || !in_array($enrollment->status, ['active', 'paused'], true)) {
       return false;
+    }
+    // Opened by staff: open for everyone enrolled, whatever they have finished.
+    if ($form['opens'] === 'now') {
+      return true;
     }
     $base = nba()->enrollments->drip_base($enrollment);
     $day_reached = $base === null || Time::ts(Time::local_day_start_after($base, $form['day'])) <= time();

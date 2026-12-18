@@ -62,15 +62,24 @@ class Paper {
     src.start(t0, Math.random() * 0.3);
     src.stop(t0 + dur + 0.05);
   }
-  /** A page sweeping over: soft swish with a little crinkle. */
+  /** A page flipping: a crisp lift, a quick fibrous rustle as it swings, then a soft landing. */
   turn(strength = 1) {
     const s = clamp(strength, 0.3, 1.2);
-    this.burst({ dur: 0.34 + Math.random() * 0.12, freq: 2200 + Math.random() * 1400, q: 0.6, gain: 0.16 * s, attack: 0.05, sweep: 0.45 });
-    this.burst({ dur: 0.12, freq: 5200 + Math.random() * 1500, q: 1.2, gain: 0.05 * s, attack: 0.01, type: 'highpass', delay: 0.02 });
+    // The lift: a short papery snap.
+    this.burst({ dur: 0.05, freq: 6200 + Math.random() * 1200, q: 0.9, gain: 0.07 * s, attack: 0.004, type: 'highpass' });
+    // The swing: a few uneven rustles, like fibres sliding past each other.
+    const n = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      this.burst({ dur: 0.07 + Math.random() * 0.05, freq: 3000 + Math.random() * 2600, q: 1.1 + Math.random(), gain: (0.05 + Math.random() * 0.04) * s, attack: 0.012, sweep: 0.6, delay: 0.03 + i * (0.06 + Math.random() * 0.03) });
+    }
+    // The body of the air under the page.
+    this.burst({ dur: 0.3, freq: 1500 + Math.random() * 500, q: 0.5, gain: 0.05 * s, attack: 0.08, sweep: 0.5, delay: 0.04 });
   }
-  /** The page landing on the others. */
+  /** The page landing on the others: a soft, dry pat. */
   flop(strength = 1) {
-    this.burst({ dur: 0.16, freq: 520 + Math.random() * 160, q: 0.8, gain: 0.12 * clamp(strength, 0.3, 1), attack: 0.008, type: 'lowpass', sweep: 0.6 });
+    const s = clamp(strength, 0.3, 1);
+    this.burst({ dur: 0.1, freq: 380 + Math.random() * 100, q: 0.7, gain: 0.1 * s, attack: 0.004, type: 'lowpass', sweep: 0.5 });
+    this.burst({ dur: 0.04, freq: 4200, q: 1, gain: 0.03 * s, attack: 0.002, type: 'highpass' });
   }
   /** Very light tick: page lifted at the edge, or the camera moving to the other page. */
   tick() { this.burst({ dur: 0.07, freq: 3800, q: 2, gain: 0.03, attack: 0.004 }); }

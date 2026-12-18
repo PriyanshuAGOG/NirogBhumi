@@ -602,3 +602,6 @@ body.nba-studio-screen #wpfooter { display: none; }
 .st-pickall input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
 .st-pickbar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 9990; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 12px; background: #eef3e6; border: 1px solid #d6e0c8; box-shadow: 0 10px 30px rgba(30, 40, 30, .18); }
 .st-pickbar select { min-height: 34px; border-radius: 999px; padding: 0 12px; max-width: 260px; }
+.st-choice-cards.st-choice-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 12px; }
+.st-choice-3 .st-choice strong { font-size: 16px; }
+@media (max-width: 760px) { .st-choice-cards.st-choice-3 { grid-template-columns: 1fr; } }

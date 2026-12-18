@@ -88,6 +88,9 @@ final class Gate {
       return AccessResult::deny('launch', __('Only free preview lessons are open right now. Full access starts soon.', 'nirog-academy'));
     }
 
+    // A programme open to everyone enrolls a logged-in person the first time they use it.
+    $this->join_if_open($user_id, $programme_id);
+
     // 4–5. Enrollment and access window.
     $enrollment = nba()->enrollments->current($user_id, $programme_id);
     if (!$enrollment) {
@@ -137,6 +140,30 @@ final class Gate {
     return AccessResult::allow($programme_id, $enrollment);
   }
 
+  /** Is this programme open to every logged-in person, without buying or being enrolled? */
+  public static function is_open_to_all(int $programme_id): bool {
+    return get_post_meta($programme_id, '_nba_open_access', true) === '1';
+  }
+
+  /**
+   * Programmes open to everyone enroll a person on first use, so progress,
+   * opening days, check-ins and the access period all work as usual. A person
+   * whose access was closed by staff, or paused, is not enrolled again.
+   */
+  private function join_if_open(int $user_id, int $programme_id): void {
+    if (!$user_id || !self::is_open_to_all($programme_id)) {
+      return;
+    }
+    $existing = nba()->enrollments->current($user_id, $programme_id);
+    if ($existing && in_array($existing->status, ['active', 'paused', 'pending', 'revoked'], true)) {
+      return;
+    }
+    if ($existing && $existing->status === 'expired') {
+      return; // Their period has ended; staff can extend it.
+    }
+    nba()->enrollments->create(['user_id' => $user_id, 'programme_id' => $programme_id, 'source' => 'open', 'note' => 'Joined an open programme.']);
+  }
+
   /**
    * When a lesson opens for this enrollment, in UTC. Null = already open.
    */
@@ -172,6 +199,7 @@ final class Gate {
     if (\NirogBhumi\Academy\Frontend\Router::is_locked_for($user_id)) {
       return AccessResult::deny('launch', __('Your courses open soon. We will email you when they are ready.', 'nirog-academy'));
     }
+    $this->join_if_open($user_id, $programme_id);
     $enrollment = nba()->enrollments->current($user_id, $programme_id);
     if (!$enrollment || !in_array($enrollment->status, ['active', 'paused', 'pending'], true) || ($enrollment->status === 'active' && !nba()->enrollments->is_open($enrollment))) {
       return AccessResult::deny('enrollment', __('You have not joined this programme yet.', 'nirog-academy'), ['programme_id' => $programme_id]);

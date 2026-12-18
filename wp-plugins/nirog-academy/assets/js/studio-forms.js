@@ -32,6 +32,7 @@
   }
 
   function opensText(f, weekName) {
+    if (f.opens === 'now') { return 'Open now for everyone'; }
     if (f.opens === 'day') { return 'Opens on day ' + f.day; }
     return 'Opens after ' + (weekName || 'the week') + '’s lessons' + (f.day ? ' (at the latest on day ' + f.day + ')' : '');
   }
@@ -110,13 +111,15 @@
           ${props.prog.weeks.map(function (w, i) { return html`<option key=${w.id} value=${w.id}>Week ${i + 1}${w.title ? ' · ' + w.title : ''}</option>`; })}
         </select>`)}
       </div>
-      <div className="st-choice-cards st-choice-2" role="radiogroup" aria-label="When it opens">
-        <button type="button" role="radio" aria-checked=${f.opens !== 'day'} className=${'st-choice' + (f.opens !== 'day' ? ' is-on' : '')} onClick=${function () { set('opens', 'week_done'); }}>
+      <div className="st-choice-cards st-choice-3" role="radiogroup" aria-label="When it opens">
+        <button type="button" role="radio" aria-checked=${f.opens === 'now'} className=${'st-choice' + (f.opens === 'now' ? ' is-on' : '')} onClick=${function () { set('opens', 'now'); }}>
+          <strong>Open now</strong><span>Open for everyone enrolled, whatever they have finished. Switch it back any time.</span></button>
+        <button type="button" role="radio" aria-checked=${f.opens === 'week_done'} className=${'st-choice' + (f.opens === 'week_done' ? ' is-on' : '')} onClick=${function () { set('opens', 'week_done'); }}>
           <strong>After the week's lessons</strong><span>Opens when a person has finished every lesson of the week${f.week ? '' : ' (of the programme)'}.</span></button>
         <button type="button" role="radio" aria-checked=${f.opens === 'day'} className=${'st-choice' + (f.opens === 'day' ? ' is-on' : '')} onClick=${function () { set('opens', 'day'); }}>
           <strong>On a day</strong><span>Opens on a set day after each person starts, for everyone.</span></button>
       </div>
-      ${h(Field, { label: f.opens === 'day' ? 'Day' : 'Open at the latest on day (optional)', help: f.opens === 'day' ? 'Day 6 = six days after the start.' : 'Leave 0 to wait for the lessons to be finished.' }, html`<input type="number" min="0" value=${f.day} onChange=${function (e) { set('day', parseInt(e.target.value || '0', 10)); }} />`)}
+      ${f.opens === 'now' ? null : h(Field, { label: f.opens === 'day' ? 'Day' : 'Open at the latest on day (optional)', help: f.opens === 'day' ? 'Day 6 = six days after the start.' : 'Leave 0 to wait for the lessons to be finished.' }, html`<input type="number" min="0" value=${f.day} onChange=${function (e) { set('day', parseInt(e.target.value || '0', 10)); }} />`)}
       ${h(Field, { label: 'A line above the questions (optional)', wide: true }, html`<textarea rows="2" value=${f.intro} onChange=${function (e) { set('intro', e.target.value); }}></textarea>`)}
       <details className="st-more"><summary>Title and intro in Hindi ${f.title_hi ? '✓' : ''}</summary>
         ${h(Field, { label: 'Title in Hindi', wide: true }, html`<input lang="hi" value=${f.title_hi} onChange=${function (e) { set('title_hi', e.target.value); }} />`)}
@@ -196,6 +199,12 @@
               <div><strong>${f.title}</strong> ${f.status === 'draft' ? html`<span className="st-tag">Draft</span>` : null}
                 <span className="st-muted">${f.questions.length} questions · ${opensText(f, 'this week')} · ${f.responses} answered</span></div>
               <div className="st-row-actions">
+                <button type="button" className=${'st-btn ' + (f.opens === 'now' ? 'st-btn-quiet' : '')} title=${f.opens === 'now' ? 'Go back to opening after the lessons or on the day you set' : 'Open this check-in for everyone enrolled right now'}
+                  onClick=${function () {
+                    var now = f.opens !== 'now';
+                    if (now && !window.confirm('Open "' + f.title + '" for everyone enrolled now? They will get a notification.')) { return; }
+                    api('forms/' + f.id, { method: 'POST', body: Object.assign({}, f, { opens: now ? 'now' : (f.day ? 'day' : 'week_done') }) }).then(function (r) { setList(r.forms); });
+                  }}>${f.opens === 'now' ? 'Close early access' : 'Open now'}</button>
                 <button type="button" className="st-btn st-btn-quiet" onClick=${function () { setResults(f.id); }}>Answers</button>
                 <button type="button" className="st-btn st-btn-quiet" onClick=${function () { setEditing(f); }}>Edit</button>
               </div>

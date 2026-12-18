@@ -405,6 +405,19 @@ final class Router {
     return $weeks;
   }
 
+  /** Programmes open to everyone that this person has not joined yet. @return array<int, array{title:string, summary:string, url:string}> */
+  private static function open_courses(int $user_id, array $enrollments): array {
+    $joined = array_map(static fn($e) => (int) $e->programme_id, $enrollments);
+    $out = [];
+    foreach (get_posts(['post_type' => PostTypes::PROGRAMME, 'post_status' => 'publish', 'numberposts' => 50, 'meta_key' => '_nba_open_access', 'meta_value' => '1', 'fields' => 'ids']) as $pid) {
+      if (in_array((int) $pid, $joined, true)) {
+        continue;
+      }
+      $out[] = ['title' => I18n::field((int) $pid, 'title'), 'summary' => (string) I18n::field((int) $pid, 'summary'), 'url' => self::programme_url((int) $pid)];
+    }
+    return $out;
+  }
+
   private static function dashboard(int $user_id): never {
     $enrollments = self::visible_enrollments($user_id);
     $primary = $enrollments[0] ?? null;
@@ -423,6 +436,7 @@ final class Router {
       'booklet' => 0,
       'next_live' => null,
       'announcement' => null,
+      'open_courses' => self::open_courses($user_id, $enrollments),
     ];
 
     if ($primary) {
