@@ -110,6 +110,7 @@ final class Studio {
     $data['autonext'] = (int) $data['autonext'];
     $data['day_zero'] = $data['day_zero'] !== '0'; // Day 0 unless switched off
     $data['open_access'] = $data['open_access'] === '1';
+    $data['join_url'] = \NirogBhumi\Academy\Frontend\OpenJoin::url($id);
     $data['description'] = $p->post_content;
     $data['slug'] = $p->post_name;
     $data['view_url'] = $p->post_status === 'publish' && $p->post_name ? Router::programme_url($id) : '';

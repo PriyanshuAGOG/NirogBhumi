@@ -101,6 +101,9 @@ final class Auth {
           'notice' => Actions::flash('notice') ?: (isset($_GET['loggedout']) ? __('You have logged out.', 'nirog-academy') : ''), // phpcs:ignore WordPress.Security.NonceVerification
         ], ['title' => __('Log in', 'nirog-academy'), 'bare' => true]);
 
+      case 'join':
+        OpenJoin::view();
+
       case 'forgot':
         View::page('forgot', ['notice' => Actions::flash('notice'), 'error' => Actions::flash('error')], ['title' => __('Forgot password', 'nirog-academy'), 'bare' => true]);
 
@@ -152,7 +155,7 @@ final class Auth {
    * After any login: carry over the language chosen before logging in, and
    * register this browser if the account has a free device slot.
    */
-  private static function after_login(int $user_id): void {
+  public static function after_login(int $user_id): void {
     $cookie_locale = isset($_COOKIE[I18n::COOKIE]) ? sanitize_text_field(wp_unslash($_COOKIE[I18n::COOKIE])) : '';
     if ($cookie_locale && !get_user_meta($user_id, I18n::USER_META, true)) {
       update_user_meta($user_id, I18n::USER_META, $cookie_locale);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.0 — 2026-12-18
+
+- **Join an open programme with an email code.** For a programme set to *Open to everyone*, Course Studio now shows a **join link** (Programme → Settings). Share it anywhere. A visitor types their name and email, receives a 6-digit code, enters it, and their account is created and they are taken into the programme. No password, no purchase, no manual enrolment. Anyone who follows a lesson or programme link of an open programme while logged out is sent to this page. Codes last 10 minutes, work once, allow 5 tries, and sending is limited per email and per address. People who already have an account get the same code and are logged in. Team (staff) accounts are not allowed to use it and keep using their own login. The one-device rule applies as usual from the first login.
+
 ## 1.16.0 — 2026-12-18
 
 - **Open to everyone.** In Course Studio → a programme → Settings, tick *Open to everyone*. Any logged-in person then sees the programme under *Open to everyone* on their Today page and is enrolled automatically the first time they open it, with progress, opening days, check-ins and the access length working as usual. No purchase or manual enrolment is needed. Visitors who are not logged in still have to log in (progress and the one-device rule need an account). Untick it to stop new people joining; people already in keep their access. Import files accept `"open_access": true`. Use Self-paced or All at once for open programmes.

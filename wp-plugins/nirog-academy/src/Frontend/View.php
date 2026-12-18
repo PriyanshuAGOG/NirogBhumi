@@ -91,7 +91,7 @@ final class View {
    */
   public static function seo(string $view, array $vars, string $description): array {
     $public = ['login', 'help', 'help-article'];
-    $never = ['set-password', 'forgot', 'logout', 'notice', 'device'];
+    $never = ['set-password', 'forgot', 'logout', 'notice', 'device', 'join'];
     $index = in_array($view, $public, true) && !(nba()->settings->get('launch_mode') === 'closed');
     $noindex = in_array($view, $never, true) || (in_array($view, $public, true) && !$index);
     if ($description === '') {

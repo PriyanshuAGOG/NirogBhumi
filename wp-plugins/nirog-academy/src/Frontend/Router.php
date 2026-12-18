@@ -17,8 +17,8 @@ defined('ABSPATH') || exit;
  * templates/. All views are private, uncached and not indexed.
  */
 final class Router {
-  public const VIEWS = ['dashboard', 'login', 'logout', 'set-password', 'forgot', 'device', 'help', 'library', 'bonus', 'resources', 'live', 'profile', 'notifications', 'programme', 'lesson', 'orientation', 'form'];
-  private const PUBLIC_VIEWS = ['login', 'logout', 'set-password', 'forgot', 'help'];
+  public const VIEWS = ['dashboard', 'login', 'logout', 'set-password', 'forgot', 'device', 'help', 'library', 'bonus', 'resources', 'live', 'profile', 'notifications', 'programme', 'lesson', 'orientation', 'form', 'join'];
+  private const PUBLIC_VIEWS = ['login', 'logout', 'set-password', 'forgot', 'help', 'join'];
 
   public static function register(): void {
     add_action('init', [self::class, 'rewrites']);
@@ -58,7 +58,7 @@ final class Router {
   public static function rewrites(): void {
     $s = preg_quote(self::slug(), '#');
     add_rewrite_rule("^$s/?$", 'index.php?nba_view=dashboard', 'top');
-    add_rewrite_rule("^$s/(programme|lesson|help|orientation|live|form)/([^/]+)/?$", 'index.php?nba_view=$matches[1]&nba_slug=$matches[2]', 'top');
+    add_rewrite_rule("^$s/(programme|lesson|help|orientation|live|form|join)/([^/]+)/?$", 'index.php?nba_view=$matches[1]&nba_slug=$matches[2]', 'top');
     add_rewrite_rule("^$s/([a-z-]+)/?$", 'index.php?nba_view=$matches[1]', 'top');
     // Links from before the rename (/academy/...) go to the new address.
     if (self::slug() !== 'academy') {
@@ -212,6 +212,12 @@ final class Router {
     }
 
     if (!$user_id) {
+      // A link to a programme that is open to everyone leads to the email-code join page, not the login.
+      $open = OpenJoin::slug_for_view($view, (string) get_query_var('nba_slug'));
+      if ($open !== '') {
+        wp_safe_redirect(self::url('join/' . $open));
+        exit;
+      }
       wp_safe_redirect(add_query_arg('redirect_to', rawurlencode(self::request_url()), self::url('login')));
       exit;
     }

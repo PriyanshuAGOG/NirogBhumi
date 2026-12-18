@@ -18,7 +18,7 @@ final class Actions {
     if ($action === '' || !isset($_POST['_nbanonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_nbanonce'])), 'nba_' . $action)) {
       self::redirect_with('error', __('This form has expired. Please try again.', 'nirog-academy'), Router::url($view === 'dashboard' ? '' : $view));
     }
-    $public = ['login', 'magic', 'forgot', 'set_password'];
+    $public = ['login', 'magic', 'forgot', 'set_password', 'join_request', 'join_verify'];
     if (!in_array($action, $public, true) && !is_user_logged_in()) {
       wp_safe_redirect(Router::url('login'));
       exit;
@@ -28,6 +28,8 @@ final class Actions {
       'magic' => Auth::handle_magic_request(),
       'forgot' => Auth::handle_forgot(),
       'set_password' => Auth::handle_set_password(),
+      'join_request' => OpenJoin::handle_request(),
+      'join_verify' => OpenJoin::handle_verify(),
       'ack' => self::acknowledge(),
       'device_code' => self::device_code(),
       'device_confirm' => self::device_confirm(),

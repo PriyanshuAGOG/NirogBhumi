@@ -769,6 +769,21 @@ $check('check-in: unknown modes fall back to after-the-week', NirogBhumi\Academy
 wp_delete_post($f16, true);
 wp_delete_post($po, true);
 
+// ---- 1.17: join an open programme with an email code.
+$pj = wp_insert_post(['post_type' => 'nba_programme', 'post_status' => 'publish', 'post_title' => 'Join test', 'post_name' => 'join-test']);
+$oj = NirogBhumi\Academy\Frontend\OpenJoin::class;
+$check('join: a closed programme has no join page', $oj::programme('join-test') === null);
+update_post_meta($pj, '_nba_open_access', '1');
+$check('join: an open programme has a join page', $oj::programme('join-test') instanceof WP_Post);
+$check('join: its link is under /join/', str_contains($oj::url($pj), '/join/join-test'));
+$check('join: Studio gives the link', str_contains((string) NirogBhumi\Academy\Studio\Studio::programme($pj)['join_url'], '/join/join-test'));
+$au = new ReflectionMethod($oj, 'allowed_user'); $au->setAccessible(true);
+$check('join: a new email may use a code', $au->invoke(null, 'brand-new-' . wp_rand() . '@example.com') === true);
+$adm = get_user_by('login', 'admin');
+$check('join: staff may not use a code', !$adm || $au->invoke(null, $adm->user_email) === false);
+$check('join: a programme link of an open programme leads to the join page', $oj::slug_for_view('programme', 'join-test') === 'join-test' && $oj::slug_for_view('programme', 'nope') === '');
+wp_delete_post($pj, true);
+
 $failed = count(array_filter($results, static fn($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " checks passed\n";
 if ($failed && defined('WP_CLI')) {

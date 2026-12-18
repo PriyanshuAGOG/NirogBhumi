@@ -150,7 +150,7 @@ final class Gate {
    * opening days, check-ins and the access period all work as usual. A person
    * whose access was closed by staff, or paused, is not enrolled again.
    */
-  private function join_if_open(int $user_id, int $programme_id): void {
+  public function join_if_open(int $user_id, int $programme_id): void {
     if (!$user_id || !self::is_open_to_all($programme_id)) {
       return;
     }
