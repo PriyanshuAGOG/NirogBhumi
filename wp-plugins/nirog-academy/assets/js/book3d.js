@@ -38,7 +38,7 @@ class Paper {
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
       let last = 0;
-      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.06 * w) / 1.06; d[i] = w * 0.6 + last * 2.2; }
+      for (let i = 0; i < len; i++) { d[i] = Math.random() * 2 - 1; } // plain white noise: paper is airy, not rumbly
     }
     if (this.ctx.state === 'suspended') { this.ctx.resume().catch(() => {}); }
     return this.ctx;
@@ -62,22 +62,37 @@ class Paper {
     src.start(t0, Math.random() * 0.3);
     src.stop(t0 + dur + 0.05);
   }
-  /** A page flipping, kept gentle: a faint lift, a low soft rustle as it swings, a quiet landing. */
+  /** A real page turn: one soft "fff" of paper-band noise that rises quickly and fades, with small crinkles in it. */
   turn(strength = 1) {
+    const ctx = this.ensure();
+    if (!ctx || !this.on) { return; }
     const s = clamp(strength, 0.3, 1.2);
-    // The lift: barely there.
-    this.burst({ dur: 0.06, freq: 3400 + Math.random() * 600, q: 0.6, gain: 0.02 * s, attack: 0.02, type: 'lowpass' });
-    // The swing: two or three low, smooth rustles (no bright hiss).
-    const n = 2 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < n; i++) {
-      this.burst({ dur: 0.1 + Math.random() * 0.06, freq: 1800 + Math.random() * 1000, q: 0.5, gain: (0.022 + Math.random() * 0.015) * s, attack: 0.03, sweep: 0.55, type: 'lowpass', delay: 0.03 + i * 0.08 });
+    const t0 = ctx.currentTime;
+    const dur = 0.26 + Math.random() * 0.06;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(3600, t0);
+    bp.frequency.exponentialRampToValueAtTime(2000, t0 + dur);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+    const g = ctx.createGain();
+    const peak = 0.11 * s;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak * 0.5, t0 + 0.025);
+    // Little crinkles: the level wobbles unevenly on the way up and down.
+    for (let t = 0.05; t < dur - 0.06; t += 0.03 + Math.random() * 0.025) {
+      const shape = Math.sin((Math.PI * t) / dur);
+      g.gain.linearRampToValueAtTime(peak * (0.45 + 0.55 * shape) * (0.55 + Math.random() * 0.45), t0 + t);
     }
-    // The air under the page, very soft.
-    this.burst({ dur: 0.32, freq: 1100 + Math.random() * 300, q: 0.4, gain: 0.03 * s, attack: 0.1, sweep: 0.5, type: 'lowpass', delay: 0.04 });
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(hp).connect(bp).connect(lp).connect(g).connect(ctx.destination);
+    src.start(t0, Math.random() * 0.3);
+    src.stop(t0 + dur + 0.05);
   }
-  /** The page landing on the others: a quiet, muffled pat. */
+  /** The page settling on the others: a tiny dry tap. */
   flop(strength = 1) {
-    this.burst({ dur: 0.12, freq: 320 + Math.random() * 60, q: 0.5, gain: 0.05 * clamp(strength, 0.3, 1), attack: 0.01, type: 'lowpass', sweep: 0.5 });
+    this.burst({ dur: 0.07, freq: 700, q: 0.8, gain: 0.04 * clamp(strength, 0.3, 1), attack: 0.003, type: 'lowpass', sweep: 0.6 });
   }
   /** Very light tick: page lifted at the edge, or the camera moving to the other page. */
   tick() { this.burst({ dur: 0.07, freq: 3800, q: 2, gain: 0.03, attack: 0.004 }); }
