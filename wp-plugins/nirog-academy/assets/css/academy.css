@@ -847,3 +847,47 @@ html.nba-noscroll, html.nba-noscroll body { overflow: hidden; }
 .nba-ap.is-fs, .nba-ap.is-fill { justify-content: center; border-radius: 0; }
 .nba-ap.is-fill { position: fixed; inset: 0; z-index: 99999; }
 .nba-ap.is-fs .nba-ap-lines, .nba-ap.is-fill .nba-ap-lines { height: 64vh; }
+
+/* ------------------------------------------------------------------ join an open programme (email code) */
+
+.nba-join { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; max-width: 560px; margin-inline: auto; }
+.nba-join-cover { margin: 0 calc(-1 * var(--nb-gutter)); height: min(52vw, 230px); overflow: hidden; position: relative; background: var(--nb-soft); }
+.nba-join-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.nba-join-cover::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(to top, var(--nb-paper), transparent); }
+.nba-join-card { position: relative; margin-top: -28px; background: var(--nb-white); border: 1px solid var(--nb-hair); border-radius: 22px; padding: clamp(20px, 5vw, 34px); box-shadow: 0 18px 40px -26px rgba(49, 73, 54, .45); animation: nba-join-in .45s ease both; }
+@keyframes nba-join-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.nba-join-steps { list-style: none; margin: 0 0 22px; padding: 0; display: flex; gap: 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--nb-muted); }
+.nba-join-steps li { flex: 1; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--nb-hair); min-width: 0; }
+.nba-join-steps li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--nb-soft); font-size: 11px; font-weight: 700; flex: none; }
+.nba-join-steps li.is-now { border-top-color: var(--nb-green); color: var(--nb-ink); font-weight: 600; }
+.nba-join-steps li.is-now span, .nba-join-steps li.is-done span { background: var(--nb-green); color: #fff; }
+.nba-join-steps li.is-done { border-top-color: var(--nb-green); }
+.nba-join-title { font: 400 clamp(28px, 8vw, 40px)/1.12 var(--nb-serif); margin: 6px 0 10px; color: var(--nb-dark); text-wrap: balance; }
+.nba-join-title-sm { font-size: clamp(26px, 7vw, 32px); text-align: center; }
+.nba-join-lead { margin: 0 0 18px; color: var(--nb-muted); }
+.nba-join-title-sm + .nba-join-lead { text-align: center; }
+.nba-join-form { display: grid; gap: 6px; }
+.nba-join-form label { font-weight: 600; font-size: 14px; margin-top: 8px; }
+.nba-join-form input[type=text], .nba-join-form input[type=email] { height: 54px; border-radius: 14px; font-size: 16px; padding: 0 16px; }
+.nba-join-form .nba-btn { margin-top: 18px; min-height: 54px; font-size: 16px; }
+.nba-join-points { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--nb-muted); }
+.nba-join-points li::before { content: "✓"; color: var(--nb-green-ink); font-weight: 700; margin-right: 6px; }
+.nba-join-mail { width: 60px; height: 60px; margin: 2px auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--nb-soft); color: var(--nb-green-ink); animation: nba-join-pulse 2.4s ease-in-out infinite; }
+@keyframes nba-join-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(79, 138, 58, .28); } 50% { box-shadow: 0 0 0 14px rgba(79, 138, 58, 0); } }
+.nba-form .nba-otp-input, .nba-otp-input { height: 64px; border-radius: 16px; font: 600 30px/1 var(--nb-sans) !important; letter-spacing: .5em; text-indent: .5em; text-align: center; font-variant-numeric: tabular-nums; border: 2px solid var(--nb-line); background: var(--nb-paper); }
+.nba-otp-input:focus { border-color: var(--nb-green); outline: none; box-shadow: 0 0 0 4px rgba(79, 138, 58, .18); }
+.nba-otp-input::placeholder { color: var(--nb-line); }
+.nba-join-resend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin-top: 18px; font-size: 14px; color: var(--nb-muted); }
+.nba-join-pill { appearance: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--nb-line); background: transparent; color: var(--nb-dark); font: 600 14px/1 var(--nb-sans); cursor: pointer; text-decoration: none; }
+.nba-join-pill:hover:not(:disabled) { background: var(--nb-soft); }
+.nba-join-pill:disabled { opacity: .55; cursor: default; }
+.nba-join-pill-quiet { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.nba-join-tip { text-align: center; margin: 10px 0 0; }
+.nba-join-login { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--nb-hair); text-align: center; font-size: 14px; color: var(--nb-muted); }
+@media (min-width: 900px) {
+  .nba-join { max-width: 980px; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 0 clamp(32px, 5vw, 72px); align-items: center; padding-top: 24px; }
+  .nba-join-cover { margin: 0; height: auto; aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px; }
+  .nba-join-cover::after { display: none; }
+  .nba-join-card { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nba-join-card, .nba-join-mail { animation: none; } }

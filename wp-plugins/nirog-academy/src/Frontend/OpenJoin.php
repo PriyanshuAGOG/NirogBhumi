@@ -3,6 +3,7 @@ namespace NirogBhumi\Academy\Frontend;
 
 use NirogBhumi\Academy\Access\Gate;
 use NirogBhumi\Academy\Install\Roles;
+use NirogBhumi\Academy\Notify\Notifications;
 use NirogBhumi\Academy\Support\Crypto;
 use NirogBhumi\Academy\Support\I18n;
 use NirogBhumi\Academy\Support\RateLimiter;
@@ -113,7 +114,15 @@ final class OpenJoin {
       Actions::redirect_with('error', __('Too many requests. Please try again in an hour.', 'nirog-academy'), $back);
     }
     $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-    if (self::allowed_user($email)) {
+    $sent = true;
+    if (!self::allowed_user($email)) {
+      // A team account: no code. Tell its owner where to log in (nobody else learns anything).
+      $html = nba()->notifications->render_email($name, __('Team account', 'nirog-academy'), [
+        __('This email belongs to a team account, so it cannot sign in with a code.', 'nirog-academy'),
+        __('Please log in with your password instead.', 'nirog-academy'),
+      ], __('Go to log in', 'nirog-academy'), wp_login_url());
+      $sent = nba()->notifications->send_raw($email, __('Log in with your password', 'nirog-academy'), $html);
+    } else {
       $code = Crypto::code(6);
       set_transient(self::key($email), [
         'hash' => Crypto::hash($code . '|' . strtolower($email), 'otp'),
@@ -133,7 +142,12 @@ final class OpenJoin {
           __('If you did not ask for this, you can ignore this email.', 'nirog-academy'),
         ]
       );
-      nba()->notifications->send_raw($email, __('Your verification code', 'nirog-academy'), $html);
+      $sent = nba()->notifications->send_raw($email, __('Your verification code', 'nirog-academy'), $html);
+    }
+    if (!$sent) {
+      nba()->audit->log('join.email_failed', 0, '', $programme->ID, ['error' => Notifications::$last_error]);
+      delete_transient(self::key($email));
+      Actions::redirect_with('error', __('We could not send the email just now. Please try again in a few minutes, or contact us.', 'nirog-academy'), $back);
     }
     // The same answer whether or not the address belongs to someone, so nobody can check who has an account.
     self::set_cookie($email);

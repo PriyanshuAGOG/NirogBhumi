@@ -137,6 +137,32 @@
     heroBook.addEventListener('pointercancel', release);
   }
 
+  /* Join page: digits only, send itself at 6 digits, and a short wait before "Send again". */
+  var otpForm = document.querySelector('[data-nba-otp]');
+  if (otpForm) {
+    var otp = otpForm.querySelector('.nba-otp-input');
+    otp.addEventListener('input', function () {
+      otp.value = otp.value.replace(/\D/g, '').slice(0, 6);
+      if (otp.value.length === 6) { otpForm.requestSubmit ? otpForm.requestSubmit() : otpForm.submit(); }
+    });
+  }
+  var resend = document.querySelector('[data-nba-resend]');
+  if (resend) {
+    var left = parseInt(resend.getAttribute('data-nba-resend'), 10) || 30;
+    var tickResend = function () {
+      if (left > 0) {
+        resend.disabled = true;
+        resend.textContent = resend.getAttribute('data-wait').replace('%d', left);
+        left -= 1;
+        setTimeout(tickResend, 1000);
+      } else {
+        resend.disabled = false;
+        resend.textContent = resend.getAttribute('data-label');
+      }
+    };
+    tickResend();
+  }
+
   /* ---------------------------------------------------------------- lesson page */
 
   var page = document.querySelector('.nba-lesson-page');

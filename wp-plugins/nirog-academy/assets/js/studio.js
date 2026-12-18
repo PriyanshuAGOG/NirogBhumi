@@ -1030,6 +1030,12 @@
         </div>`)}
       </div>
 
+      <div className="st-settings-group st-open-group">
+        <h2 className="st-h2">Who can join</h2>
+        ${h(Check, { checked: d.open_access, label: 'Open to everyone (free programme, joined with an email code)', onChange: function (v) { set('open_access', v, true); } })}
+        ${d.open_access ? html`<div className="st-callout"><p>Share this link anywhere. People type their name and email, receive a 6-digit code, and their account is created and they join this programme. No password, no purchase.</p><p><input readOnly value=${d.join_url || ''} onFocus=${function (e) { e.target.select(); }} aria-label="Join link" style=${{ width: '100%' }} /></p><p className="st-muted">Tip: choose Self-paced or All at once below. Switch this off to stop new people joining; people already in keep their access. Save the programme first if the link says it does not exist.</p></div>` : html`<p className="st-muted">Off: people join only by buying the programme or when you enrol them.</p>`}
+      </div>
+
       <div className="st-settings-group">
         <h2 className="st-h2">Access and lesson release</h2>
         ${h(Field, { label: 'Access length (days)', help: '365 = one year from each person\'s start date.' }, html`<input type="number" min="1" max="3650" value=${d.access_days} onChange=${function (e) { set('access_days', parseInt(e.target.value || '365', 10)); }} />`)}
@@ -1044,8 +1050,6 @@
           <p className="st-muted">${prog.cohorts.length ? prog.cohorts.length + ' batch(es) set up. ' : 'No batches yet. '}<a href=${CFG.links.batches}>Manage batches →</a></p>
         </div>` : null}
         ${h(Check, { checked: d.sequential, label: 'Participants must finish each lesson before the next one opens', onChange: function (v) { set('sequential', v, true); } })}
-        ${h(Check, { checked: d.open_access, label: 'Open to everyone: any logged-in person can start without being enrolled', onChange: function (v) { set('open_access', v, true); } })}
-        ${d.open_access ? html`<div className="st-muted"><p>Share this link. People type their email, receive a 6-digit code, and their account is created and they join this programme. No password, no purchase. Use Self-paced or All at once. Switch the box off to stop new people joining; people already in keep their access.</p><p><input readOnly value=${d.join_url || ''} onFocus=${function (e) { e.target.select(); }} aria-label="Join link" style=${{ width: '100%' }} /></p></div>` : null}
         ${h(Check, { checked: d.day_zero, label: 'Start counting at Day 0 (a welcome day before Day 1)', onChange: function (v) { set('day_zero', v, true); } })}
         ${h(Field, { label: 'When a video or audio ends', help: d.autonext ? 'A short countdown shows the next lesson, which then starts by itself. Participants can start it at once or stay.' : 'Participants press "Next lesson" themselves.' }, html`<select value=${String(d.autonext || 0)} onChange=${function (e) { set('autonext', parseInt(e.target.value, 10), true); }}>
           <option value="0">Stay on the lesson</option>

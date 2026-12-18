@@ -113,7 +113,15 @@ final class Notifications {
     return $this->send_raw($user->user_email, $subject, $html);
   }
 
+  /** Why the last email could not be sent (empty if it was). */
+  public static string $last_error = '';
+
   public function send_raw(string $to, string $subject, string $html): bool {
+    self::$last_error = '';
+    $catch = static function (\WP_Error $e): void {
+      self::$last_error = $e->get_error_message();
+    };
+    add_action('wp_mail_failed', $catch);
     $from_name = (string) nba()->settings->get('email_from_name');
     $set_name = static fn() => $from_name;
     $set_type = static fn() => 'text/html';
@@ -122,6 +130,10 @@ final class Notifications {
     $sent = wp_mail($to, $subject, $html);
     remove_filter('wp_mail_from_name', $set_name);
     remove_filter('wp_mail_content_type', $set_type);
+    remove_action('wp_mail_failed', $catch);
+    if (!$sent && self::$last_error === '') {
+      self::$last_error = 'The server did not accept the email (wp_mail returned false).';
+    }
     return (bool) $sent;
   }
 

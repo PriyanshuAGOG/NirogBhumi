@@ -25,6 +25,7 @@ final class Handlers {
     'announce' => 'nba_send_announcements',
     'import' => 'nba_manage_academy',
     'export' => 'nba_view_reports',
+    'email_test' => 'nba_manage_academy',
     'demo' => 'nba_manage_academy',
     'demo_remove' => 'nba_manage_academy',
     'google_save' => 'nba_manage_academy',
@@ -50,6 +51,18 @@ final class Handlers {
 
   private static function back(string $fallback_page): string {
     return isset($_POST['_back']) ? sanitize_key(wp_unslash($_POST['_back'])) : $fallback_page; // phpcs:ignore WordPress.Security.NonceVerification
+  }
+
+  private static function do_email_test(): void {
+    $to = (string) wp_get_current_user()->user_email;
+    $html = nba()->notifications->render_email('', __('Email check', 'nirog-academy'), [__('If you can read this, Nirog Bhumi Courses can send email from your site.', 'nirog-academy')]);
+    $ok = nba()->notifications->send_raw($to, __('Nirog Bhumi Courses: email check', 'nirog-academy'), $html);
+    $msg = $ok
+      /* translators: %s: email address */
+      ? sprintf(__('Sent to %s. Check the inbox and the spam folder. If it is not there within a minute or two, your hosting is not delivering email: install an SMTP plugin and connect a real mailbox.', 'nirog-academy'), $to)
+      /* translators: %s: error from the server */
+      : sprintf(__('The email could not be sent. Reason: %s', 'nirog-academy'), \NirogBhumi\Academy\Notify\Notifications::$last_error);
+    Admin::redirect('nba-settings', $msg, !$ok);
   }
 
   private static function do_enroll(): void {

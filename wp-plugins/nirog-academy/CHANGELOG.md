@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.1 — 2026-12-18
+
+- **A livelier join page, made for phones.** Programme cover, three clear steps (Email, Code, Start), large inputs, a big code box that sends itself the moment the sixth digit is typed, a masked email so people can see where the code went, and a tidy *Send again* button that waits 30 seconds (with a countdown) before it can be used again, next to *Change email*.
+- **Codes that fail now say so.** If the server cannot send the email, the person sees a clear message (not a false "we sent it") and the reason is saved in the activity log. A team account that asks for a code is emailed a note saying to log in with its password, instead of getting nothing.
+- **Email check.** Courses → Settings has a new *Email check* box: *Send me a test email* shows whether your site can send email, and the exact reason if it cannot.
+- **The Open to everyone setting is easier to find.** It now has its own *Who can join* section at the top of a programme's Settings, with the join link to copy.
+
 ## 1.17.0 — 2026-12-18
 
 - **Join an open programme with an email code.** For a programme set to *Open to everyone*, Course Studio now shows a **join link** (Programme → Settings). Share it anywhere. A visitor types their name and email, receives a 6-digit code, enters it, and their account is created and they are taken into the programme. No password, no purchase, no manual enrolment. Anyone who follows a lesson or programme link of an open programme while logged out is sent to this page. Codes last 10 minutes, work once, allow 5 tries, and sending is limited per email and per address. People who already have an account get the same code and are logged in. Team (staff) accounts are not allowed to use it and keep using their own login. The one-device rule applies as usual from the first login.

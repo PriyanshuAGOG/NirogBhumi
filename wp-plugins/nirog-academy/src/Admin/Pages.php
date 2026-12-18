@@ -831,6 +831,10 @@ final class Pages {
     echo '</form>';
 
     self::health();
+    echo '<div class="nba-panel nba-narrow"><h2>' . esc_html__('Email check', 'nirog-academy') . '</h2><p>' . esc_html__('Sign-in codes, welcome emails and reminders are sent from this site. Send a test email to your own address to make sure they arrive.', 'nirog-academy') . '</p>';
+    self::form('email_test');
+    submit_button(__('Send me a test email', 'nirog-academy'), 'secondary', '', false);
+    echo '</form></div>';
     self::google_panel();
 
     echo '<div class="nba-panel nba-narrow"><h2>' . esc_html__('Demo programme', 'nirog-academy') . '</h2>';
