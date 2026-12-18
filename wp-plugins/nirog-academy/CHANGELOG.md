@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.2 — 2026-12-18
+
+- **Emails now always show your sender name.** The name set in Courses → Settings → *Email sender name* (default "Nirog Bhumi") is applied at the last moment before sending, so the site title, the theme or another plugin can no longer replace it. The sender *address* is still set by your site or mail plugin.
+
 ## 1.17.1 — 2026-12-18
 
 - **A livelier join page, made for phones.** Programme cover, three clear steps (Email, Code, Start), large inputs, a big code box that sends itself the moment the sixth digit is typed, a masked email so people can see where the code went, and a tidy *Send again* button that waits 30 seconds (with a countdown) before it can be used again, next to *Change email*.

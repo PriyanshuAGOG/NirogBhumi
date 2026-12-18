@@ -118,10 +118,18 @@ final class Notifications {
 
   public function send_raw(string $to, string $subject, string $html): bool {
     self::$last_error = '';
+    $from_name_value = trim((string) nba()->settings->get('email_from_name'));
     $catch = static function (\WP_Error $e): void {
       self::$last_error = $e->get_error_message();
     };
     add_action('wp_mail_failed', $catch);
+    // Set the sender name as late as possible, so a theme or another plugin cannot replace it with the site name.
+    $force_name = static function ($mailer) use ($from_name_value): void {
+      if ($from_name_value !== '') {
+        $mailer->FromName = $from_name_value;
+      }
+    };
+    add_action('phpmailer_init', $force_name, 9999);
     $from_name = (string) nba()->settings->get('email_from_name');
     $set_name = static fn() => $from_name;
     $set_type = static fn() => 'text/html';
@@ -131,6 +139,7 @@ final class Notifications {
     remove_filter('wp_mail_from_name', $set_name);
     remove_filter('wp_mail_content_type', $set_type);
     remove_action('wp_mail_failed', $catch);
+    remove_action('phpmailer_init', $force_name, 9999);
     if (!$sent && self::$last_error === '') {
       self::$last_error = 'The server did not accept the email (wp_mail returned false).';
     }
