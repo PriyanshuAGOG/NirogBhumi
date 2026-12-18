@@ -32,7 +32,7 @@ final class Settings {
       'staff_device_exempt' => 1,
 
       // Video.
-      'watermark' => 1,
+      'watermark' => 'trace', // trace (hidden mark) | name (visible) | off
       'signed_url_ttl' => 21600,
 
       // Notifications.
@@ -94,7 +94,7 @@ final class Settings {
     $out['self_reset_interval_days'] = max(0, min(365, (int) ($input['self_reset_interval_days'] ?? 30)));
     $out['device_code_ttl_minutes'] = max(5, min(60, (int) ($input['device_code_ttl_minutes'] ?? 15)));
     $out['staff_device_exempt'] = empty($input['staff_device_exempt']) ? 0 : 1;
-    $out['watermark'] = empty($input['watermark']) ? 0 : 1;
+    $out['watermark'] = in_array($input['watermark'] ?? '', ['trace', 'name', 'off'], true) ? $input['watermark'] : 'trace';
     $out['signed_url_ttl'] = max(300, min(86400, (int) ($input['signed_url_ttl'] ?? 21600)));
     $out['email_from_name'] = sanitize_text_field($input['email_from_name'] ?? $d['email_from_name']);
     $out['email_lesson_unlocked'] = empty($input['email_lesson_unlocked']) ? 0 : 1;

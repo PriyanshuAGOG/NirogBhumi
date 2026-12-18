@@ -71,7 +71,7 @@ final class Import {
       . "- Use exactly the structure of the example. Leave out fields you do not know.\n"
       . "- \"weeks\" is the list of weeks in order. Each week has \"title\" and \"items\" in the order participants should follow them.\n"
       . "- Item \"type\" is one of: video, audio, booklet, reading, live.\n"
-      . "- \"day\" is the day the item opens, counted from the participant's start (0 = first day, 7 = second week). Set \"day_zero\": true on the programme when its first day is called Day 0 (a welcome day); then \"day\" matches the day names.\n"
+      . "- \"day\" is the day the item opens, counted from the participant's start (0 = first day, 7 = second week). Programmes call their first day Day 0 (a welcome day), so \"day\" matches the day names. Set \"day_zero\": false only if the first day should be called Day 1.\n"
       . "- \"video\", \"booklet\" and \"reading\" are the NAMES of files already in our Library (as close to the file name as possible). For a reading written here, use \"text\" instead (blank lines between paragraphs).\n"
       . "- \"downloads\" is a list of Library file names (worksheets, charts).\n"
       . "- For a YouTube video, put the link in \"youtube\" instead of \"video\".\n"

@@ -107,7 +107,7 @@ final class Studio {
     $data['element'] = $data['element'] ?: 'earth';
     $data['sequential'] = $data['sequential'] === '1';
     $data['autonext'] = (int) $data['autonext'];
-    $data['day_zero'] = $data['day_zero'] === '1';
+    $data['day_zero'] = $data['day_zero'] !== '0'; // Day 0 unless switched off
     $data['description'] = $p->post_content;
     $data['slug'] = $p->post_name;
     $data['view_url'] = $p->post_status === 'publish' && $p->post_name ? Router::programme_url($id) : '';

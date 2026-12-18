@@ -158,6 +158,7 @@
     var ls = useState({ url: '', title: '' }), link = ls[0], setLink = ls[1];
     var fileInput = useRef(null), dirInput = useRef(null), zipInput = useRef(null);
     var working = useRef(false);
+    var lastPick = useRef(0);
 
     var load = function () { return api('library').then(setData).catch(function (e) { setError(e.message); }); };
     useEffect(function () { load(); if (CFG.aiProcessing && CFG.aiProcessing !== '0') { api('worker').then(setWorker).catch(function () {}); } }, []);
@@ -238,12 +239,55 @@
     };
     var rename = function (i, title) { if (title && title !== i.title) { act(api('library/items/' + i.id, { method: 'POST', body: { title: title } })); } };
     var moveSel = function (folder) { if (folder >= 0 && selected.length) { onDrop({ items: selected }, folder); } };
+    // Run one request per selected item, one after another, then reload once.
+    var each = function (ids, fn, done) {
+      setError('');
+      var failed = [];
+      return ids.reduce(function (p, id) { return p.then(function () { return fn(id).catch(function (e) { failed.push(e.message); }); }); }, Promise.resolve())
+        .then(function () { setSel({}); if (failed.length) { setError(failed.length + ' could not be changed: ' + failed[0]); } if (done) { done(); } return load(); });
+    };
     var deleteSel = function () {
       var used = data.items.filter(function (i) { return sel[i.id] && i.used_in.length; });
-      if (used.length) { setError('"' + used[0].title + '" is used in a lesson, so it cannot be deleted. Choose something else in that lesson first.'); return; }
-      if (!window.confirm('Delete ' + selected.length + ' item' + (selected.length === 1 ? '' : 's') + ' and their files? This cannot be undone.')) { return; }
-      selected.reduce(function (p, id) { return p.then(function () { return api('library/items/' + id, { method: 'DELETE' }); }); }, Promise.resolve())
-        .then(function () { setSel({}); return load(); }).catch(function (e) { setError(e.message); load(); });
+      var free = selected.filter(function (id) { return !used.some(function (u) { return u.id === id; }); });
+      if (!free.length) { setError('The selected items are used in lessons, so they cannot be deleted. Choose something else in those lessons first.'); return; }
+      var msg = 'Delete ' + free.length + ' item' + (free.length === 1 ? '' : 's') + ' and their files? This cannot be undone.';
+      if (used.length) { msg += '\n\n' + used.length + ' selected item' + (used.length === 1 ? ' is' : 's are') + ' used in a lesson and will be kept.'; }
+      if (!window.confirm(msg)) { return; }
+      each(free, function (id) { return api('library/items/' + id, { method: 'DELETE' }); });
+    };
+    var renameSel = function () {
+      var find = window.prompt('Change the titles of ' + selected.length + ' item' + (selected.length === 1 ? '' : 's') + '.\n\nText to find (leave empty to add text at the start instead):', '');
+      if (find === null) { return; }
+      var put = window.prompt(find ? 'Replace "' + find + '" with:' : 'Text to add at the start of each title:', '');
+      if (put === null) { return; }
+      var byId = {};
+      data.items.forEach(function (i) { byId[i.id] = i; });
+      each(selected.filter(function (id) { return byId[id]; }), function (id) {
+        var old = byId[id].title, title = find ? old.split(find).join(put) : put + old;
+        return title.trim() && title !== old ? api('library/items/' + id, { method: 'POST', body: { title: title.trim() } }) : Promise.resolve();
+      });
+    };
+    var kindSel = function (kind) {
+      var ids = data.items.filter(function (i) { return sel[i.id] && (i.kind === 'video' || i.kind === 'recording') && i.kind !== kind; }).map(function (i) { return i.id; });
+      if (!ids.length) { setError('None of the selected items can be changed this way (only videos and live recordings).'); return; }
+      each(ids, function (id) { return api('library/items/' + id, { method: 'POST', body: { kind: kind } }); });
+    };
+    var visibleIds = visibleItems.map(function (i) { return i.id; });
+    var shownSel = visibleIds.filter(function (id) { return sel[id]; }).length;
+    var selectAll = function (on) {
+      var n = Object.assign({}, sel);
+      visibleIds.forEach(function (id) { n[id] = on; });
+      setSel(n);
+    };
+    // Shift-click selects everything between the last two clicks.
+    var pick = function (i, on, shift) {
+      var n = Object.assign({}, sel);
+      var a = visibleIds.indexOf(lastPick.current), b = visibleIds.indexOf(i.id);
+      if (shift && a !== -1 && b !== -1) {
+        visibleIds.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (id) { n[id] = on; });
+      } else { n[i.id] = on; }
+      lastPick.current = i.id;
+      setSel(n);
     };
 
     // Upload a list of {file, path}; folder paths are made inside the current folder.
@@ -392,11 +436,25 @@
             <input type="search" className="st-search" placeholder=${current ? 'Search in this folder' : 'Search the Library'} value=${q} onChange=${function (e) { setQ(e.target.value); }} aria-label="Search" />
           </div>
 
-          ${selected.length ? html`<div className="st-bulk">
-            <strong>${selected.length} selected</strong>
-            ${h(FolderSelect, { tree: t, value: -1, placeholder: 'Move to…', onChange: moveSel, label: 'Move to folder' })}
-            <button type="button" className="st-link st-danger" onClick=${deleteSel}>Delete</button>
-            <button type="button" className="st-link" onClick=${function () { setSel({}); }}>Clear</button>
+          ${visibleItems.length ? html`<div className=${'st-bulk' + (selected.length ? ' is-on' : '')}>
+            <label className="st-bulk-all"><input type="checkbox" checked=${shownSel > 0 && shownSel === visibleIds.length}
+              ref=${function (el) { if (el) { el.indeterminate = shownSel > 0 && shownSel < visibleIds.length; } }}
+              onChange=${function (e) { selectAll(e.target.checked); }} />
+              ${selected.length ? html`<strong>${selected.length} selected</strong>` : html`<span>Select all ${visibleIds.length}</span>`}</label>
+            ${selected.length ? html`<${Fragment}>
+              ${shownSel < visibleIds.length ? html`<button type="button" className="st-link" onClick=${function () { selectAll(true); }}>Select all ${visibleIds.length}</button>` : null}
+              ${h(FolderSelect, { tree: t, value: -1, placeholder: 'Move to…', onChange: moveSel, label: 'Move to folder' })}
+              <button type="button" className="st-link" onClick=${renameSel}>Rename…</button>
+              <details className="st-menu">
+                <summary className="st-link">More</summary>
+                <div>
+                  <button type="button" onClick=${function (e) { e.target.closest('details').open = false; kindSel('recording'); }}>Mark as live recordings</button>
+                  <button type="button" onClick=${function (e) { e.target.closest('details').open = false; kindSel('video'); }}>Mark as video lessons</button>
+                </div>
+              </details>
+              <button type="button" className="st-link st-danger" onClick=${deleteSel}>Delete</button>
+              <button type="button" className="st-link" onClick=${function () { setSel({}); }}>Clear</button>
+            </${Fragment}>` : html`<span className="st-muted">Tick items to move, rename or delete many at once. Shift-click ticks a range.</span>`}
           </div>` : null}
 
           ${!subfolders.length && !visibleItems.length ? html`<div className="st-empty-sub">
@@ -420,7 +478,7 @@
               var where = tab !== 'all' || q ? t.path(i.folder).map(function (f) { return f.name; }).join(' / ') : '';
               return html`<li key=${i.id} className=${'st-file-row' + (sel[i.id] ? ' is-selected' : '')} draggable="true"
                 onDragStart=${function (e) { e.dataTransfer.setData('application/x-nba', JSON.stringify({ items: sel[i.id] ? selected : [i.id] })); }}>
-                <input type="checkbox" checked=${!!sel[i.id]} aria-label=${'Select ' + i.title} onChange=${function (e) { var n = Object.assign({}, sel); n[i.id] = e.target.checked; setSel(n); }} />
+                <input type="checkbox" checked=${!!sel[i.id]} aria-label=${'Select ' + i.title} onClick=${function (e) { pick(i, e.target.checked, e.shiftKey); }} onChange=${function () {}} />
                 <button type="button" className=${'st-file-pic st-kind-' + i.kind} onClick=${function () { openItem(i); }} aria-label=${'Open ' + i.title}>
                   ${i.thumb ? html`<img src=${i.thumb} alt="" loading="lazy" />` : html`<span aria-hidden="true">${ICON[i.kind] || '•'}</span>`}
                 </button>

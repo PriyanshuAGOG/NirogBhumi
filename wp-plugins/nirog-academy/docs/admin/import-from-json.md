@@ -28,7 +28,7 @@ The programme is created as a **draft**: check it in Programmes, add anything th
 | --- | --- |
 | `programme` | Title, Hindi title, summary, release (self-paced, batch or all at once), access days, the health and safety note |
 | `weeks` | In order. Each week has a title and `items` |
-| items with `type` video, audio, booklet, reading | Lessons. `day` = the day it opens (0 = start). `video`, `booklet`, `reading` = Library names; `text` = a reading written in the JSON; `downloads` = Library files; `youtube` = a YouTube link |
+| items with `type` video, audio, booklet, reading | Lessons. `day` = the day it opens (0 = start). `video`, `booklet`, `reading` = Library names; `text` = a reading written in the JSON; `downloads` = Library files; `youtube` = a YouTube link. For an audio lesson use `"type": "audio"` with the Library name in `audio` (or `video`) |
 | items with `type` live | A live session with `starts_at` ("2027-01-10 19:00", India time) and `minutes` |
 | `checkin` in a week | The week's check-in with its questions (see "Weekly check-ins") |
 | `bonus` | Bonus lessons, with a `category` |

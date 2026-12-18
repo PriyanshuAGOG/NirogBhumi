@@ -50,6 +50,7 @@ Keep the page open while uploads run. A short break in the internet is fine: the
 
 # Organising
 
+- **Work on many items at once**: tick items, or tick the box above the list to **Select all** that the current tab, folder or search shows (for example every video in a week's folders). Shift-click ticks everything between two ticks. The bar above the list then offers **Move to…**, **Rename…** (replace a word in every title, or add text at the start), **More** (mark as live recordings or as video lessons) and **Delete**. Items used in a lesson are skipped when deleting.
 - **Move** items: drag them onto a folder on the left (or onto a folder in the list), or tick several and choose **Move to…**. Each item's **⋯** menu also has *Move to*.
 - **Move a folder**: drag it onto another folder on the left. A folder cannot go inside itself, or next to a folder with the same name.
 - **Rename** an item by clicking its title; rename the open folder with **Rename** next to the address.

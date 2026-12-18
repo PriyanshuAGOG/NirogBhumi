@@ -114,6 +114,7 @@ final class Router {
       'book3d' => self::asset('js/book3d.js'),
       'study' => self::asset('js/study.js'),
       'watermark' => self::watermark_text(),
+      'traceBook' => self::trace_background(true),
       'logo' => NBA_URL . 'assets/img/logo-144.png?ver=' . NBA_VERSION,
       'i18n' => [
         'saved' => __('Saved', 'nirog-academy'),
@@ -134,6 +135,10 @@ final class Router {
         'vCc' => __('Captions', 'nirog-academy'),
         'vFull' => __('Full screen', 'nirog-academy'),
         'vExitFull' => __('Exit full screen', 'nirog-academy'),
+        'apLock' => __('You can lock your phone. The audio keeps playing.', 'nirog-academy'),
+        'apBack' => __('Back 15 seconds', 'nirog-academy'),
+        'apFwd' => __('Forward 15 seconds', 'nirog-academy'),
+        'apText' => __('Show or hide the words', 'nirog-academy'),
         'vSeek' => __('Video position', 'nirog-academy'),
         'error' => __('Something went wrong. Check your connection and try again.', 'nirog-academy'),
         'notWatched' => __('Watch the lesson to the end to complete it.', 'nirog-academy'),
@@ -437,7 +442,7 @@ final class Router {
       $base = empty($primary->staff_view) ? nba()->enrollments->drip_base($primary) : null;
       if ($base !== null && Time::ts($base) <= time()) {
         // Day numbers start at 1, or at 0 when the programme opens with a welcome day.
-        $data['day'] = Time::days_between($base, Time::now()) + (get_post_meta($pid, '_nba_day_zero', true) === '1' ? 0 : 1);
+        $data['day'] = Time::days_between($base, Time::now()) + (get_post_meta($pid, '_nba_day_zero', true) === '0' ? 1 : 0);
       }
 
       // The week to show: the one holding the next lesson, else the last week.
@@ -517,6 +522,7 @@ final class Router {
       $resources[] = $r;
     }
     $watermark = self::watermark_text();
+    $trace = self::trace_background();
 
     $module_id = nba()->curriculum->module_of($lesson->ID);
     $week_index = 0;
@@ -568,14 +574,21 @@ final class Router {
       'next' => $next,
       'next_open' => $next && nba()->gate->check_lesson($user_id, $next)->allowed,
       'watermark' => $watermark,
+      'trace' => $trace,
       'is_bonus' => get_post_meta($lesson->ID, '_nba_placement', true) === 'bonus',
     ], ['title' => I18n::field($lesson->ID, 'title')]);
   }
 
-  /** Name and phone ending shown faintly over videos and booklet pages. */
+  /** The hidden participant code tiled over videos and booklet pages (a CSS background), or ''. */
+  public static function trace_background(bool $dark = false): string {
+    $uid = get_current_user_id();
+    return $uid && \NirogBhumi\Academy\Support\Trace::mode() === 'trace' ? \NirogBhumi\Academy\Support\Trace::background($uid, $dark) : '';
+  }
+
+  /** Name and phone ending shown over videos and booklet pages, when the visible watermark is chosen. */
   public static function watermark_text(): string {
     $user = wp_get_current_user();
-    if (!$user->ID || !nba()->settings->int('watermark')) {
+    if (!$user->ID || \NirogBhumi\Academy\Support\Trace::mode() !== 'name') {
       return '';
     }
     $phone = (string) get_user_meta($user->ID, 'billing_phone', true);

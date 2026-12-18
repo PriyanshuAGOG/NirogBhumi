@@ -69,6 +69,11 @@ final class Installer {
         update_option(\NirogBhumi\Academy\Support\Settings::OPTION, $settings);
       }
     }
+    // 6: programmes start at Day 0 by default. Studio saved "0" for every
+    // programme before, so clear that value and let the new default apply.
+    if ($from > 0 && $from < 6) {
+      delete_metadata('post', 0, '_nba_day_zero', '0', true);
+    }
     do_action('nba_migrated', $from, NBA_DB_VERSION);
   }
 

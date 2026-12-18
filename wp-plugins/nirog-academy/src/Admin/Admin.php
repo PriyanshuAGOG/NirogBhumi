@@ -60,6 +60,7 @@ final class Admin {
       ['nba-feedback', __('Questions & feedback', 'nirog-academy'), 'nba_view_participants', 'feedback'],
       ['nba-reports', __('Reports', 'nirog-academy'), 'nba_view_reports', 'reports'],
       ['nba-import', __('Import Videos', 'nirog-academy'), 'nba_manage_academy', 'import'],
+      ['nba-trace', __('Trace a recording', 'nirog-academy'), 'nba_manage_academy', 'trace'],
       ['nba-audit', __('Audit Log', 'nirog-academy'), 'nba_view_audit', 'audit'],
       ['nba-settings', __('Settings', 'nirog-academy'), 'nba_manage_academy', 'settings'],
       ['nba-help', __('Help', 'nirog-academy'), 'nba_view_participants', 'help'],

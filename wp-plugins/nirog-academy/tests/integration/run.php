@@ -736,6 +736,22 @@ if (!$demo::exists()) {
   $check('demo: removing leaves nothing behind', $count() === $before && !get_userdata($demo_user) && !$demo::exists(), json_encode([$before, $count()]));
 }
 
+// ---- 1.15: Day 0 by default, hidden trace mark.
+$p15 = wp_insert_post(['post_type' => 'nba_programme', 'post_status' => 'publish', 'post_title' => 'Day zero test']);
+$check('day 0: a new programme counts from Day 0', NirogBhumi\Academy\Studio\Studio::programme($p15)['day_zero'] === true);
+update_post_meta($p15, '_nba_day_zero', '0');
+$check('day 0: switching it off counts from Day 1', NirogBhumi\Academy\Studio\Studio::programme($p15)['day_zero'] === false);
+wp_delete_post($p15, true);
+$tu = wp_insert_user(['user_login' => 'trace_' . wp_generate_password(6, false), 'user_pass' => wp_generate_password(), 'user_email' => 'trace' . wp_rand() . '@example.com']);
+$code = NirogBhumi\Academy\Support\Trace::code($tu);
+$check('trace: each participant gets a stable 6-letter code', strlen($code) === 6 && NirogBhumi\Academy\Support\Trace::code($tu) === $code, $code);
+$check('trace: the code finds the participant, typed loosely', NirogBhumi\Academy\Support\Trace::owner('nb-' . strtolower($code)) === $tu && NirogBhumi\Academy\Support\Trace::owner(' NB ' . $code) === $tu);
+$check('trace: an unknown code finds nobody', NirogBhumi\Academy\Support\Trace::owner('NB-AAAAAA') === 0 || $code === 'AAAAAA');
+$check('trace: the hidden mark is the default watermark', NirogBhumi\Academy\Support\Trace::mode() === 'trace' || nba()->settings->get('watermark') !== 'trace');
+$bg = NirogBhumi\Academy\Support\Trace::background($tu);
+$check('trace: the mark carries the code', str_contains(rawurldecode($bg), 'NB-' . $code));
+wp_delete_user($tu);
+
 $failed = count(array_filter($results, static fn($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " checks passed\n";
 if ($failed && defined('WP_CLI')) {

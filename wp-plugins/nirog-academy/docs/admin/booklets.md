@@ -40,4 +40,4 @@ Covers are normal images (so they can show on the shelf quickly); the booklet it
 
 # Protection
 
-Booklets are served only to enrolled participants on their registered device, through the same access check as videos. Each page carries a faint watermark with the participant's name and phone ending. As with any document shown on screen, someone could still photograph it; the watermark makes copies traceable.
+Booklets are served only to enrolled participants on their registered device, through the same access check as videos. Each page carries the hidden trace mark (the participant's code, see *Security*), or the visible name and phone ending if Settings → Watermark asks for it. As with any document shown on screen, someone could still photograph it; the mark usually makes copies traceable.

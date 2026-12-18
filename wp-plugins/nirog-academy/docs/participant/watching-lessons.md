@@ -19,6 +19,14 @@ Open **Today** and press the big button — it takes you to your next lesson, or
 4. The lesson shows **Completed** when you have watched most of it (about 90%). Skipping ahead does not count.
 5. Audio practices (Yoga Nidra, pranayama) keep playing when you lock your phone.
 
+## Audio practices such as Yoga Nidra
+
+Audio lessons open in a calm dark player. Press the big play button, then lie down and listen. If the practice has its words written out, they appear line by line as the voice speaks, like a teleprompter: the line being spoken is bright, and earlier lines fade. Tap any line to go to that moment.
+
+- **≡** hides or shows the words, for practising with your eyes closed.
+- **↺ 15** and **15 ↻** go back or forward 15 seconds; the bar moves to any moment.
+- **⛶** fills the screen. While the words are shown and the audio plays, the screen stays on.
+
 Some lessons are videos from the Nirog Bhumi YouTube channel. They play in the same place and also remember where you stopped.
 
 In some programmes the next lesson starts on its own when a video ends. A small countdown shows its name: press **Play now** to go at once, or **Stay here** to remain on the lesson.

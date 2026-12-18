@@ -447,6 +447,7 @@ html.nba-reading, html.nba-reading body { overflow: hidden; overscroll-behavior:
 .nba-rd-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding: calc(64px + env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .nba-rd-sheet { position: relative; flex: none; background: #fff; border-radius: 2px; box-shadow: 0 1px 2px rgba(40, 35, 25, .15), 0 12px 32px rgba(40, 35, 25, .14); overflow: hidden; contain: strict; }
 .nba-rd-sheet canvas { position: absolute; inset: 0; display: block; }
+.nba-trace { position: absolute; inset: -60%; pointer-events: none; user-select: none; transform: rotate(-18deg); background-repeat: repeat; z-index: 3; }
 .nba-rd-sheet .nba-watermark { color: rgba(48, 69, 53, .14); text-shadow: none; font-size: 12px; }
 .nba-rd-zoomlayer { position: absolute; inset: 0; z-index: 3; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #ece6d8; padding: 70px 16px 100px; touch-action: pan-x pan-y pinch-zoom; }
 .nba-rd-zoomlayer .nba-rd-sheet { margin: 0 auto; }
@@ -815,3 +816,38 @@ html.nba-noscroll, html.nba-noscroll body { overflow: hidden; }
 .nba-player-frame.is-fs .nba-watermark { font-size: clamp(13px, 1.6vw, 18px); }
 @media (max-width: 380px) { .nba-vc-btn { min-width: 38px; padding: 0 3px; } .nba-vc-time { font-size: 12px; margin-left: 2px; } }
 @media (prefers-reduced-motion: reduce) { .nba-vc-top, .nba-vc-bottom { transition: none; } }
+
+/* Audio lessons: calm dark card with the words following the voice. */
+.nba-audio.nba-ap { background: #18201b; color: #eef0ea; border-color: #18201b; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.nba-ap-stage { position: relative; padding: 22px 20px 0; }
+.nba-ap-hint { margin: 0 0 6px; text-align: center; color: rgba(238, 240, 234, .62); font: 400 15px/1.5 var(--nb-sans); }
+.nba-ap-lines { position: relative; height: clamp(220px, 38vh, 400px); overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.nba-ap-lines::-webkit-scrollbar { display: none; }
+.nba-ap-pad { height: 45%; }
+.nba-ap-line { margin: 0 auto; max-width: 34ch; padding: 10px 4px; text-align: center; font: 400 clamp(19px, 4.6vw, 26px)/1.5 var(--nb-serif, Georgia, serif); color: rgba(238, 240, 234, .38); cursor: pointer; transition: color .6s ease, transform .6s ease, opacity .6s ease; }
+.nba-ap-line.is-past { color: rgba(238, 240, 234, .2); }
+.nba-ap-line.is-now { color: #fff; transform: scale(1.04); }
+.nba-ap.no-text .nba-ap-lines, .nba-ap:not(.has-lines) .nba-ap-lines { display: none; }
+.nba-ap.no-text .nba-ap-hint, .nba-ap:not(.has-lines) .nba-ap-hint { padding: 28px 0 8px; font-size: 19px; color: #eef0ea; }
+.nba-ap.text-off .nba-ap-lines { display: none; }
+.nba-ap.text-off .nba-ap-hint { padding: 48px 0 30px; font-size: 19px; color: #eef0ea; }
+.nba-ap-ctr { padding: 14px 20px 6px; }
+.nba-ap-bar { position: relative; height: 22px; cursor: pointer; touch-action: none; }
+.nba-ap-bar::before, .nba-ap-buf, .nba-ap-fill { content: ""; position: absolute; left: 0; top: 9px; height: 4px; border-radius: 2px; }
+.nba-ap-bar::before { right: 0; background: rgba(255, 255, 255, .16); }
+.nba-ap-buf { background: rgba(255, 255, 255, .22); width: 0; }
+.nba-ap-fill { background: var(--nb-gold, #c9a45c); width: 0; }
+.nba-ap-knob { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; left: 0; }
+.nba-ap-bar:focus-visible { outline: 2px solid var(--nb-gold, #c9a45c); outline-offset: 2px; border-radius: 4px; }
+.nba-ap-times { display: flex; justify-content: space-between; font: 500 12px/1 var(--nb-sans); color: rgba(238, 240, 234, .6); font-variant-numeric: tabular-nums; }
+.nba-ap-row { display: flex; align-items: center; justify-content: space-between; max-width: 380px; margin: 8px auto 0; }
+.nba-ap-btn, .nba-ap-play { position: relative; display: grid; place-items: center; border: 0; background: none; color: #eef0ea; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; padding: 0; }
+.nba-ap-btn small { position: absolute; font: 700 8px/1 var(--nb-sans); top: 21px; }
+.nba-ap-play { width: 68px; height: 68px; background: #eef0ea; color: #18201b; }
+.nba-ap-play svg { width: 30px; height: 30px; }
+.nba-ap-text[aria-pressed="false"] { color: rgba(238, 240, 234, .4); }
+.nba-ap-btn:focus-visible, .nba-ap-play:focus-visible { outline: 2px solid var(--nb-gold, #c9a45c); outline-offset: 2px; }
+.nba-ap-note { margin: 4px 0 16px; text-align: center; font: 400 12.5px/1.4 var(--nb-sans); color: rgba(238, 240, 234, .5); }
+.nba-ap.is-fs, .nba-ap.is-fill { justify-content: center; border-radius: 0; }
+.nba-ap.is-fill { position: fixed; inset: 0; z-index: 99999; }
+.nba-ap.is-fs .nba-ap-lines, .nba-ap.is-fill .nba-ap-lines { height: 64vh; }

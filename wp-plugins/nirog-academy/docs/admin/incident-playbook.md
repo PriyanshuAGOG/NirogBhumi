@@ -9,7 +9,7 @@ related: admin-security-and-backups
 ---
 # A lesson video appears somewhere it should not
 
-1. Save the link and a screenshot. Read the watermark: name and phone ending.
+1. Save the link and take a screenshot of a paused moment (a plain, dark part of the picture works best). Open **Courses → Trace a recording**, choose the screenshot and raise **Strength** until a code such as *NB-K7MRXA* appears across the picture. Type the code and press **Find participant**. (If Settings → Watermark is set to the visible name, read the name and phone ending instead.)
 2. Find the participant (Courses → Enrollments → search). Check their Audit Log and device changes.
 3. Pause their access while you talk to them.
 4. Ask the hosting platform to remove the copy (most have a copyright form).

@@ -380,6 +380,12 @@
         return pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp, annotationMode: 0 }).promise.then(function () {
           holder.querySelectorAll('canvas').forEach(function (c) { c.width = 0; c.remove(); });
           holder.insertBefore(canvas, holder.firstChild);
+          if (cfg.traceBook && !holder.querySelector('.nba-trace')) {
+            var tr = document.createElement('div');
+            tr.className = 'nba-trace';
+            tr.style.backgroundImage = cfg.traceBook;
+            holder.appendChild(tr);
+          }
           if (cfg.watermark && !holder.querySelector('.nba-watermark')) {
             var mark = document.createElement('div');
             mark.className = 'nba-watermark';
@@ -856,6 +862,8 @@
      */
     var vframe = playerEl.querySelector('.nba-player-frame');
     if (vframe && media.tagName === 'VIDEO') { buildControls(vframe, media, attachOnce); }
+    var abox = playerEl.querySelector('.nba-audio');
+    if (abox && media.tagName === 'AUDIO') { buildPrompter(abox, media, attachOnce, player.tracks || []); }
 
     /* Moving watermark. */
     var mark = playerEl.querySelector('.nba-watermark');
@@ -867,6 +875,223 @@
       move();
       setInterval(move, 8000);
     }
+  }
+
+  /*
+   * Audio lessons (Yoga Nidra, guided practice): calm controls and, when the
+   * audio has a transcript, the words appear line by line as the voice
+   * speaks, like a teleprompter. The text can be hidden for eyes-closed
+   * listening, and the screen stays awake while the text is shown.
+   */
+  function buildPrompter(box, audio, attachOnce, tracks) {
+    var ico = {
+      play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+      pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+      back: '<path d="M11.5 5.5A7 7 0 1 1 5 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 2.5v6l-4-3z" fill="currentColor"/>',
+      fwd: '<path d="M12.5 5.5A7 7 0 1 0 19 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 2.5v6l4-3z" fill="currentColor"/>',
+      text: '<path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+      full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+      exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    };
+    var svg = function (k) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' + ico[k] + '</svg>'; };
+    var fmt = function (s) { s = Math.max(0, Math.floor(s || 0)); var m = Math.floor(s / 60); return m + ':' + ('0' + (s % 60)).slice(-2); };
+    var hasText = tracks.length > 0;
+    var intro = box.querySelector('.nba-lead');
+    audio.removeAttribute('controls');
+    box.classList.add('nba-ap');
+    box.innerHTML = '';
+    box.appendChild(audio);
+
+    var stage = document.createElement('div');
+    stage.className = 'nba-ap-stage';
+    stage.innerHTML = '<p class="nba-ap-hint"></p><div class="nba-ap-lines" aria-live="off"></div>';
+    stage.querySelector('.nba-ap-hint').textContent = intro ? intro.textContent : '';
+    var lines = stage.querySelector('.nba-ap-lines');
+    box.appendChild(stage);
+
+    var ctr = document.createElement('div');
+    ctr.className = 'nba-ap-ctr';
+    ctr.innerHTML =
+      '<div class="nba-ap-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="nba-ap-buf"></i><i class="nba-ap-fill"></i><b class="nba-ap-knob"></b></div>' +
+      '<div class="nba-ap-times"><span class="nba-ap-cur">0:00</span><span class="nba-ap-dur">0:00</span></div>' +
+      '<div class="nba-ap-row">' +
+      (hasText ? '<button type="button" class="nba-ap-btn nba-ap-text" aria-pressed="true">' + svg('text') + '</button>' : '<span class="nba-ap-btn" aria-hidden="true"></span>') +
+      '<button type="button" class="nba-ap-btn nba-ap-back">' + svg('back') + '<small>15</small></button>' +
+      '<button type="button" class="nba-ap-play">' + svg('play') + '</button>' +
+      '<button type="button" class="nba-ap-btn nba-ap-fwd">' + svg('fwd') + '<small>15</small></button>' +
+      '<button type="button" class="nba-ap-btn nba-ap-full">' + svg('full') + '</button>' +
+      '</div>';
+    box.appendChild(ctr);
+    var note = document.createElement('p');
+    note.className = 'nba-ap-note';
+    note.textContent = t('apLock');
+    box.appendChild(note);
+
+    var q = function (s) { return ctr.querySelector(s); };
+    var playBtn = q('.nba-ap-play'), bar = q('.nba-ap-bar'), fill = q('.nba-ap-fill'), buf = q('.nba-ap-buf'), knob = q('.nba-ap-knob');
+    var curEl = q('.nba-ap-cur'), durEl = q('.nba-ap-dur'), textBtn = q('.nba-ap-text'), fullBtn = q('.nba-ap-full');
+    playBtn.setAttribute('aria-label', t('vPlay'));
+    q('.nba-ap-back').setAttribute('aria-label', t('apBack'));
+    q('.nba-ap-fwd').setAttribute('aria-label', t('apFwd'));
+    fullBtn.setAttribute('aria-label', t('vFull'));
+    bar.setAttribute('aria-label', t('vSeek'));
+    if (textBtn) { textBtn.setAttribute('aria-label', t('apText')); }
+
+    var toggle = function () {
+      attachOnce().then(function () {
+        if (audio.paused) { var p = audio.play(); if (p && p.catch) { p.catch(function () {}); } } else { audio.pause(); }
+      });
+    };
+    var jump = function (d) { attachOnce().then(function () { audio.currentTime = Math.max(0, Math.min((audio.duration || 0) - 0.5, audio.currentTime + d)); }); };
+    playBtn.addEventListener('click', toggle);
+    q('.nba-ap-back').addEventListener('click', function () { jump(-15); });
+    q('.nba-ap-fwd').addEventListener('click', function () { jump(15); });
+
+    var paint = function () {
+      var d = audio.duration || 0, c = audio.currentTime || 0, pct = d ? c / d * 100 : 0;
+      fill.style.width = pct + '%';
+      knob.style.left = pct + '%';
+      curEl.textContent = fmt(c);
+      durEl.textContent = fmt(d);
+      bar.setAttribute('aria-valuemax', Math.floor(d));
+      bar.setAttribute('aria-valuenow', Math.floor(c));
+      bar.setAttribute('aria-valuetext', fmt(c) + ' / ' + fmt(d));
+      if (d && audio.buffered.length) { buf.style.width = (audio.buffered.end(audio.buffered.length - 1) / d * 100) + '%'; }
+    };
+    var setPlaying = function () {
+      var on = !audio.paused;
+      playBtn.innerHTML = svg(on ? 'pause' : 'play');
+      playBtn.setAttribute('aria-label', t(on ? 'vPause' : 'vPlay'));
+      box.classList.toggle('is-playing', on);
+      wake();
+    };
+    ['timeupdate', 'durationchange', 'progress', 'loadedmetadata'].forEach(function (ev) { audio.addEventListener(ev, paint); });
+    ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, setPlaying); });
+
+    var seekTo = function (e) {
+      var r = bar.getBoundingClientRect();
+      var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      attachOnce().then(function () { if (audio.duration) { audio.currentTime = x * audio.duration; paint(); } });
+    };
+    bar.addEventListener('pointerdown', function (e) {
+      bar.setPointerCapture(e.pointerId); seekTo(e);
+      var mv = function (ev) { seekTo(ev); };
+      bar.addEventListener('pointermove', mv);
+      bar.addEventListener('pointerup', function () { bar.removeEventListener('pointermove', mv); }, { once: true });
+    });
+    bar.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); jump(-15); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); jump(15); }
+    });
+
+    /* Keep the screen awake while the words are on screen and the audio plays. */
+    var lock = null, centre = null;
+    var showText = true;
+    var wake = function () {
+      var want = hasText && showText && !audio.paused && document.visibilityState === 'visible';
+      if (want && !lock && navigator.wakeLock) {
+        navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {});
+      } else if (!want && lock) { lock.release().catch(function () {}); lock = null; }
+    };
+    document.addEventListener('visibilitychange', wake);
+
+    /* Full screen: the whole dark card, for listening lying down. */
+    fullBtn.addEventListener('click', function () {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (box.requestFullscreen) { box.requestFullscreen().catch(function () { box.classList.toggle('is-fill'); }); } else { box.classList.toggle('is-fill'); }
+    });
+    var onFs = function () {
+      var on = document.fullscreenElement === box || box.classList.contains('is-fill');
+      fullBtn.innerHTML = svg(on ? 'exit' : 'full');
+      fullBtn.setAttribute('aria-label', t(on ? 'vExitFull' : 'vFull'));
+      box.classList.toggle('is-fs', on);
+      setTimeout(function () { if (centre) { centre(false); } }, 60);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+
+    if (!hasText) { box.classList.add('no-text'); paint(); return; }
+
+    /* The teleprompter. */
+    var cues = [], items = [], active = -1, cache = {}, shownLang = '', userAt = 0;
+    var parse = function (text) {
+      var out = [];
+      var toSec = function (s) { var p = s.trim().replace(',', '.').split(':').map(parseFloat); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
+      text.replace(/\r/g, '').split(/\n{2,}/).forEach(function (block) {
+        var ls = block.split('\n'), i = 0;
+        while (i < ls.length && ls[i].indexOf('-->') === -1) { i++; }
+        if (i >= ls.length) { return; }
+        var m = ls[i].match(/([\d:.,]+)\s+-->\s+([\d:.,]+)/);
+        var body = ls.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+        if (m && body) { out.push({ s: toSec(m[1]), e: toSec(m[2]), x: body }); }
+      });
+      return out;
+    };
+    var load = function (lang) {
+      var tr = tracks.filter(function (x) { return x.lang === lang; })[0] || tracks[0];
+      if (!cache[tr.lang]) {
+        cache[tr.lang] = fetch(tr.src, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); }).then(parse);
+        cache[tr.lang].catch(function () { delete cache[tr.lang]; });
+      }
+      return cache[tr.lang];
+    };
+    centre = function (smooth) {
+      var li = items[Math.max(0, active)];
+      if (!li || Date.now() - userAt < 4000) { return; }
+      lines.scrollTo({ top: li.offsetTop - lines.clientHeight / 2 + li.offsetHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    var mark = function () {
+      var c = audio.currentTime || 0, lo = 0, hi = cues.length - 1, f = -1;
+      while (lo <= hi) { var mid = (lo + hi) >> 1; if (cues[mid].s <= c + 0.15) { f = mid; lo = mid + 1; } else { hi = mid - 1; } }
+      if (f === active) { return; }
+      if (active >= 0 && items[active]) { items[active].classList.remove('is-now'); }
+      active = f;
+      items.forEach(function (li, i) { li.classList.toggle('is-past', i < f); });
+      if (f >= 0) { items[f].classList.add('is-now'); centre(true); }
+    };
+    var render = function (lang) {
+      if (lang === shownLang) { return; }
+      shownLang = lang;
+      load(lang).then(function (all) {
+        if (shownLang !== lang) { return; }
+        cues = all; items = []; active = -1;
+        lines.innerHTML = '';
+        var top = document.createElement('div'); top.className = 'nba-ap-pad'; lines.appendChild(top);
+        all.forEach(function (cue) {
+          var p = document.createElement('p');
+          p.className = 'nba-ap-line';
+          p.textContent = cue.x;
+          p.addEventListener('click', function () { attachOnce().then(function () { audio.currentTime = cue.s + 0.01; if (audio.paused) { toggle(); } }); });
+          lines.appendChild(p);
+          items.push(p);
+        });
+        var end = document.createElement('div'); end.className = 'nba-ap-pad'; lines.appendChild(end);
+        lines.lang = lang;
+        box.classList.add('has-lines');
+        mark();
+        centre(false);
+      }).catch(function () { box.classList.add('no-text'); });
+    };
+    audio.addEventListener('timeupdate', mark);
+    audio.addEventListener('seeked', function () { userAt = 0; mark(); centre(true); });
+    ['wheel', 'touchmove'].forEach(function (ev) { lines.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true }); });
+
+    var sel = page.querySelector('[data-text-lang]');
+    var pick = function () {
+      if (sel) { return sel.value; }
+      var ui = (document.documentElement.lang || '').slice(0, 2);
+      return tracks.some(function (x) { return x.lang === ui; }) ? ui : tracks[0].lang;
+    };
+    if (sel) { sel.addEventListener('change', function () { render(sel.value); }); }
+    render(pick());
+
+    textBtn.addEventListener('click', function () {
+      showText = !showText;
+      textBtn.setAttribute('aria-pressed', showText ? 'true' : 'false');
+      box.classList.toggle('text-off', !showText);
+      wake();
+      if (showText) { setTimeout(function () { userAt = 0; centre(false); }, 30); }
+    });
+    paint();
   }
 
   function buildControls(frame, video, attachOnce) {
