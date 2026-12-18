@@ -1,0 +1,152 @@
+YOU ARE HELPING ME PREPARE A SAMPLE PROGRAMME FOR MY ONLINE COURSE PLATFORM.
+
+ABOUT ME AND THE PROGRAMME
+I am a naturopath in Jaipur, India, working on diabetes care with the five elements, Ayurveda (plant-based medicine) and acupressure. Our programme is called "WoW – What We Eat, Our Way". I am attaching ONE SAMPLE DAY of it: video files, their caption/subtitle files (.srt or .vtt), and any script or text documents. I want you to turn this sample day into a JSON file that my course platform ("Nirog Bhumi Courses") can import. The participants are adults, mostly on phones, and read simple Hindi and English.
+
+WHAT TO ATTACH WHEN YOU SEND THIS (ChatGPT cannot watch video)
+Please attach, from the WoW-Sample-Day folder: (1) every caption file (.srt / .vtt), because the spoken content is in them; (2) every script, document or text file; (3) a plain list of ALL file names in the folder, exactly as they appear (videos, audio, PDFs, worksheets). If a video has no caption file, tell me which one, and do not guess what it says.
+
+YOUR STEPS
+1. Read all captions, scripts and documents completely. Work out the order of the day (welcome, practices, closing/journal) from the file names and the content.
+2. Make ONE week called "Foundations" (or a better title taken from the content) that contains the whole sample day as "Day 0", ie "day": 0 for every item. Programmes on this platform start at Day 0.
+3. For every video or audio file, create one item. In "video" (or "audio" for audio-only practices such as Yoga Nidra) write the file name WITHOUT the extension, exactly as it appears in my list. If two files could match, include the folder, for example "Day 1/Lesson 02 Feet Ankles and Knees".
+4. For every item, write "notes": a short HTML text shown directly below the video, in this order:
+   - <h3>About this lesson</h3> and 2-4 short, plain sentences saying what the lesson is about, based ONLY on what is said in the caption or script.
+   - Precautions inside <div class="nba-caution"><h3>Before you begin</h3><ul><li>…</li></ul></div>, using ONLY the cautions that are actually said or written in my material (for example who should skip a practice). Do not add medical advice of your own. If there are none, leave this box out.
+   - Sources inside <div class="nba-sources"><h3>Sources</h3><ul><li>…</li></ul></div>, using ONLY sources that appear in my documents. NEVER invent or "remember" a source, author, study or link. If my material gives none for that lesson, leave the sources box out.
+5. Add "title" (short), "title_hi" (simple everyday Hindi), "summary" (one sentence), and
+6. If the day includes a reading or journal prompt, add it as an item of type "reading" with the text in "text" (blank lines between paragraphs), or as a "reading" Library name if I give it as a separate file.
+7. If a worksheet or PDF belongs to a lesson, list it in "downloads" using its file name without the extension.
+8. In "programme" set: "title": "WoW – What We Eat, Our Way (sample)", a one-sentence "summary" and "summary_hi" based on my material, "release": "self-paced", "autonext_seconds": 8, "sequential": false, "access_days": 180, and a short "safety_note" and "safety_note_hi" ONLY if my documents contain one; otherwise leave them out and tell me.
+9. Add a "checkin" for the week with 3 to 5 simple questions (types allowed: rating, scale, choice, multi, yesno, text, long). Keep them neutral and about the participant's experience, not about medical outcomes.
+
+HONESTY RULES (IMPORTANT)
+- Do not invent content. Everything must come from my files. If something is missing or unclear, leave the field out and list it for me AFTER the JSON under the heading "Questions for you" (not inside the JSON).
+- Do not make health promises such as "cures", "reverses" or "controls blood sugar". Describe practices; do not claim results.
+- Do not copy my text word for word into "notes" for long passages; summarise in plain language, but keep every precaution and every source exactly as written.
+- Hindi: simple, everyday, warm. No difficult Sanskrit unless it is the name of the practice. If unsure of a Hindi word, keep the English term in brackets.
+
+OUTPUT FORMAT
+First, the JSON in ONE code block, valid JSON only (double quotes, no comments, no trailing commas, no line breaks inside strings except written as \n). Then, after it, a short list "Questions for you" with anything you could not decide. Do not write anything else.
+
+THE IMPORT FORMAT (follow exactly)
+Turn the programme below into JSON for the Nirog Bhumi Courses importer. Reply as described above.
+
+Rules:
+- Use exactly the structure of the example. Leave out fields you do not know.
+- "weeks" is the list of weeks in order. Each week has "title" and "items" in the order participants should follow them.
+- Item "type" is one of: video, audio, booklet, reading, live.
+- "day" is the day the item opens, counted from the participant's start (0 = first day, 7 = second week). Programmes call their first day Day 0 (a welcome day), so "day" matches the day names. Set "day_zero": false only if the first day should be called Day 1.
+- "video", "booklet" and "reading" are the NAMES of files already in our Library (as close to the file name as possible). For a reading written here, use "text" instead (blank lines between paragraphs).
+- "downloads" is a list of Library file names (worksheets, charts).
+- For a YouTube video, put the link in "youtube" instead of "video".
+- "live" items need "starts_at" as "YYYY-MM-DD HH:MM" (India time) and "minutes".
+- Each week may have a "checkin" with "questions". Question "type" is one of: rating (1–5), scale (0–10), choice, multi, yesno, text, long. "choice" and "multi" need "options".
+- Add Hindi in the *_hi fields (simple everyday Hindi) where you can.
+- "release" is self-paced, batch or all-at-once. "autonext_seconds" (0, 5, 8, 10 or 15) starts the next lesson after a countdown when a video ends; 0 stays on the lesson.
+- "notes" on a video or audio is the text shown below it: what it is about, precautions in <div class="nba-caution">…</div> and sources in <div class="nba-sources">…</div>. Only list sources given in the programme; never invent one.
+
+Example:
+{
+    "programme": {
+        "title": "Diabetes Reversal — 6 months",
+        "title_hi": "डायबिटीज़ रिवर्सल — 6 महीने",
+        "summary": "A daily routine of food, movement, breath and rest, week by week.",
+        "summary_hi": "खाना, चलना-फिरना, साँस और आराम — हफ़्ते दर हफ़्ते रोज़ की दिनचर्या।",
+        "release": "self-paced",
+        "access_days": 180,
+        "sequential": false,
+        "autonext_seconds": 8,
+        "safety_note": "Keep taking your medicines as your doctor advised. If you feel dizzy, shaky or unwell, stop and rest.",
+        "safety_note_hi": "अपनी दवाइयाँ डॉक्टर की सलाह के अनुसार लेते रहें। चक्कर, कंपकंपी या कमज़ोरी लगे तो रुकें और आराम करें।"
+    },
+    "weeks": [
+        {
+            "title": "Getting started",
+            "title_hi": "शुरुआत",
+            "items": [
+                {
+                    "type": "video",
+                    "title": "Welcome to the programme",
+                    "title_hi": "प्रोग्राम में आपका स्वागत है",
+                    "day": 0,
+                    "video": "Welcome to Nirog Bhumi",
+                    "summary": "How the six months work.",
+                    "notes": "<h3>About this video</h3>\n\nHow the programme works.\n\n<div class=\"nba-caution\"><h3>Before you begin</h3><ul><li>Keep taking your medicines as advised.</li></ul></div>"
+                },
+                {
+                    "type": "booklet",
+                    "title": "Week 1 booklet",
+                    "day": 0,
+                    "booklet": "Week 1 booklet"
+                },
+                {
+                    "type": "reading",
+                    "title": "A simple rhythm for your day",
+                    "day": 1,
+                    "reading": "A simple rhythm"
+                },
+                {
+                    "type": "reading",
+                    "title": "Your first week at a glance",
+                    "day": 1,
+                    "text": "Wake before sunrise.\n\nWalk for 15 minutes after each meal."
+                },
+                {
+                    "type": "audio",
+                    "title": "Guided relaxation",
+                    "day": 2,
+                    "video": "Guided relaxation",
+                    "downloads": [
+                        "Daily tracker"
+                    ]
+                },
+                {
+                    "type": "live",
+                    "title": "Week 1 live Q&A",
+                    "starts_at": "2027-01-10 19:00",
+                    "minutes": 60,
+                    "join_url": "https://meet.google.com/abc-defg-hij"
+                }
+            ],
+            "checkin": {
+                "title": "Week 1 check-in",
+                "title_hi": "हफ़्ता 1 — आपका अनुभव",
+                "opens": "after_week",
+                "questions": [
+                    {
+                        "type": "rating",
+                        "text": "How did this week feel?",
+                        "text_hi": "यह हफ़्ता कैसा रहा?",
+                        "required": true
+                    },
+                    {
+                        "type": "choice",
+                        "text": "During meditation, did your mind stay in place or wander?",
+                        "options": [
+                            "Mostly stayed",
+                            "Wandered sometimes",
+                            "Wandered a lot"
+                        ]
+                    },
+                    {
+                        "type": "long",
+                        "text": "Anything you would like to tell us?"
+                    }
+                ]
+            }
+        }
+    ],
+    "bonus": [
+        {
+            "type": "video",
+            "title": "Kitchen spices: a short guide",
+            "video": "Kitchen spices",
+            "category": "Recipes"
+        }
+    ]
+}
+
+The programme:
+
+[The sample day files are attached above.]
