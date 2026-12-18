@@ -113,8 +113,6 @@ final class Router {
       'pdfWorker' => NBA_URL . 'assets/vendor/pdfjs/pdf.worker.min.js?ver=4.10.38',
       'book3d' => self::asset('js/book3d.js'),
       'study' => self::asset('js/study.js'),
-      'watermark' => self::watermark_text(),
-      'traceBook' => self::trace_background(true),
       'logo' => NBA_URL . 'assets/img/logo-144.png?ver=' . NBA_VERSION,
       'i18n' => [
         'saved' => __('Saved', 'nirog-academy'),
@@ -521,8 +519,6 @@ final class Router {
       $r['url'] = nba()->stream->resource_url($lesson->ID, $r['id']);
       $resources[] = $r;
     }
-    $watermark = self::watermark_text();
-    $trace = self::trace_background();
 
     $module_id = nba()->curriculum->module_of($lesson->ID);
     $week_index = 0;
@@ -573,31 +569,8 @@ final class Router {
       'prev' => $prev && nba()->gate->check_lesson($user_id, $prev)->allowed ? $prev : 0,
       'next' => $next,
       'next_open' => $next && nba()->gate->check_lesson($user_id, $next)->allowed,
-      'watermark' => $watermark,
-      'trace' => $trace,
       'is_bonus' => get_post_meta($lesson->ID, '_nba_placement', true) === 'bonus',
     ], ['title' => I18n::field($lesson->ID, 'title')]);
-  }
-
-  /** The hidden participant code tiled over videos and booklet pages (a CSS background), or ''. */
-  public static function trace_background(bool $dark = false): string {
-    $uid = get_current_user_id();
-    return $uid && \NirogBhumi\Academy\Support\Trace::mode() === 'trace' ? \NirogBhumi\Academy\Support\Trace::background($uid, $dark) : '';
-  }
-
-  /** Name and phone ending shown over videos and booklet pages, when the visible watermark is chosen. */
-  public static function watermark_text(): string {
-    $user = wp_get_current_user();
-    if (!$user->ID || \NirogBhumi\Academy\Support\Trace::mode() !== 'name') {
-      return '';
-    }
-    $phone = (string) get_user_meta($user->ID, 'billing_phone', true);
-    return trim($user->display_name . ' · ' . ($phone ? '••' . substr(preg_replace('/\D/', '', $phone), -4) : self::mask_email($user->user_email)));
-  }
-
-  private static function mask_email(string $email): string {
-    [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
-    return mb_substr($local, 0, 2) . '•••@' . $domain;
   }
 
   private static function orientation(int $user_id): never {

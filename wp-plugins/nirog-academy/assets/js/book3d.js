@@ -10,7 +10,7 @@
  * Pages are drawn by PDF.js into canvases and used as textures; only pages
  * near the open spread are drawn, sharper when zoomed.
  *
- * Usage: createBook({ host, pdf, total, ratio, resume, watermark, onPages,
+ * Usage: createBook({ host, pdf, total, ratio, resume, onPages,
  * onEnd, onTurn, sound }) → { next, prev, toggleZoom, zoomed, setSound,
  * destroy }.
  */
@@ -182,13 +182,6 @@ export function createBook(opts) {
         const gr = g.createLinearGradient(spineLeft ? 0 : c.width, 0, spineLeft ? gw : c.width - gw, 0);
         gr.addColorStop(0, 'rgba(60,50,35,0.16)'); gr.addColorStop(1, 'rgba(60,50,35,0)');
         g.fillStyle = gr; g.fillRect(spineLeft ? 0 : c.width - gw, 0, gw, c.height);
-        if (opts.watermark) {
-          g.save();
-          g.font = '600 ' + Math.round(c.height * 0.014) + 'px Inter, Arial, sans-serif';
-          g.fillStyle = 'rgba(48,69,53,0.12)';
-          g.fillText(opts.watermark, c.width * (0.1 + (n * 37 % 40) / 100), c.height * (0.16 + (n * 53 % 64) / 100));
-          g.restore();
-        }
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = aniso;

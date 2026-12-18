@@ -587,68 +587,6 @@ final class Pages {
     self::footer();
   }
 
-  // ------------------------------------------------------------ trace
-
-  /** Reveal the hidden participant code in a screenshot of a leaked recording, and look it up. */
-  public static function trace(): void {
-    self::header(__('Trace a recording', 'nirog-academy'), __('Every video and booklet page carries a hidden participant code (it looks like NB-K7MRXA). Open a screenshot or a paused frame of the leaked recording below, raise the strength until the code shows, then type the code to see whose account it came from. The picture stays on this computer: it is not uploaded.', 'nirog-academy'));
-    $code = isset($_GET['code']) ? sanitize_text_field(wp_unslash((string) $_GET['code'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-    echo '<h2>' . esc_html__('1. Reveal the code', 'nirog-academy') . '</h2>';
-    echo '<p><input type="file" id="nba-trace-file" accept="image/*"> <label>' . esc_html__('Strength', 'nirog-academy') . ' <input type="range" id="nba-trace-gain" min="5" max="60" value="25"></label> <label><input type="checkbox" id="nba-trace-invert"> ' . esc_html__('Invert', 'nirog-academy') . '</label></p>';
-    echo '<canvas id="nba-trace-out" style="max-width:100%;height:auto;background:#777;display:none;border-radius:4px"></canvas>';
-    echo '<h2>' . esc_html__('2. Look up the code', 'nirog-academy') . '</h2>';
-    echo '<form method="get"><input type="hidden" name="page" value="nba-trace"><input type="text" name="code" value="' . esc_attr($code) . '" placeholder="NB-K7MRXA" class="regular-text" style="text-transform:uppercase"> <button class="button button-primary">' . esc_html__('Find participant', 'nirog-academy') . '</button></form>';
-    if ($code !== '') {
-      $uid = \NirogBhumi\Academy\Support\Trace::owner($code);
-      if ($uid && ($u = get_userdata($uid))) {
-        nba()->audit->log('trace.lookup', $uid, 'user', $uid, ['code' => $code]);
-        echo '<div class="notice notice-warning inline"><p>' . sprintf(
-          /* translators: 1: participant link, 2: email */
-          esc_html__('This code belongs to %1$s (%2$s).', 'nirog-academy'),
-          self::participant_link($uid, $u->display_name), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-          esc_html($u->user_email)
-        ) . '</p></div>';
-      } else {
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('No participant has this code. Check the letters again: the code has 6 characters after "NB-".', 'nirog-academy') . '</p></div>';
-      }
-    }
-    ?>
-<script>
-(function () {
-  var file = document.getElementById('nba-trace-file'), gain = document.getElementById('nba-trace-gain'), inv = document.getElementById('nba-trace-invert'), out = document.getElementById('nba-trace-out'), img = null;
-  function draw() {
-    if (!img) { return; }
-    var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1600 / w);
-    w = Math.round(w * k); h = Math.round(h * k);
-    out.width = w; out.height = h; out.style.display = 'block';
-    var c = out.getContext('2d');
-    c.filter = 'blur(1.5px)'; // calms the grain so the letters stand out
-    c.drawImage(img, 0, 0, w, h);
-    c.filter = 'none';
-    var src = c.getImageData(0, 0, w, h);
-    // A blurred copy (draw small, then large) is the picture without the fine mark.
-    var s = document.createElement('canvas'); s.width = Math.max(1, Math.round(w / 14)); s.height = Math.max(1, Math.round(h / 14));
-    var sc = s.getContext('2d'); sc.imageSmoothingQuality = 'high'; sc.drawImage(img, 0, 0, s.width, s.height);
-    c.imageSmoothingQuality = 'high'; c.drawImage(s, 0, 0, w, h);
-    var blur = c.getImageData(0, 0, w, h), g = +gain.value, d = src.data, b = blur.data, sign = inv.checked ? -1 : 1;
-    for (var i = 0; i < d.length; i += 4) {
-      var y = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) - (b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11);
-      var v = Math.max(0, Math.min(255, 128 + sign * y * g));
-      d[i] = d[i + 1] = d[i + 2] = v;
-    }
-    c.putImageData(src, 0, 0);
-  }
-  file.addEventListener('change', function () {
-    var f = file.files && file.files[0]; if (!f) { return; }
-    var u = URL.createObjectURL(f); img = new Image(); img.onload = draw; img.src = u;
-  });
-  gain.addEventListener('input', draw); inv.addEventListener('change', draw);
-})();
-</script>
-    <?php
-    self::footer();
-  }
-
   // ------------------------------------------------------------ announcements
 
   public static function announcements(): void {
@@ -873,11 +811,6 @@ final class Pages {
     echo '<h2>' . esc_html__('Video', 'nirog-academy') . '</h2><table class="form-table"><tbody>';
     $field(__('Automatic transcripts', 'nirog-academy'), $check('ai_processing', __('Use a processing computer for automatic transcripts, translation and an AI voice', 'nirog-academy')), __('Off: uploaded videos play as they are, and subtitles are written or imported in the Studio. On: a team computer running the AI lesson helper processes each upload first (see the guide "The processing computer").', 'nirog-academy'));
     $field(__('Original videos', 'nirog-academy'), $check('keep_originals', __('Keep the original file of videos uploaded in the Studio', 'nirog-academy')), __('Needed to remake a video later (for example a new Hindi voice after correcting the translation). Turn off to save hosting space; originals can also be deleted one by one in the Video library.', 'nirog-academy'));
-    $field(__('Watermark', 'nirog-academy'), self::select($name . '[watermark]', [
-      'trace' => __('Hidden trace mark (recommended)', 'nirog-academy'),
-      'name' => __('Visible moving name and phone ending', 'nirog-academy'),
-      'off' => __('None', 'nirog-academy'),
-    ], \NirogBhumi\Academy\Support\Trace::mode()), __('The hidden mark is a participant code tiled faintly over videos and booklet pages. It does not distract while watching, but a screenshot of a leaked recording reveals it: see Academy → Trace a recording. Heavy compression of a recording can weaken it.', 'nirog-academy'));
     $field(__('Video link lifetime (seconds)', 'nirog-academy'), $num('signed_url_ttl', 300, 86400), __('How long a page of video stays playable before it needs a reload. Links only work for the logged-in participant on their registered device.', 'nirog-academy'));
     echo '</tbody></table>';
 

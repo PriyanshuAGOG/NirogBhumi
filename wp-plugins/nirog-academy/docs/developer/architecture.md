@@ -53,7 +53,7 @@ Services: `nba()->settings`, `audit`, `curriculum`, `enrollments`, `cohorts`, `d
 - **Fast lane** (`Rest\FastLane`): the frequent lesson reports (`lessons/{id}/progress`, `lessons/{id}/pages`, `stream/claim`) are answered on `after_setup_theme`, before `init` and before the REST server registers every plugin's routes — same URL, same cookie + `wp_rest` nonce + access checks; anything else falls through to the normal REST API. About 3–4× cheaper per report. Watch progress is reported every 30 s while playing (plus pause/end/hidden).
 - **Demo programme** (`Admin\Demo`): built from `demo/` (encrypted sample HLS, PDFs, covers); every created ID is stored in the `nba_demo` option and `Demo::remove()` deletes only those. The demo user (user meta `nba_demo_user`) bypasses the launch lock and one-device rule and is never emailed.
 - **Course Studio as a small React app** built on WordPress's bundled React (`wp-element`) with htm templates — no build step. It talks to `/wp-json/nirog-academy/v1/studio/*` (capability `edit_nba_items`).
-- **Booklets** are private PDFs rendered page by page with PDF.js (bundled, `isEvalSupported: false`), served through the gate, with a per-page watermark and page-based progress.
+- **Booklets** are private PDFs rendered page by page with PDF.js (bundled, `isEvalSupported: false`), served through the gate, with page-based progress.
 - **Times stored in UTC**, shown in the site timezone; lessons open at local midnight.
 - **Bilingual.** Interface strings via WordPress i18n (`languages/`), content via optional `_hi` meta fields with English fallback.
 

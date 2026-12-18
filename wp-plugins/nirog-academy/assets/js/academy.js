@@ -380,20 +380,6 @@
         return pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp, annotationMode: 0 }).promise.then(function () {
           holder.querySelectorAll('canvas').forEach(function (c) { c.width = 0; c.remove(); });
           holder.insertBefore(canvas, holder.firstChild);
-          if (cfg.traceBook && !holder.querySelector('.nba-trace')) {
-            var tr = document.createElement('div');
-            tr.className = 'nba-trace';
-            tr.style.backgroundImage = cfg.traceBook;
-            holder.appendChild(tr);
-          }
-          if (cfg.watermark && !holder.querySelector('.nba-watermark')) {
-            var mark = document.createElement('div');
-            mark.className = 'nba-watermark';
-            mark.textContent = cfg.watermark;
-            mark.style.left = (8 + (n * 37) % 46) + '%';
-            mark.style.top = (14 + (n * 53) % 66) + '%';
-            holder.appendChild(mark);
-          }
         });
       });
     }
@@ -534,7 +520,7 @@
         root.dataset.mode = 'book';
         book = mod.createBook({
           host: stage, pdf: pdf, total: total, ratio: ratio, resume: current,
-          watermark: cfg.watermark, coverColor: res[1], sound: soundOn,
+          coverColor: res[1], sound: soundOn,
           onPages: function (first, last) { showPages(first, last); },
           onEnd: showEnd,
           onZoomChange: function (on) { zoomed = on; btnZoom.setAttribute('aria-pressed', on ? 'true' : 'false'); root.classList.toggle('is-zoomed', on); wake(); },
@@ -858,23 +844,12 @@
      * Our own video controls, drawn inside the video frame like a video
      * app: play, back and forward 10 seconds, the position bar, time, speed,
      * captions and full screen. Full screen takes the whole frame, so the
-     * logo, the name watermark and the up-next countdown stay on screen.
+     * logo, the lesson title and the up-next countdown stay on screen.
      */
     var vframe = playerEl.querySelector('.nba-player-frame');
     if (vframe && media.tagName === 'VIDEO') { buildControls(vframe, media, attachOnce); }
     var abox = playerEl.querySelector('.nba-audio');
     if (abox && media.tagName === 'AUDIO') { buildPrompter(abox, media, attachOnce, player.tracks || []); }
-
-    /* Moving watermark. */
-    var mark = playerEl.querySelector('.nba-watermark');
-    if (mark) {
-      var move = function () {
-        mark.style.left = (6 + Math.random() * 58) + '%';
-        mark.style.top = (8 + Math.random() * 72) + '%';
-      };
-      move();
-      setInterval(move, 8000);
-    }
   }
 
   /*

@@ -73,6 +73,12 @@ final class Installer {
     // programme before, so clear that value and let the new default apply.
     if ($from > 0 && $from < 6) {
       delete_metadata('post', 0, '_nba_day_zero', '0', true);
+      // The video watermark is gone: drop its stored setting.
+      $settings = get_option(\NirogBhumi\Academy\Support\Settings::OPTION, []);
+      if (is_array($settings) && array_key_exists('watermark', $settings)) {
+        unset($settings['watermark']);
+        update_option(\NirogBhumi\Academy\Support\Settings::OPTION, $settings);
+      }
     }
     do_action('nba_migrated', $from, NBA_DB_VERSION);
   }

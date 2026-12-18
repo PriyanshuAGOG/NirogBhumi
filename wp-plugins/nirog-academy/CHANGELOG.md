@@ -3,7 +3,7 @@
 ## 1.15.0 — 2026-12-18
 
 - **Day 0 is the default.** Every programme now counts its first day as Day 0, a welcome day for introducing the programme. Existing programmes switch over on update; untick *Start counting at Day 0* in Programme → Settings (or set `"day_zero": false` in an import) to call the first day Day 1.
-- **Hidden trace mark instead of the moving name.** Videos and booklet pages no longer show the participant's name and phone ending. Instead the participant's code (for example *NB-K7MRXA*) is tiled across the picture at about 1% strength, too faint to notice while watching. **Courses → Trace a recording** reveals it from a screenshot of a leaked copy and finds the participant. Settings → Watermark: hidden mark (default), visible name, or none. Heavy compression or filming a screen can weaken the mark.
+- **No watermark on videos and booklets.** The moving name and phone ending are gone, so nothing distracts from the practice. The Watermark setting is removed.
 - **Audio lessons with words on screen (Yoga Nidra).** Audio lessons open in a calm dark player with large play, back/forward 15 seconds, a position bar and full screen. When the audio has captions, the words appear line by line as the voice speaks, like a teleprompter; tap a line to go there, or hide the words to listen with eyes closed. The screen stays awake while the words show.
 - **Library: work on many items at once.** *Select all* for what the tab, folder or search shows, shift-click to tick a range, and bulk **Move to…**, **Rename…** (replace a word in every title or add text at the start), **Mark as live recordings / video lessons** and **Delete** (items used in lessons are skipped).
 

@@ -17,8 +17,6 @@
  * @var int         $prev
  * @var int         $next
  * @var bool        $next_open
- * @var string      $watermark
- * @var string      $trace
  * @var bool        $is_bonus
  */
 use NirogBhumi\Academy\Frontend\Router;
@@ -208,8 +206,6 @@ $config = $player ? [
           <video class="nba-media" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture<?php echo $poster ? ' poster="' . esc_url($poster) . '"' : ''; ?>>
             <?php foreach ($tracks as $t) : ?><track kind="captions" srclang="<?php echo esc_attr($t['lang']); ?>" label="<?php echo esc_attr($t['label']); ?>" src="<?php echo esc_url($t['src']); ?>"><?php endforeach; ?>
           </video>
-          <?php if (!empty($trace)) : ?><div class="nba-trace" aria-hidden="true" style="background-image:<?php echo esc_attr($trace); ?>"></div><?php endif; ?>
-          <?php if ($watermark) : ?><div class="nba-watermark" aria-hidden="true"><?php echo esc_html($watermark); ?></div><?php endif; ?>
         </div>
       <?php endif; ?>
       <?php if ($audio_langs || count($tracks) > 1) : ?>
