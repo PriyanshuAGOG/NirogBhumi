@@ -285,6 +285,8 @@ final class Import {
         'day_zero' => isset($p['day_zero']) ? (bool) $p['day_zero'] : null,
         'open_access' => isset($p['open_access']) ? (bool) $p['open_access'] : null,
         'ack' => isset($p['safety_note']) ? wpautop(esc_html((string) $p['safety_note'])) : null,
+        'ack_label' => isset($p['safety_confirm']) ? (string) $p['safety_confirm'] : null,
+        'ack_label_hi' => isset($p['safety_confirm_hi']) ? (string) $p['safety_confirm_hi'] : null,
         'ack_hi' => isset($p['safety_note_hi']) ? wpautop(esc_html((string) $p['safety_note_hi'])) : null,
       ], static fn($v) => $v !== null));
     }

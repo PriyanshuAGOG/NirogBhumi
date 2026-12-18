@@ -784,6 +784,16 @@ $check('join: staff may not use a code', !$adm || $au->invoke(null, $adm->user_e
 $check('join: a programme link of an open programme leads to the join page', $oj::slug_for_view('programme', 'join-test') === 'join-test' && $oj::slug_for_view('programme', 'nope') === '');
 wp_delete_post($pj, true);
 
+// ---- 1.17.3: a programme's own sentence next to the safety tick box.
+$pa = wp_insert_post(['post_type' => 'nba_programme', 'post_status' => 'publish', 'post_title' => 'Ack label test']);
+NirogBhumi\Academy\Studio\Studio::update_programme($pa, ['ack' => '<p>Note</p>']);
+$v1 = (string) get_post_meta($pa, '_nba_ack_version', true);
+sleep(1);
+NirogBhumi\Academy\Studio\Studio::update_programme($pa, ['ack_label' => 'I am 18 or older.']);
+$check('ack label: saved on the programme', NirogBhumi\Academy\Support\I18n::field($pa, 'ack_label') === 'I am 18 or older.');
+$check('ack label: changing it asks people to accept again', (string) get_post_meta($pa, '_nba_ack_version', true) !== $v1 && $v1 !== '');
+wp_delete_post($pa, true);
+
 $failed = count(array_filter($results, static fn($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " checks passed\n";
 if ($failed && defined('WP_CLI')) {

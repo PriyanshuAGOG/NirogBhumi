@@ -4,6 +4,7 @@
  *
  * @var WP_Post $programme
  * @var string  $text
+ * @var string  $label  the sentence next to the tick box
  * @var int     $next
  */
 use NirogBhumi\Academy\Frontend\Router;
@@ -21,7 +22,7 @@ defined('ABSPATH') || exit;
     <input type="hidden" name="programme_id" value="<?php echo (int) $programme->ID; ?>">
     <input type="hidden" name="next" value="<?php echo (int) $next; ?>">
     <?php wp_nonce_field('nba_ack', '_nbanonce'); ?>
-    <label class="nba-check"><input type="checkbox" name="accept" value="1" required> <?php esc_html_e('I have read this and I understand it.', 'nirog-academy'); ?></label>
+    <label class="nba-check"><input type="checkbox" name="accept" value="1" required> <?php echo esc_html($label); ?></label>
     <div><button class="nba-btn" type="submit"><?php esc_html_e('Continue', 'nirog-academy'); ?></button></div>
   </form>
 </div>

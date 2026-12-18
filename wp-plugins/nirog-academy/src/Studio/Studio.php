@@ -55,6 +55,8 @@ final class Studio {
     'element' => '_nba_element',
     'ack' => '_nba_ack_text',
     'ack_hi' => '_nba_ack_text_hi',
+    'ack_label' => '_nba_ack_label',
+    'ack_label_hi' => '_nba_ack_label_hi',
   ];
 
   // ------------------------------------------------------------------ read
@@ -345,11 +347,11 @@ final class Studio {
         'sequential', 'day_zero', 'open_access' => $v ? '1' : '0',
         'autonext' => (string) max(0, min(30, (int) $v)),
         'ack', 'ack_hi' => wp_kses_post((string) $v),
-        'title_hi' => sanitize_text_field((string) $v),
+        'title_hi', 'ack_label', 'ack_label_hi' => sanitize_textarea_field(mb_substr((string) $v, 0, 600)),
         default => sanitize_textarea_field((string) $v),
       };
-      if ($key === 'ack' && $v !== (string) get_post_meta($id, '_nba_ack_text', true)) {
-        update_post_meta($id, '_nba_ack_version', $v === '' ? '' : gmdate('Ymd-His'));
+      if (($key === 'ack' && $v !== (string) get_post_meta($id, '_nba_ack_text', true)) || ($key === 'ack_label' && $v !== (string) get_post_meta($id, '_nba_ack_label', true) && (string) get_post_meta($id, '_nba_ack_text', true) !== '')) {
+        update_post_meta($id, '_nba_ack_version', gmdate('Ymd-His'));
       }
       update_post_meta($id, $meta, $v);
     }

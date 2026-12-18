@@ -610,6 +610,7 @@ final class Router {
     View::page('orientation', [
       'programme' => $programme,
       'text' => I18n::field($programme->ID, 'ack_text'),
+      'label' => trim(I18n::field($programme->ID, 'ack_label')) !== '' ? I18n::field($programme->ID, 'ack_label') : __('I have read this and I understand it.', 'nirog-academy'),
       'next' => $next,
     ], ['title' => __('Before you begin', 'nirog-academy')]);
   }

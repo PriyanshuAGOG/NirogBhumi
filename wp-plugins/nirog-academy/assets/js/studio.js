@@ -1062,6 +1062,8 @@
         <p className="st-muted">Participants read and accept this once, before their first lesson. Please have it written or approved by your clinical team. Changing the English text asks everyone to accept the new version.</p>
         ${h(Field, { label: 'English', wide: true }, html`<textarea rows="8" value=${d.ack} onChange=${function (e) { set('ack', e.target.value); }}></textarea>`)}
         ${h(Field, { label: 'Hindi', wide: true }, html`<textarea rows="8" value=${d.ack_hi} onChange=${function (e) { set('ack_hi', e.target.value); }}></textarea>`)}
+        ${h(Field, { label: 'Sentence next to the tick box (English)', help: 'What each person confirms. Leave empty for: I have read this and I understand it.', wide: true }, html`<textarea rows="4" value=${d.ack_label} onChange=${function (e) { set('ack_label', e.target.value); }}></textarea>`)}
+        ${h(Field, { label: 'Sentence next to the tick box (Hindi)', wide: true }, html`<textarea rows="4" value=${d.ack_label_hi} onChange=${function (e) { set('ack_label_hi', e.target.value); }}></textarea>`)}
       </div>
 
       <div className="st-settings-group">

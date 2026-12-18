@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.3 — 2026-12-18
+
+- **Your own sentence next to the safety tick box.** In a programme's Settings → *Health and safety note* there are now two new boxes, English and Hindi, for the sentence people confirm (for example "I am 18 or older. I do not currently have any medical condition…"). Leave them empty to keep "I have read this and I understand it." Changing the sentence asks everyone to accept again. Import files accept `"safety_confirm"` and `"safety_confirm_hi"`.
+
 ## 1.17.2 — 2026-12-18
 
 - **Emails now always show your sender name.** The name set in Courses → Settings → *Email sender name* (default "Nirog Bhumi") is applied at the last moment before sending, so the site title, the theme or another plugin can no longer replace it. The sender *address* is still set by your site or mail plugin.
