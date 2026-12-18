@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.1 — 2026-12-18
+
+- **Work on many lessons at once in a programme.** In Course Studio → a programme → Weeks (and Bonus), every item has a tick box, and each week, *Not in a week* and the Bonus list have a box to tick all of their items. Shift-click ticks a range. A bar at the bottom of the screen then offers **Move to…** a week, **Publish**, **Make draft** and **Delete** for all ticked items in one go.
+
 ## 1.15.0 — 2026-12-18
 
 - **Day 0 is the default.** Every programme now counts its first day as Day 0, a welcome day for introducing the programme. Existing programmes switch over on update; untick *Start counting at Day 0* in Programme → Settings (or set `"day_zero": false` in an import) to call the first day Day 1.

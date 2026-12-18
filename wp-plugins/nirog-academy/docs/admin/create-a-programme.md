@@ -70,3 +70,12 @@ Add them under a week (they then appear inside that week for participants) or fr
 | "Not saved" at the top | Check your internet and try again. If it repeats, reload the page. |
 | Upload fails | The file may be larger than the server allows (the limit is shown in the upload box). Ask Hostinger to raise "upload_max_filesize". |
 | I need the old WordPress screen | Programmes and lessons can still be opened at `wp-admin/post.php?post=ID&action=edit`, but the Studio is the intended place. |
+
+# Changing many lessons at once
+
+In **Weeks** (and **Bonus**), tick the box at the start of each item you want, or tick the box beside a week's name (or beside *Not in a week*) to select everything in it. Shift-click ticks everything between two ticks. A bar appears at the bottom of the screen:
+
+- **Move to…** puts the ticked items at the end of the week you choose.
+- **Publish** or **Make draft** changes them all.
+- **Delete** removes them all after one confirmation (they go to the WordPress trash, so they can be restored from there).
+- **Clear** unticks everything.

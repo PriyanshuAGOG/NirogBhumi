@@ -407,7 +407,7 @@
         </header>
 
         ${tab === 'weeks' ? h(WeeksTab, { prog: prog, setProg: setProg, sel: sel, setSel: setSel, saveOrder: saveOrder, addItem: addItem, addLive: addLive, track: track, load: load }) : null}
-        ${tab === 'bonus' ? h(BonusTab, { prog: prog, setProg: setProg, sel: sel, setSel: setSel, saveOrder: saveOrder, addItem: addItem }) : null}
+        ${tab === 'bonus' ? h(BonusTab, { prog: prog, setProg: setProg, sel: sel, setSel: setSel, saveOrder: saveOrder, addItem: addItem, load: load, track: track }) : null}
         ${tab === 'live' ? h(LiveTab, { prog: prog, sel: sel, setSel: setSel, addLive: addLive }) : null}
         ${tab === 'checkins' && window.NBAStudioKit.CheckinsTab ? h(window.NBAStudioKit.CheckinsTab, { prog: prog }) : null}
         ${tab === 'settings' ? h(SettingsTab, { prog: prog, setProg: setProg, patch: patchProgramme, go: props.go, track: track }) : null}
@@ -426,7 +426,8 @@
     if (it.type === 'booklet') { meta.push(it.file ? (it.file.pages ? it.file.pages + ' pages' : 'PDF ready') : 'No PDF yet'); }
     if ((it.type === 'video' || it.type === 'audio') && !it.media) { meta.push('No video chosen'); }
     var missing = (it.type === 'booklet' && !it.file) || ((it.type === 'video' || it.type === 'audio') && !it.media);
-    return html`<div className=${'st-row st-draggable' + (props.selected ? ' is-selected' : '') + (it.status !== 'publish' ? ' is-draft' : '')} data-id=${it.id}>
+    return html`<div className=${'st-row st-draggable' + (props.selected ? ' is-selected' : '') + (props.checked ? ' is-checked' : '') + (it.status !== 'publish' ? ' is-draft' : '')} data-id=${it.id}>
+      ${props.onCheck ? html`<input type="checkbox" className="st-row-check" checked=${!!props.checked} aria-label=${'Select ' + it.title} onClick=${function (e) { props.onCheck(e.target.checked, e.shiftKey); }} onChange=${function () {}} />` : null}
       <span className="st-handle" title="Drag to move" aria-hidden="true">⠿</span>
       <button type="button" className="st-row-main" onClick=${props.onSelect}>
         <${TypeTag} type=${it.type} />
@@ -447,10 +448,89 @@
     </div>`;
   }
 
+  /* ------------------------------------------------------------------ ticking many items */
+
+  // Ticks across all lists of a tab; "order" is every item id in screen order (for shift-click ranges).
+  function usePicks(order) {
+    var ps = useState({}), picked = ps[0], setPicked = ps[1];
+    var last = useRef(0);
+    var ids = Object.keys(picked).filter(function (k) { return picked[k] && order.indexOf(Number(k)) !== -1; }).map(Number);
+    var check = function (id, on, shift) {
+      var n = Object.assign({}, picked);
+      var a = order.indexOf(last.current), b = order.indexOf(id);
+      if (shift && a !== -1 && b !== -1) { order.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (x) { n[x] = on; }); } else { n[id] = on; }
+      last.current = id;
+      setPicked(n);
+    };
+    var setMany = function (list, on) { var n = Object.assign({}, picked); list.forEach(function (x) { n[x] = on; }); setPicked(n); };
+    return { ids: ids, has: function (id) { return !!picked[id]; }, check: check, setMany: setMany, clear: function () { setPicked({}); } };
+  }
+
+  // "Select all" box for one list (a week, "Not in a week", bonus).
+  function PickAll(props) {
+    var list = props.items.map(function (it) { return it.id; });
+    if (!list.length) { return null; }
+    var on = list.filter(props.picks.has).length;
+    return html`<label className="st-pickall" title="Select every item in this list">
+      <input type="checkbox" checked=${on > 0 && on === list.length} ref=${function (el) { if (el) { el.indeterminate = on > 0 && on < list.length; } }}
+        onChange=${function (e) { props.picks.setMany(list, e.target.checked); }} aria-label=${'Select all in ' + props.label} />
+    </label>`;
+  }
+
+  // Bar shown while items are ticked: move to a week, publish, draft, delete.
+  function PickBar(props) {
+    var p = props.picks, prog = props.prog;
+    var bs = useState(''), busy = bs[0], setBusy = bs[1];
+    if (!p.ids.length) { return null; }
+    var n = p.ids.length, label = n + ' item' + (n === 1 ? '' : 's');
+    var each = function (what, fn) {
+      setBusy(what);
+      return p.ids.reduce(function (pr, id) { return pr.then(function () { return fn(id).catch(function () {}); }); }, Promise.resolve())
+        .then(function () { setBusy(''); p.clear(); return props.load(); });
+    };
+    var del = function () {
+      if (!window.confirm('Delete ' + label + '? Participants will no longer see them. (They go to the WordPress trash.)')) { return; }
+      if (props.sel && p.ids.indexOf(props.sel.id) !== -1) { props.setSel(null); }
+      props.track(each('Deleting', function (id) { return api('items/' + id, { method: 'DELETE' }); }));
+    };
+    var status = function (s) { props.track(each('Saving', function (id) { return api('items/' + id, { method: 'POST', body: { status: s } }); })); };
+    var move = function (e) {
+      var to = e.target.value;
+      e.target.value = '';
+      if (to === '') { return; }
+      var ids = p.ids;
+      var weeks = prog.weeks.map(function (w) { return Object.assign({}, w, { items: w.items.filter(function (it) { return ids.indexOf(it.id) === -1; }) }); });
+      var all = prog.weeks.reduce(function (a, w) { return a.concat(w.items); }, []).concat(prog.unsorted);
+      var moving = all.filter(function (it) { return ids.indexOf(it.id) !== -1; });
+      var unsorted = prog.unsorted.filter(function (it) { return ids.indexOf(it.id) === -1; });
+      weeks.forEach(function (w) { if (String(w.id) === to) { w.items = w.items.concat(moving); } });
+      props.setProg(Object.assign({}, prog, { weeks: weeks, unsorted: unsorted }));
+      props.saveOrder(weeks.concat(unsorted.length ? [{ id: 0, items: unsorted }] : []), prog.bonus);
+      p.clear();
+    };
+    return html`<div className="st-pickbar" role="region" aria-label="Selected items">
+      <strong>${n} selected</strong>
+      ${props.weeks !== false && prog.weeks.length ? html`<select defaultValue="" onChange=${move} aria-label="Move to week" disabled=${!!busy}>
+        <option value="" disabled>Move to…</option>
+        ${prog.weeks.map(function (w, i) { return html`<option key=${w.id} value=${String(w.id)}>${pad(i + 1) + ' · ' + w.title}</option>`; })}
+      </select>` : null}
+      <button type="button" className="st-link" disabled=${!!busy} onClick=${function () { status('publish'); }}>Publish</button>
+      <button type="button" className="st-link" disabled=${!!busy} onClick=${function () { status('draft'); }}>Make draft</button>
+      <button type="button" className="st-link st-danger" disabled=${!!busy} onClick=${del}>Delete</button>
+      <button type="button" className="st-link" disabled=${!!busy} onClick=${p.clear}>Clear</button>
+      ${busy ? html`<span className="st-muted">${busy}…</span>` : null}
+    </div>`;
+  }
+
   /* ------------------------------------------------------------------ weeks */
 
   function WeeksTab(props) {
     var prog = props.prog;
+    var order = prog.weeks.reduce(function (a, w) { return a.concat(w.items.map(function (it) { return it.id; })); }, []).concat(prog.unsorted.map(function (it) { return it.id; }));
+    var picks = usePicks(order);
+    var row = function (it, selected) {
+      return h(ItemRow, { key: it.id, item: it, selected: selected, checked: picks.has(it.id), onCheck: function (on, shift) { picks.check(it.id, on, shift); }, onSelect: function () { props.setSel({ kind: 'item', id: it.id }); } });
+    };
 
     var moveItem = function (fromKey, toKey, oldIndex, newIndex) {
       var weeks = prog.weeks.map(function (w) { return Object.assign({}, w, { items: w.items.slice() }); });
@@ -488,12 +568,14 @@
     var dripNote = { none: 'Everything is available from the start.', enrollment: 'Self-paced: "Day 3" means three days after each person joins.', cohort: 'Batch: "Day 3" means three days after the batch starts.' }[prog.drip];
 
     return html`<section className="st-weeks">
-      <p className="st-note">${dripNote} Drag items to reorder them or move them between weeks.</p>
+      <p className="st-note">${dripNote} Drag items to reorder them or move them between weeks. Tick items (or the box beside a week's name for all of them) to move, publish or delete many at once; shift-click ticks a range.</p>
+      ${h(PickBar, { picks: picks, prog: prog, setProg: props.setProg, saveOrder: props.saveOrder, load: props.load, track: props.track, sel: props.sel, setSel: props.setSel })}
       ${h(SortableList, { className: 'st-week-list', group: 'weeks', handle: '.st-week-handle', draggable: '.st-week', listKey: 'weeks', onMove: moveWeek },
         prog.weeks.map(function (week, i) {
           var live = prog.live.filter(function (l) { return l.week === week.id; });
           return html`<article className="st-week" key=${week.id}>
             <header className="st-week-head">
+              ${h(PickAll, { items: week.items, picks: picks, label: week.title })}
               <span className="st-week-handle" title="Drag to reorder weeks" aria-hidden="true">⠿</span>
               <span className="st-week-no">${pad(i + 1)}</span>
               <input className="st-week-title" defaultValue=${week.title} aria-label="Week name"
@@ -502,7 +584,7 @@
               <button type="button" className="st-link st-danger" onClick=${function () { deleteWeek(week); }}>Delete week</button>
             </header>
             ${h(SortableList, { className: 'st-rows', group: 'items', listKey: String(week.id), onMove: moveItem },
-              week.items.map(function (it) { return h(ItemRow, { key: it.id, item: it, selected: props.sel && props.sel.kind === 'item' && props.sel.id === it.id, onSelect: function () { props.setSel({ kind: 'item', id: it.id }); } }); }))}
+              week.items.map(function (it) { return row(it, props.sel && props.sel.kind === 'item' && props.sel.id === it.id); }))}
             ${week.items.length === 0 ? html`<p className="st-empty-week">Drop items here, or add one below.</p>` : null}
             ${live.map(function (l) {
               return html`<button type="button" key=${'l' + l.id} className=${'st-row st-row-live' + (props.sel && props.sel.kind === 'live' && props.sel.id === l.id ? ' is-selected' : '') + (l.status !== 'publish' ? ' is-draft' : '')} onClick=${function () { props.setSel({ kind: 'live', id: l.id }); }}>
@@ -516,9 +598,9 @@
           </article>`;
         }))}
       ${prog.unsorted.length ? html`<article className="st-week st-week-unsorted">
-        <header className="st-week-head"><span className="st-week-no">—</span><strong>Not in a week</strong><span className="st-muted">Drag these into a week</span></header>
+        <header className="st-week-head">${h(PickAll, { items: prog.unsorted, picks: picks, label: 'Not in a week' })}<span className="st-week-no">—</span><strong>Not in a week</strong><span className="st-muted">Drag these into a week, or tick them to move or delete many at once</span></header>
         ${h(SortableList, { className: 'st-rows', group: 'items', listKey: 'unsorted', onMove: moveItem },
-          prog.unsorted.map(function (it) { return h(ItemRow, { key: it.id, item: it, selected: props.sel && props.sel.id === it.id, onSelect: function () { props.setSel({ kind: 'item', id: it.id }); } }); }))}
+          prog.unsorted.map(function (it) { return row(it, props.sel && props.sel.id === it.id); }))}
       </article>` : null}
       <button type="button" className="st-add-week" onClick=${addWeek}>+ Add week</button>
     </section>`;
@@ -528,6 +610,7 @@
 
   function BonusTab(props) {
     var prog = props.prog;
+    var picks = usePicks(prog.bonus.map(function (it) { return it.id; }));
     var move = function (fromKey, toKey, oldIndex, newIndex) {
       var bonus = prog.bonus.slice();
       var it = bonus.splice(oldIndex, 1)[0];
@@ -537,10 +620,12 @@
     };
     return html`<section className="st-weeks">
       <p className="st-note">Bonus content sits in its own library for participants: extra talks, recipes, Q&A recordings, extra booklets. Give each item a category to group it. Use "Opens on day" to release bonus items later.</p>
+      ${h(PickBar, { picks: picks, prog: prog, weeks: false, load: props.load, track: props.track, sel: props.sel, setSel: props.setSel })}
       <article className="st-week">
+        ${prog.bonus.length ? html`<header className="st-week-head">${h(PickAll, { items: prog.bonus, picks: picks, label: 'Bonus' })}<strong>Bonus content</strong></header>` : null}
         ${h(SortableList, { className: 'st-rows', group: 'bonus', listKey: 'bonus', onMove: move },
           prog.bonus.map(function (it) {
-            return h(ItemRow, { key: it.id, item: Object.assign({}, it, { title: it.title + (it.category ? '  ·  ' + it.category : '') }), selected: props.sel && props.sel.id === it.id, onSelect: function () { props.setSel({ kind: 'item', id: it.id }); } });
+            return h(ItemRow, { key: it.id, item: Object.assign({}, it, { title: it.title + (it.category ? '  ·  ' + it.category : '') }), selected: props.sel && props.sel.id === it.id, checked: picks.has(it.id), onCheck: function (on, shift) { picks.check(it.id, on, shift); }, onSelect: function () { props.setSel({ kind: 'item', id: it.id }); } });
           }))}
         ${prog.bonus.length === 0 ? html`<p className="st-empty-week">No bonus content yet.</p>` : null}
         ${h(AddBar, { onAdd: function (type) { props.addItem(type, 0, 'bonus'); } })}
