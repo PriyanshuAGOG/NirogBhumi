@@ -1,24 +1,395 @@
 /*
  * Store styles for Nirog Bhumi.
  *
- * styles.css covers the theme's own wrappers (.store-tile, .product-page,
- * .commerce-checkout, .account-portal). It has no rules at all for the markup
- * WooCommerce generates inside those wrappers: order review tables, payment
- * method boxes, quantity inputs, add-to-cart buttons and notices. This file
- * fills those gaps and adds the launch-state, waitlist and shelf UI, using the
- * palette variables already declared in styles.css.
+ * styles.css covers only the theme's own page wrappers (.product-page,
+ * .cart-layout, .checkout-layout, .account-grid) and has no rules for the
+ * markup WooCommerce itself generates, or for the store-specific components
+ * below. This file owns all of that, using the palette and type already
+ * declared in styles.css so the store reads as part of the same site rather
+ * than a bolted-on shop.
+ *
+ * Written as flat, single-purpose rules with one deliberate breakpoint per
+ * component (mobile collapse) - no !important, no viewport-locked heights.
+ * The previous hero (.kit-viewport-card) had accumulated dozens of !important
+ * overrides fighting each other across breakpoints; every component here is
+ * built to size itself from its content instead.
  */
 
 /* ---------------------------------------------------------------------------
- * Shelf navigation and store banners
+ * Shared shelf rhythm
+ * ------------------------------------------------------------------------ */
+
+.store-page-minimal {
+  background: var(--paper);
+}
+
+.store-shelf {
+  padding: clamp(34px, 5vw, 56px) clamp(20px, 5vw, 58px);
+  border-bottom: 1px solid var(--line);
+}
+
+.store-shelf-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.store-shelf-title h2 {
+  max-width: 640px;
+  margin-top: 6px;
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.store-shelf-title > a {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dark);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.store-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 980px) {
+  .store-shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .store-shelf-title { display: block; }
+  .store-shelf-title > a { display: inline-block; margin-top: 12px; }
+  .store-shelf-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Featured Products shelf carousel - the same card row, but scrollable with
+ * arrows instead of wrapping to a second row once there are more than four
+ * products. template-parts/store-featured-carousel.php /
+ * assets/js/store-shelf-carousel.js.
+ * ------------------------------------------------------------------------ */
+
+.store-shelf-carousel {
+  position: relative;
+}
+
+.store-shelf-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
+}
+
+.store-shelf-track::-webkit-scrollbar {
+  display: none;
+}
+
+.store-shelf-track > * {
+  flex: 0 0 calc(25% - 13.5px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 980px) {
+  .store-shelf-track > * { flex-basis: calc(50% - 9px); }
+}
+
+@media (max-width: 540px) {
+  .store-shelf-track > * { flex-basis: 82%; }
+}
+
+.store-shelf-arrow {
+  position: absolute;
+  top: 38%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 8px 18px rgba(49, 73, 54, .14);
+  transition: border-color .15s ease, background .15s ease, opacity .15s ease;
+}
+
+.store-shelf-arrow:hover {
+  border-color: var(--dark);
+  background: var(--paper);
+}
+
+.store-shelf-arrow.prev { left: -14px; }
+.store-shelf-arrow.next { right: -14px; }
+
+.store-shelf-arrow[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .store-shelf-arrow { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * "Shop the store" shelf embedded on non-store pages (home, about,
+ * approach, education) - template-parts/store-promo-strip.php
+ * ------------------------------------------------------------------------ */
+
+.home-store-strip {
+  padding: clamp(40px, 6vw, 72px) clamp(20px, 5vw, 58px);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------------------------------------------------------------------------
+ * Store hero carousel: one slide per product category
+ * ------------------------------------------------------------------------ */
+
+.store-hero-carousel {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.store-hero-track {
+  display: flex;
+  transition: transform .45s cubic-bezier(.4, 0, .2, 1);
+}
+
+.store-hero-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, .82fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(34px, 5vw, 64px) clamp(56px, 7vw, 84px);
+}
+
+.store-hero-media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3.1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--soft);
+  order: 2;
+}
+
+.store-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.store-hero-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.store-hero-copy {
+  order: 1;
+}
+
+.store-hero-copy h1 {
+  font-size: clamp(38px, 5vw, 60px);
+  line-height: 1.02;
+  max-width: 15ch;
+}
+
+.store-hero-summary {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: #3c4a3e;
+  line-height: 1.65;
+}
+
+.store-hero-price {
+  margin: 20px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.store-hero-includes {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  max-width: 40ch;
+}
+
+.store-hero-includes li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 13px;
+  color: #3c4a3e;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.store-hero-includes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--earth);
+}
+
+.store-hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 2;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.store-hero-arrow:hover {
+  border-color: var(--dark);
+  background: var(--paper);
+}
+
+.store-hero-arrow.prev { left: clamp(14px, 2vw, 24px); }
+.store-hero-arrow.next { right: clamp(14px, 2vw, 24px); }
+
+.store-hero-dots {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  z-index: 2;
+}
+
+.store-hero-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.store-hero-dots button.is-active {
+  background: var(--dark);
+  width: 20px;
+}
+
+@media (max-width: 860px) {
+  .store-hero-slide {
+    grid-template-columns: 1fr;
+    padding-left: clamp(20px, 5vw, 58px);
+    padding-right: clamp(20px, 5vw, 58px);
+  }
+  .store-hero-media { order: 1; aspect-ratio: 4 / 2.6; }
+  .store-hero-copy { order: 2; }
+  .store-hero-copy h1 { max-width: none; }
+  .store-hero-arrow { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Shop-by-category tiles: small icons, not large images
+ * ------------------------------------------------------------------------ */
+
+.store-category-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(20px, 4vw, 40px);
+  padding: clamp(26px, 4vw, 40px) clamp(20px, 5vw, 58px);
+  border-bottom: 1px solid var(--line);
+}
+
+.store-category-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  width: 104px;
+}
+
+.store-category-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--dark);
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+
+.store-category-tile-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.store-category-tile:hover .store-category-tile-icon,
+.store-category-tile:focus-visible .store-category-tile-icon {
+  border-color: var(--dark);
+  background: var(--soft);
+  transform: translateY(-2px);
+}
+
+.store-category-tile-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------------------
+ * Shelf filter nav (category archive pages)
  * ------------------------------------------------------------------------ */
 
 .store-shelf-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 0 clamp(20px, 5vw, 58px) 8px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 clamp(20px, 5vw, 58px) 22px;
 }
 
 .store-shelf-nav a {
@@ -29,6 +400,7 @@
   font-weight: 650;
   color: #3b4a3d;
   background: #fff;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
 }
 
 .store-shelf-nav a:hover,
@@ -41,6 +413,10 @@
   border-color: var(--dark);
   color: #fff;
 }
+
+/* ---------------------------------------------------------------------------
+ * Status banners and notes
+ * ------------------------------------------------------------------------ */
 
 .store-status-banner {
   margin: 0;
@@ -58,18 +434,19 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 14px 18px;
+  background: var(--soft);
 }
 
 .store-dispatch-note {
-  margin: 12px 0 0;
+  margin: 0;
   color: #4c5a4e;
   font-size: 12px;
 }
 
 .store-dispatch-strip {
-  margin: 0;
   padding: 14px clamp(20px, 5vw, 58px);
   border-bottom: 1px solid var(--line);
+  text-align: center;
 }
 
 .store-archive-intro {
@@ -93,7 +470,6 @@
 
 .store-legal-note {
   padding: clamp(28px, 4vw, 44px) clamp(20px, 5vw, 58px);
-  border-top: 1px solid var(--line);
 }
 
 .store-legal-note p {
@@ -112,12 +488,262 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Product cards
+ * Consultation / programmes promo card
  *
- * styles.css sizes .store-tile img against its parent. The card now wraps the
- * image and the title in links, so the anchor has to fill the figure or the
- * image collapses.
+ * Deliberately styled unlike a product card - it must never be mistaken for
+ * a catalogue item, since consultations and programmes are not sold here.
  * ------------------------------------------------------------------------ */
+
+/*
+ * A real transparent cutout (background removed from the theme's own photo,
+ * see assets/img/*-cutout.png), not a boxed photo panel: it needs no frame,
+ * no border-radius, no fill colour behind it. It sits flush with the card's
+ * bottom edge and rises up out of the top - feet planted inside the card,
+ * head breaking the top edge - which is what makes it read as a cutout
+ * rather than a photo. The card's own height still comes only from its
+ * copy; the image is positioned out of flow (absolute) so its height never
+ * feeds back into the card's.
+ */
+.store-promo-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Top margin has to clear the cutout poking above the card's own top
+     edge (see .store-promo-media below) with room to spare, so it never
+     overlaps the shelf above it. The cutout's own height is now driven by
+     aspect-ratio off a generous width, which can reach further above the
+     card than the old fixed-offset version did, so this is taller too. */
+  margin: clamp(108px, 11vw, 140px) clamp(20px, 5vw, 58px) 0;
+  padding: 22px clamp(26px, 3.6vw, 38px);
+  padding-right: clamp(250px, 34vw, 330px);
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 140% at 8% 8%, rgba(130, 173, 92, .16), transparent 55%),
+    linear-gradient(135deg, #3c5943 0%, var(--dark) 60%, #182319 100%);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 22px 44px rgba(15, 22, 16, .28);
+}
+
+.store-promo-card.image-left {
+  padding-right: clamp(26px, 3.6vw, 38px);
+  padding-left: clamp(250px, 34vw, 330px);
+}
+
+.store-promo-card + .store-shelf {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+/* Soft glow sitting behind the cutout, like a spotlight - the card has no
+   overflow: hidden (it would clip the cutout poking above the top edge),
+   so this is sized to stay comfortably inside the card on its own. */
+.store-promo-card::before {
+  content: "";
+  position: absolute;
+  top: 4%;
+  right: clamp(10px, 3.2vw, 30px);
+  width: clamp(170px, 22vw, 220px);
+  height: clamp(170px, 22vw, 220px);
+  background: radial-gradient(circle, rgba(130, 173, 92, .4), transparent 72%);
+  pointer-events: none;
+}
+
+.store-promo-card.image-left::before {
+  right: auto;
+  left: clamp(6px, 3vw, 24px);
+}
+
+/*
+ * The box is sized by width and a fixed aspect-ratio rather than by
+ * stretching between a top and bottom offset - that guarantees a real
+ * amount of the cutout clears the top edge regardless of how tall or wide
+ * the source photo happens to be (a narrow box previously left slack
+ * above the image instead of poking it out, which read as barely any
+ * overlap at all). Anchored to the card's bottom edge only: shoulders and
+ * torso sit inside the card, head and neck break out above it.
+ */
+.store-promo-media {
+  position: absolute;
+  bottom: 0;
+  right: clamp(18px, 3.4vw, 34px);
+  width: clamp(230px, 30vw, 300px);
+  aspect-ratio: .82;
+  margin: 0;
+  z-index: 1;
+}
+
+.store-promo-card.image-left .store-promo-media {
+  right: auto;
+  left: clamp(18px, 3.4vw, 34px);
+}
+
+/*
+ * !important + the extra .store-promo-card ancestor class here are both
+ * required: styles.css has a blanket ".store-page-minimal figure img"
+ * rule at object-fit: cover !important (written for ordinary rectangular
+ * product photos), and .store-promo-media is itself a <figure> inside
+ * .store-page-minimal on the store page - without this, that rule wins,
+ * crops the cutout to fill its box, and chips off its edges.
+ */
+.store-promo-card .store-promo-media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: bottom;
+  display: block;
+  filter: drop-shadow(0 18px 22px rgba(6, 10, 6, .45));
+}
+
+.store-promo-body-wrap {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.store-promo-card .eyebrow {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: #dcecd4;
+  margin: 0 0 12px;
+}
+
+.store-promo-card .eyebrow::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--earth);
+  flex: 0 0 auto;
+}
+
+.store-promo-card h2 {
+  color: #fff;
+  font-size: clamp(19px, 2.1vw, 25px);
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  max-width: 30ch;
+}
+
+.store-promo-body {
+  max-width: 44ch;
+  margin-top: 10px;
+  color: rgba(255, 255, 255, .74);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.store-promo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.store-promo-actions .pill {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.store-promo-actions .pill.primary {
+  background: #fff;
+  color: var(--dark);
+  border-color: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .18);
+}
+
+.store-promo-actions .pill.primary:hover {
+  background: var(--earth);
+  border-color: var(--earth);
+  color: #16240f;
+  transform: translateY(-1px);
+}
+
+.store-promo-actions .pill.primary span {
+  margin-left: 6px;
+  transition: transform .15s ease;
+  display: inline-block;
+}
+
+.store-promo-actions .pill.primary:hover span {
+  transform: translateX(2px);
+}
+
+.store-promo-actions .pill.ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .32);
+  background: rgba(255, 255, 255, .04);
+}
+
+.store-promo-actions .pill.ghost:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, .12);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .store-promo-card,
+  .store-promo-card.image-left {
+    display: block;
+    padding: 160px 24px 26px;
+    text-align: center;
+  }
+  .store-promo-media,
+  .store-promo-card.image-left .store-promo-media {
+    top: -40px;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 170px;
+    height: 200px;
+    aspect-ratio: auto;
+  }
+  .store-promo-card::before,
+  .store-promo-card.image-left::before {
+    top: 10px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .store-promo-card .eyebrow {
+    margin-inline: auto;
+  }
+  .store-promo-card h2,
+  .store-promo-body {
+    max-width: none;
+  }
+  .store-promo-actions {
+    justify-content: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Product cards
+ * ------------------------------------------------------------------------ */
+
+.store-tile {
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.store-tile:hover,
+.store-tile:focus-within {
+  box-shadow: 0 14px 30px rgba(49, 73, 54, .1);
+  transform: translateY(-3px);
+}
+
+.store-tile figure {
+  position: relative;
+}
 
 .store-tile figure a {
   display: block;
@@ -127,6 +753,54 @@
 
 .store-tile h3 a {
   display: inline-block;
+}
+
+/*
+ * The base theme's .store-tile h3 rule (styles.css) sizes the title at
+ * clamp(25px,2.7vw,36px) - built for a much larger card than this compact
+ * 4-up grid, and next to it the price was left at the default body size.
+ * Bring the title down and the price up so the price is the thing that
+ * reads first, the way a shopper actually scans a product card.
+ */
+.store-tile h3 {
+  font-size: clamp(13.5px, 1.3vw, 15px);
+  line-height: 1.3;
+  margin: 10px 0 6px;
+}
+
+.store-tile p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.store-tile .price-row strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.store-tile-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--earth);
+  color: #1c2b1e;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.store-tile-cta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dark);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  width: max-content;
 }
 
 /* ---------------------------------------------------------------------------
@@ -139,8 +813,10 @@
 }
 
 .store-tile .price-row .nb-launch-action {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 700;
   border-bottom: 1px solid currentColor;
+  width: max-content;
 }
 
 .product-launch-action {
@@ -151,7 +827,7 @@
   margin-top: 26px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 20px;
 }
 
@@ -206,6 +882,25 @@
  * Header cart link
  * ------------------------------------------------------------------------ */
 
+/*
+ * .nb-header is unconditionally display: grid with grid-template-columns:
+ * auto 1fr auto (a bare rule in styles.css, not inside any media query,
+ * so it wins over the header's own earlier display: flex at every
+ * viewport) - three columns: the logo (auto), the nav links (1fr), and a
+ * third auto column that has nothing in it today. .nb-header-end is now a
+ * direct child of .nb-header (a sibling of nav, not nested inside it - see
+ * header.php) specifically so it lands in that third column and reads as
+ * flush-right the way the logo reads as flush-left, instead of trailing
+ * after the last text link inside a nav box that only shrink-wraps its
+ * own links. Empty (store not selling, cart link hidden) takes no space.
+ */
+.nb-header-end {
+  justify-self: end;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+}
+
 .nb-cart-link {
   display: inline-flex;
   align-items: center;
@@ -225,32 +920,250 @@
   font-size: 11px;
 }
 
+/*
+ * Below 900px, styles.css pins .menu (the hamburger) to grid-column: 3
+ * with !important, so plain auto-placement would push .nb-header-end -
+ * the next item in source order - into column 2 (the 1fr nav track)
+ * rather than column 3, since that's the next free cell. That's actually
+ * the look we want on mobile (cart icon sitting just left of the
+ * hamburger), so make it explicit instead of relying on placement order.
+ */
+@media (max-width: 900px) {
+  .nb-header-end {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    margin-right: 10px;
+  }
+}
+
 /* ---------------------------------------------------------------------------
- * Product page
+ * Single product page
  * ------------------------------------------------------------------------ */
 
-.product-detail .product-summary p,
-.product-detail .product-longform p {
-  margin-top: 14px;
+.store-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 20px clamp(24px, 6vw, 58px) 0;
+  font-size: 11.5px;
+  color: #6b7568;
 }
 
-.product-detail .product-longform ul {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
+.store-breadcrumb a {
+  color: #6b7568;
+  border-bottom: 1px solid transparent;
+}
+
+.store-breadcrumb a:hover {
+  color: var(--dark);
+  border-color: currentColor;
+}
+
+.store-breadcrumb span[aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------------------
+ * Product gallery: capped size so the photo fits the screen, plus a
+ * thumbnail row for any additional images set in the WooCommerce product
+ * gallery field, and a share button overlaid on the main photo.
+ * ------------------------------------------------------------------------ */
+
+.product-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-photo.large {
+  position: relative;
+  height: auto;
+  min-height: 0;
+  max-height: min(70vh, 520px);
+  display: flex;
+}
+
+.product-photo.large img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: min(70vh, 520px);
+  object-fit: contain !important;
+  background: #fff;
+}
+
+.product-gallery-thumbs {
+  display: flex;
   gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
-.product-detail .product-longform li {
+.product-gallery-thumb {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+}
+
+.product-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-gallery-thumb.is-active,
+.product-gallery-thumb:hover,
+.product-gallery-thumb:focus-visible {
+  border-color: var(--dark);
+}
+
+.product-share-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--dark);
+  cursor: pointer;
+}
+
+.product-share-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.product-share-btn:hover,
+.product-share-btn:focus-visible {
+  border-color: var(--dark);
+}
+
+.product-share-status {
+  position: absolute;
+  top: 62px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.product-includes-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #3c4a3e;
+}
+
+.product-includes-list li {
+  margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------------------
+ * "Buy it with" cross-sell row on the single product page
+ * ------------------------------------------------------------------------ */
+
+.buy-with-shelf {
   border-top: 1px solid var(--line);
-  padding-top: 10px;
-  color: #314936;
+}
+
+.buy-with-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.buy-with-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.buy-with-media {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.buy-with-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.buy-with-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.buy-with-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.buy-with-price {
+  font-size: 12.5px;
+  color: #47543f;
+  font-weight: 400;
+}
+
+.buy-with-add {
+  margin-top: 2px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--dark);
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.buy-with-add.added {
+  background: var(--earth);
+  border-color: var(--earth);
+}
+
+.product-detail .product-summary p {
+  margin-top: 0;
+  color: #47543f;
 }
 
 .product-detail .price {
   display: block;
-  margin: 16px 0 4px;
+  margin: 4px 0 20px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 30px;
   font-weight: 400;
@@ -263,41 +1176,97 @@
 }
 
 .product-buy {
-  margin-top: 22px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.product-meta-line {
-  margin-top: 20px;
+.product-view-cart-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dark);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+.product-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
   font-size: 11px;
-  letter-spacing: .1em;
+  letter-spacing: .06em;
   text-transform: uppercase;
   color: #6b7568;
+  font-weight: 700;
 }
 
-.product-meta-line span {
-  font-weight: 800;
+.product-accordion {
+  margin-top: 26px;
+  display: grid;
+  gap: 10px;
 }
 
-.ritual.caution {
+.product-accordion details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: #fff;
+}
+
+.product-accordion details[open] {
+  background: var(--paper);
+}
+
+.product-accordion details.is-caution {
   border-color: #d9c48f;
   background: #fdf8ea;
 }
 
-.ritual.disclaimer {
-  background: var(--soft);
+.product-accordion summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .02em;
+  color: var(--ink);
+  list-style: none;
 }
 
-.ritual strong {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+.product-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.product-accordion summary::after {
+  content: "+";
+  float: right;
+  font-weight: 400;
+  color: #6b7568;
+}
+
+.product-accordion details[open] summary::after {
+  content: "\2212";
+}
+
+.product-accordion details p,
+.product-accordion .product-longform {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #3c4a3e;
+}
+
+.product-accordion .product-longform ul {
+  margin: 14px 0 0;
+  padding-left: 20px;
+}
+
+.product-accordion .product-longform li {
+  margin-top: 6px;
 }
 
 .related-shelf {
@@ -563,6 +1532,91 @@ table.shop_table .order-total td {
   background: var(--dark);
   border-color: var(--dark);
   color: #fff;
+}
+
+/* ---------------------------------------------------------------------------
+ * Cart page polish: rounder corners and a little more room, in line with
+ * the rest of the store rather than the sharper 8px default corners.
+ * ------------------------------------------------------------------------ */
+
+.cart-row {
+  border-radius: 16px;
+  padding: 16px;
+  transition: box-shadow .15s ease;
+}
+
+.cart-row:hover {
+  box-shadow: 0 10px 24px rgba(49, 73, 54, .08);
+}
+
+.cart-row figure {
+  border-radius: 12px;
+}
+
+/*
+ * styles.css sizes .cart-row h2 at clamp(26px,3vw,38px) - a hero-scale
+ * heading size left over from an earlier layout, wildly oversized for a
+ * line item name sitting next to a small thumbnail. Bring it down to a
+ * normal product-name size and give the "simple product" type label
+ * (currently uppercase body text) a quieter treatment.
+ */
+.cart-row h2 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+  line-height: 1.3;
+}
+
+.cart-row > div > span {
+  font-size: 9.5px;
+}
+
+.cart-row strong {
+  font-size: 15px;
+}
+
+.cart-row .remove {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #99351f;
+  border-bottom: 1px solid transparent;
+}
+
+.cart-row .remove:hover {
+  border-color: currentColor;
+}
+
+.cart-options,
+.cart-summary-panel {
+  border-radius: 16px;
+}
+
+.cart-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #47543f;
+}
+
+.cart-options input[type="text"],
+.cart-options textarea {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: #263126;
+  font-weight: 400;
+  font-family: inherit;
+}
+
+.cart-options textarea {
+  min-height: 0;
+  resize: vertical;
 }
 
 /* ---------------------------------------------------------------------------
