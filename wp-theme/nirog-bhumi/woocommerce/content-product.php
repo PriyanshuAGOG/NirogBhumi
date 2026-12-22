@@ -38,7 +38,9 @@ if ($product->is_featured()) {
     <p><?php echo esc_html(wp_strip_all_tags($product->get_short_description())); ?></p>
     <div class="price-row">
       <strong><?php echo wp_kses_post($product->get_price_html()); ?></strong>
-      <?php if ($buyable || 'sale' === $status) : ?>
+      <?php if ($buyable && $product->is_type('simple') && $product->supports('ajax_add_to_cart') && $product->is_in_stock()) : ?>
+        <?php woocommerce_template_loop_add_to_cart(); ?>
+      <?php elseif ($buyable || 'sale' === $status) : ?>
         <a class="store-tile-cta" href="<?php echo esc_url(get_permalink($product->get_id())); ?>"><?php esc_html_e('View product', 'nirog-bhumi'); ?></a>
       <?php else : ?>
         <?php nirog_bhumi_render_launch_action($product, 'loop'); ?>

@@ -19,11 +19,16 @@ if (is_wp_error($nb_shelf_terms) || !$nb_shelf_terms) {
   return;
 }
 ?>
-<nav class="store-category-tiles" aria-label="<?php esc_attr_e('Shop by category', 'nirog-bhumi'); ?>">
-  <?php foreach ($nb_shelf_terms as $nb_term) : ?>
-    <a class="store-category-tile" href="<?php echo esc_url(get_term_link($nb_term)); ?>">
-      <span class="store-category-tile-icon"><?php echo nirog_bhumi_store_category_icon($nb_term->slug); ?></span>
-      <span class="store-category-tile-name"><?php echo esc_html($nb_term->name); ?></span>
+<?php $nb_icons = ['cure-kit-essentials' => ['pot', 'water'], 'acupressure' => ['acupressure', 'fire']]; ?>
+<nav class="nbx-cats" aria-label="<?php esc_attr_e('Shop by category', 'nirog-bhumi'); ?>">
+  <a class="nbx-cat tone-earth" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" data-nbx-filter="all" aria-current="true">
+    <i><?php echo nirog_bhumi_icon('grid'); ?></i><span><?php esc_html_e('Everything', 'nirog-bhumi'); ?></span>
+  </a>
+  <?php foreach ($nb_shelf_terms as $nb_term) :
+    [$nb_icon, $nb_tone] = $nb_icons[$nb_term->slug] ?? ['leaf', 'earth'];
+    ?>
+    <a class="nbx-cat tone-<?php echo esc_attr($nb_tone); ?>" href="<?php echo esc_url(get_term_link($nb_term)); ?>" data-nbx-filter="<?php echo esc_attr($nb_term->slug); ?>">
+      <i><?php echo nirog_bhumi_icon($nb_icon); ?></i><span><?php echo esc_html($nb_term->name); ?> <small><?php echo (int) $nb_term->count; ?></small></span>
     </a>
   <?php endforeach; ?>
 </nav>

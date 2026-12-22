@@ -1,4 +1,6 @@
 <?php
+require_once get_template_directory() . '/inc/redesign.php';
+require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/invoice-pdf.php';
 require_once get_template_directory() . '/inc/data-admin.php';
 require_once get_template_directory() . '/inc/takeaway-email.php';
@@ -395,6 +397,11 @@ function nirog_bhumi_ensure_consultation_product() {
 add_action('init', 'nirog_bhumi_ensure_consultation_product', 37);
 
 function nirog_bhumi_cart_is_consultation_only() {
+  // WooCommerce can run cart-dependent filters during `init`, before the cart
+  // is loaded; only read it after `wp_loaded`, and never on wp-admin pages.
+  if (!did_action('wp_loaded') || (is_admin() && !wp_doing_ajax())) {
+    return false;
+  }
   if (!function_exists('WC') || !WC()->cart || WC()->cart->is_empty()) {
     return false;
   }
@@ -443,6 +450,9 @@ function nirog_bhumi_consultation_checkout_fields($fields) {
 add_filter('woocommerce_checkout_fields', 'nirog_bhumi_consultation_checkout_fields', 30);
 
 function nirog_bhumi_consultation_coupons_enabled($enabled) {
+  if (!$enabled) {
+    return $enabled;
+  }
   return nirog_bhumi_cart_is_consultation_only() ? false : $enabled;
 }
 add_filter('woocommerce_coupons_enabled', 'nirog_bhumi_consultation_coupons_enabled', 30);
@@ -1354,6 +1364,13 @@ View in WordPress dashboard: %s", $name, $email, $country_code, $phone, $fields[
   $stage = nirog_bhumi_clean_field('nb_form_stage') ?: 'contact';
   if ('details' === $stage) {
     wp_safe_redirect(add_query_arg(['details_saved' => '1'], nirog_bhumi_consultation_calendar_url()));
+    exit;
+  }
+
+  // Go straight to secure checkout (one click fewer). The checkout starter
+  // falls back to /consultation-payment/ with a message if anything is wrong.
+  if (get_post_meta($post_id, 'payment_status', true) !== 'verified' && nirog_bhumi_consultation_checkout_url()) {
+    wp_safe_redirect(nirog_bhumi_consultation_checkout_url());
     exit;
   }
 

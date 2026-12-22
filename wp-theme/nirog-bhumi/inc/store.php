@@ -670,11 +670,11 @@ function nirog_bhumi_render_store_promo_card($variant = 'consultation', $image_s
     'consultation' => [
       'eyebrow' => __('Not sure where to start?', 'nirog-bhumi'),
       'heading' => __('Get a plan built around your body, not a guess.', 'nirog-bhumi'),
-      'body' => __('30 minutes with Gautam Khandelwal, and you walk out with a clear next step - the right tools, food shifts and practice, matched to your reports and your life.', 'nirog-bhumi'),
-      'primary_label' => __('Book Free Consultation', 'nirog-bhumi'),
+      'body' => __('30 minutes with Gautam Khandelwal to go through your reports and routine and agree a clear next step.', 'nirog-bhumi'),
+      'primary_label' => __('Book consultation - Rs. 590', 'nirog-bhumi'),
       'primary_url' => home_url('/consultation/'),
-      'secondary_label' => __('Explore Programs', 'nirog-bhumi'),
-      'secondary_url' => home_url('/programmes/'),
+      'secondary_label' => __('How we work', 'nirog-bhumi'),
+      'secondary_url' => home_url('/#method'),
       'image' => 'yoga-meditation-cutout.png',
     ],
     'yoga_programme' => [
@@ -770,3 +770,15 @@ function nirog_bhumi_store_admin_bar_link($wp_admin_bar) {
   ]);
 }
 add_action('admin_bar_menu', 'nirog_bhumi_store_admin_bar_link', 90);
+
+/* Keep the header cart count correct after "Add to cart" on a product card. */
+function nirog_bhumi_cart_link_fragment($fragments) {
+  ob_start();
+  nirog_bhumi_header_cart_link();
+  $link = ob_get_clean();
+  if ($link) {
+    $fragments['a.nb-cart-link'] = $link;
+  }
+  return $fragments;
+}
+add_filter('woocommerce_add_to_cart_fragments', 'nirog_bhumi_cart_link_fragment');
