@@ -45,7 +45,7 @@ function nirog_wow_create_member($data) {
   }
   nirog_wow_set($id, $data + [
     'status' => 'pending', 'role' => 'solo', 'circle' => 0, 'order' => 0, 'paid' => 0,
-    'token' => wp_generate_password(32, false), 'batch' => nirog_wow_setting('batch'), 'created' => time(),
+    'token' => wp_generate_password(32, false), 'batch' => nirog_wow_joining_batch() ?: nirog_wow_setting('batch'), 'created' => time(),
   ]);
   return $id;
 }
@@ -171,6 +171,34 @@ function nirog_wow_circle_count($circle_id) {
   return count(nirog_wow_circle_members($circle_id));
 }
 
+/**
+ * The last moment a Circle can fill up: the end of the first day of lessons,
+ * or the days it was promised when it opened, whichever is later. Zero means
+ * that lessons have no date yet, so there is no hurry.
+ */
+function nirog_wow_circle_closes($circle_id) {
+  $start = nirog_wow_timestamp(nirog_wow_batch_start(nirog_wow_get($circle_id, 'batch')));
+  return $start ? max((int) nirog_wow_get($circle_id, 'closes_at'), nirog_wow_end_of_day($start)) : 0;
+}
+
+/**
+ * Is it time to look at who is staying? Only once: when the Circle has had
+ * its time to fill, everyone's first week is over and no refund is waiting.
+ * Before that, nobody is asked for anything because a friend left.
+ */
+function nirog_wow_circle_ready($circle_id) {
+  $closes = nirog_wow_circle_closes($circle_id);
+  if (!$closes || time() <= $closes || nirog_wow_circle_members($circle_id, ['refund_requested'])) {
+    return false;
+  }
+  foreach (nirog_wow_circle_members($circle_id) as $id) {
+    if (nirog_wow_in_guarantee($id)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** Can one more person join through the link right now? */
 function nirog_wow_circle_accepts($circle_id) {
   if (!$circle_id || 'yes' !== nirog_wow_setting('open')) {
@@ -185,8 +213,30 @@ function nirog_wow_circle_accepts($circle_id) {
   }
   // A full Circle can still welcome more friends at the same price, for as
   // long as it was meant to stay open.
-  return 'full' === $state && time() <= (int) nirog_wow_get($circle_id, 'closes_at')
+  $closes = nirog_wow_circle_closes($circle_id);
+  return 'full' === $state && (!$closes || time() <= $closes)
     && nirog_wow_circle_count($circle_id) < (int) nirog_wow_setting('circle_max');
+}
+
+/**
+ * Places kept for friends who have not joined yet: up to nine, for the first
+ * days after the Circle opens. After that friends can still join, but their
+ * places no longer hold back other people.
+ */
+function nirog_wow_circle_held($circle_id) {
+  if (time() > nirog_wow_end_of_day((int) nirog_wow_get($circle_id, 'opened_at'), (int) nirog_wow_setting('circle_days'))) {
+    return 0;
+  }
+  return max(0, min(9, (int) nirog_wow_get($circle_id, 'size') - nirog_wow_circle_count($circle_id)));
+}
+
+/** What comes back to this person after the first week if their Circle stays as it is now. */
+function nirog_wow_coming_back($id) {
+  $circle = (int) nirog_wow_get($id, 'circle');
+  if (!$circle || 'each' !== nirog_wow_get($circle, 'pay') || !in_array(nirog_wow_get($circle, 'state'), ['gathering', 'full'], true)) {
+    return 0;
+  }
+  return max(0, (int) floor(nirog_wow_member_paid($id) - nirog_wow_circle_due_each($circle, nirog_wow_circle_count($circle))));
 }
 
 /** The price a new friend pays through the Circle link. */
@@ -217,6 +267,17 @@ function nirog_wow_circle_due_each($circle_id, $people) {
   return nirog_wow_each($base, $people);
 }
 
+/**
+ * The price per person people are asked for when a Circle is short. It is
+ * fixed on the day we ask. It can come down if friends join, but it never
+ * goes up because someone else left later.
+ */
+function nirog_wow_circle_ask($circle_id) {
+  $due = nirog_wow_circle_due_each($circle_id, nirog_wow_circle_count($circle_id));
+  $asked = (int) nirog_wow_get($circle_id, 'asked');
+  return $asked ? min($asked, $due) : $due;
+}
+
 /** What this person still has to pay to keep their place. */
 function nirog_wow_member_owes($id) {
   $circle_id = (int) nirog_wow_get($id, 'circle');
@@ -226,8 +287,7 @@ function nirog_wow_member_owes($id) {
   if (!in_array(nirog_wow_get($circle_id, 'state'), ['short'], true)) {
     return 0;
   }
-  $due = nirog_wow_circle_due_each($circle_id, nirog_wow_circle_count($circle_id));
-  return max(0, (int) ceil($due - nirog_wow_member_paid($id)));
+  return max(0, (int) ceil(nirog_wow_circle_ask($circle_id) - nirog_wow_member_paid($id)));
 }
 
 /**
@@ -244,8 +304,12 @@ function nirog_wow_review_circle($circle_id) {
   $size = (int) nirog_wow_get($circle_id, 'size');
 
   if (!$people) {
-    nirog_wow_set($circle_id, ['state' => 'closed']);
+    nirog_wow_set($circle_id, ['state' => 'closed', 'invites' => []]);
     return;
+  }
+  if ($people > $size) {
+    // A Circle can grow. Its price follows the largest it has been.
+    nirog_wow_set($circle_id, ['size' => $people, 'each' => nirog_wow_each((int) nirog_wow_get($circle_id, 'base'), $people)]);
   }
   if ($people >= $size) {
     if ('full' !== $state) {
@@ -264,18 +328,21 @@ function nirog_wow_review_circle($circle_id) {
   if ('all' === nirog_wow_get($circle_id, 'pay')) {
     return; // One person paid for everyone: refunds already settle the price.
   }
-  if ('gathering' === $state && time() <= (int) nirog_wow_get($circle_id, 'closes_at')) {
-    return; // Still inside the days it has to fill up.
+  if ('short' !== $state && !nirog_wow_circle_ready($circle_id)) {
+    if ('full' === $state) {
+      nirog_wow_set($circle_id, ['state' => 'gathering']); // A friend left, so there is a place to offer.
+    }
+    return;
   }
 
-  $due = nirog_wow_circle_due_each($circle_id, $people);
+  $due = nirog_wow_circle_ask($circle_id);
   $owing = array_filter($members, function ($id) use ($due) {
     return in_array(nirog_wow_get($id, 'status'), ['active', 'paused'], true) && $due - nirog_wow_member_paid($id) > 0;
   });
   if (!$owing) {
     if ('gathering' === $state && 1 === $people) {
       // Someone tried to turn a single place into a Circle and nobody came.
-      nirog_wow_set($circle_id, ['state' => 'closed']);
+      nirog_wow_set($circle_id, ['state' => 'closed', 'invites' => []]);
       nirog_wow_set($members[0], ['circle' => 0, 'role' => 'solo']);
       return;
     }
@@ -287,7 +354,7 @@ function nirog_wow_review_circle($circle_id) {
   }
   if ('short' !== $state) {
     nirog_wow_set($circle_id, [
-      'state' => 'short', 'short_from' => $state,
+      'state' => 'short', 'asked' => $due,
       'decide_by' => nirog_wow_end_of_day(time(), (int) nirog_wow_setting('decide_days')),
       'sent' => [],
     ]);
@@ -314,17 +381,11 @@ function nirog_wow_wake_paused($circle_id) {
  * Anyone who paid more than the Circle price gets the difference back.
  */
 function nirog_wow_settle_circle($circle_id) {
-  if ('full' !== nirog_wow_get($circle_id, 'state') || nirog_wow_circle_members($circle_id, ['refund_requested'])) {
+  if ('full' !== nirog_wow_get($circle_id, 'state') || !nirog_wow_circle_ready($circle_id)) {
     return;
   }
   $members = nirog_wow_circle_members($circle_id);
-  foreach ($members as $id) {
-    $end = nirog_wow_guarantee_end($id);
-    if (!$end || time() <= $end) {
-      return;
-    }
-  }
-  nirog_wow_set($circle_id, ['state' => 'settled']);
+  nirog_wow_set($circle_id, ['state' => 'settled', 'invites' => []]);
   nirog_wow_log($circle_id, 'The first week is over and prices are final.');
   if ('each' !== nirog_wow_get($circle_id, 'pay')) {
     return;

@@ -64,7 +64,7 @@ function nirog_wow_round() {
     }
     $circle = (int) nirog_wow_get($id, 'circle');
     $friend = 'friend' === nirog_wow_get($id, 'role');
-    if (!$daytime || nirog_wow_already_in(nirog_wow_get($id, 'email')) || ($friend ? !nirog_wow_circle_accepts($circle) : 'yes' !== nirog_wow_setting('open'))) {
+    if (!$daytime || nirog_wow_already_in(nirog_wow_get($id, 'email')) || ($friend ? !nirog_wow_circle_accepts($circle) : !nirog_wow_is_open())) {
       continue;
     }
     if ($age > DAY_IN_SECONDS && nirog_wow_was_sent($id, 'unpaid_first')) {
@@ -74,7 +74,7 @@ function nirog_wow_round() {
     }
   }
 
-  // Circles that are filling up, on the third day and the day before the end.
+  // Circles that are filling up, on the third day and shortly before the end.
   foreach (nirog_wow_circles(['gathering', 'full']) as $circle) {
     $paid_all = 'all' === nirog_wow_get($circle, 'pay');
     $lead = (int) nirog_wow_get($circle, 'lead');
@@ -82,8 +82,9 @@ function nirog_wow_round() {
     if ($waiting && $daytime && $budget > 0 && 'active' === nirog_wow_get($lead, 'status')) {
       $day = (int) floor(($now - (int) nirog_wow_get($circle, 'opened_at')) / DAY_IN_SECONDS);
       $sent = (array) nirog_wow_get($circle, 'sent');
-      foreach ([max(1, (int) nirog_wow_setting('circle_days') - 1), 3] as $mark) {
-        if ($day >= $mark && empty($sent[$mark]) && ($paid_all || $now < (int) nirog_wow_get($circle, 'closes_at'))) {
+      $closes = nirog_wow_circle_closes($circle);
+      foreach (['last' => $closes && $day >= 2 && $closes - $now < 2 * DAY_IN_SECONDS, 3 => $day >= 3] as $mark => $time) {
+        if ($time && empty($sent[$mark]) && ($paid_all || !$closes || $now < $closes)) {
           $sent[$mark] = $sent[3] = $now;
           nirog_wow_set($circle, ['sent' => $sent]);
           nirog_wow_mail($paid_all ? 'seats_waiting' : 'circle_reminder', $lead);
@@ -121,6 +122,14 @@ function nirog_wow_round() {
         }
         break;
       }
+    }
+  }
+
+  // A refund should never sit unseen. The team hears about it again each day.
+  foreach ($daytime ? nirog_wow_askers() : [] as $id) {
+    if ($now - max((int) nirog_wow_get($id, 'refund_asked_at'), (int) nirog_wow_get($id, 'refund_nudged')) > DAY_IN_SECONDS) {
+      nirog_wow_set($id, ['refund_nudged' => $now]);
+      nirog_wow_tell_team('refund_waiting', $id);
     }
   }
 

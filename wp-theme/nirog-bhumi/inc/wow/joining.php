@@ -30,7 +30,7 @@ function nirog_wow_read_form() {
     return isset($_POST[$key]) && is_string($_POST[$key]) ? trim(sanitize_text_field(wp_unslash($_POST[$key]))) : '';
   };
   $values = [
-    'people' => in_array((int) $text('people'), [1, 3, 5], true) ? (int) $text('people') : 1,
+    'people' => 'circle' === $text('who') ? max(2, min((int) nirog_wow_setting('circle_max'), (int) $text('people'))) : 1,
     'pay' => 'all' === $text('pay') ? 'all' : 'each',
     'name' => mb_substr($text('full_name'), 0, 80), // Not "name": WordPress reads that as the name of a post.
     'code' => '+91',
@@ -109,6 +109,11 @@ function nirog_wow_handle_forms() {
     nirog_wow_submit_join();
   } elseif ('circle' === $do) {
     nirog_wow_submit_circle();
+  } elseif ('decline' === $do) {
+    $circle = nirog_wow_circle_by_code(get_query_var('nb_circle'));
+    nirog_wow_decline_invite($circle, isset($_POST['i']) ? sanitize_key(wp_unslash($_POST['i'])) : '');
+    wp_safe_redirect(add_query_arg('no', 1, nirog_wow_circle_url($circle)));
+    exit;
   } elseif ('find' === $do) {
     nirog_wow_submit_find();
   } else {
@@ -117,10 +122,11 @@ function nirog_wow_handle_forms() {
 }
 add_action('template_redirect', 'nirog_wow_handle_forms', 6);
 
-/** Someone already in this batch with the same email. */
+/** Someone with the same email whose eight weeks are not over. */
 function nirog_wow_already_in($email) {
   foreach (nirog_wow_members_by_email($email, NIROG_WOW_SEATED) as $id) {
-    if (nirog_wow_get($id, 'batch') === nirog_wow_setting('batch')) {
+    $start = nirog_wow_timestamp(nirog_wow_batch_start(nirog_wow_get($id, 'batch')));
+    if (!$start || $start > time() - 8 * WEEK_IN_SECONDS) {
       return $id;
     }
   }
@@ -159,12 +165,18 @@ function nirog_wow_drop_unpaid_tries($email) {
 
 function nirog_wow_submit_join() {
   [$values, $errors] = nirog_wow_read_form();
-  if ('yes' !== nirog_wow_setting('open')) {
+  if (!nirog_wow_is_open()) {
     $errors['form'] = 'Joining is closed for the moment.';
   } elseif (nirog_wow_too_many('join|' . $values['email'], 12) || nirog_wow_too_many('join', 300)) {
     $errors['form'] = 'That is a lot of tries in a short time. Please wait a little, or write to us on WhatsApp.';
   }
   nirog_wow_stop_if_already_in($errors, $values);
+  $people = $values['people'];
+  // Each person pays: friends join over time, so only the first ten need room now.
+  $batch = nirog_wow_joining_batch('all' === $values['pay'] ? $people : min(10, $people));
+  if (!$errors && '' === $batch) {
+    $errors['form'] = 'There are only ' . nirog_wow_places_text(nirog_wow_batch_left(nirog_wow_joining_batch())) . ' left in this batch. Please choose a smaller Circle, or write to us on WhatsApp and we will find room for all of you.';
+  }
   if ($errors) {
     nirog_wow_form_state(['errors' => $errors, 'values' => $values]);
     return;
@@ -172,11 +184,10 @@ function nirog_wow_submit_join() {
   nirog_wow_drop_unpaid_tries($values['email']);
 
   $prices = nirog_wow_prices();
-  $people = $values['people'];
   $each = nirog_wow_each($prices['base'], $people);
   $member = nirog_wow_create_member([
     'name' => $values['name'], 'email' => $values['email'], 'code' => $values['code'], 'phone' => $values['phone'],
-    'base' => $prices['base'], 'each' => $each, 'role' => $people > 1 ? 'lead' : 'solo',
+    'base' => $prices['base'], 'each' => $each, 'role' => $people > 1 ? 'lead' : 'solo', 'batch' => $batch,
     'declared_at' => time(), 'terms_at' => time(),
   ]);
   if ($member && $people > 1) {
@@ -195,6 +206,7 @@ function nirog_wow_submit_join() {
 /** A friend joining through a Circle link. */
 function nirog_wow_submit_circle() {
   $circle = nirog_wow_circle_by_code(get_query_var('nb_circle'));
+  $invite = isset($_POST['i']) ? sanitize_key(wp_unslash($_POST['i'])) : '';
   [$values, $errors] = nirog_wow_read_form();
   if (!$circle || !nirog_wow_circle_accepts($circle)) {
     return; // The page itself explains what happened to this link.
@@ -209,7 +221,7 @@ function nirog_wow_submit_circle() {
   }
   $details = [
     'name' => $values['name'], 'email' => $values['email'], 'code' => $values['code'], 'phone' => $values['phone'],
-    'declared_at' => time(), 'terms_at' => time(),
+    'declared_at' => time(), 'terms_at' => time(), 'invite' => $invite,
   ];
 
   if ('all' === nirog_wow_get($circle, 'pay')) {
@@ -269,12 +281,7 @@ function nirog_wow_submit_place($do) {
   if ('difference' === $do) {
     $owes = nirog_wow_member_owes($member);
     if ($owes > 0) {
-      foreach ((array) (nirog_wow_get($member, 'difference_orders') ?: []) as $old) {
-        $old = wc_get_order($old);
-        if ($old && $old->has_status(['pending', 'failed'])) {
-          $old->update_status('cancelled', 'WoW: replaced by a newer price difference.');
-        }
-      }
+      nirog_wow_drop_unpaid_extras($member);
       $order = nirog_wow_create_order($member, 'difference', $owes, 1);
       if ($order) {
         nirog_wow_pay($member, $order);
@@ -282,8 +289,34 @@ function nirog_wow_submit_place($do) {
     }
   }
 
+  if ('more' === $do) {
+    $more = isset($_POST['more']) ? absint($_POST['more']) : 0;
+    if ($more && $more <= nirog_wow_more_places($member)) {
+      nirog_wow_drop_unpaid_extras($member);
+      $order = nirog_wow_create_order($member, 'more', nirog_wow_more_price((int) nirog_wow_get($member, 'circle'), $more), 1, $more);
+      if ($order) {
+        nirog_wow_pay($member, $order);
+      }
+    }
+  }
+
+  if ('invite' === $do) {
+    $list = function ($key) { return isset($_POST[$key]) && is_array($_POST[$key]) ? array_filter(wp_unslash($_POST[$key]), 'is_string') : []; };
+    $result = nirog_wow_invite_people($member, $list('iname'), $list('iemail'));
+    set_transient('nirog_wow_told_' . $member, is_wp_error($result) ? ['bad', $result->get_error_message()] : ['good', 1 === $result ? 'Your invitation is on its way.' : 'Your ' . $result . ' invitations are on their way.'], 300);
+    wp_safe_redirect(nirog_wow_place_url($member) . '#invite');
+    exit;
+  }
+
+  if ('remind' === $do) {
+    $sent = nirog_wow_remind_invited($member, isset($_POST['i']) ? sanitize_key(wp_unslash($_POST['i'])) : '');
+    set_transient('nirog_wow_told_' . $member, $sent ? ['good', 'Your reminder is on its way.'] : ['bad', 'We could not send this reminder. Please share the link yourself.'], 300);
+    wp_safe_redirect(nirog_wow_place_url($member) . '#invite');
+    exit;
+  }
+
   if ('start_circle' === $do && 'active' === $status && !nirog_wow_get($member, 'circle') && nirog_wow_can_start_circle($member)) {
-    $size = isset($_POST['people']) && 5 === (int) $_POST['people'] ? 5 : 3;
+    $size = max(2, min((int) nirog_wow_setting('circle_max'), isset($_POST['people']) ? absint($_POST['people']) : 3));
     $circle = nirog_wow_create_circle($member, $size, 'each', (int) nirog_wow_get($member, 'base'), 'gathering');
     if ($circle) {
       nirog_wow_set($member, ['circle' => $circle, 'role' => 'lead']);
@@ -315,12 +348,22 @@ function nirog_wow_can_start_circle($member) {
  * Orders and payment
  * ---------------------------------------------------------------------- */
 
-/** Builds the WooCommerce order for a place, or for a price difference. */
-function nirog_wow_create_order($member, $kind, $each, $places) {
+/** Cancels an unpaid price difference, or unpaid extra places, before a newer one. */
+function nirog_wow_drop_unpaid_extras($member) {
+  foreach ((array) (nirog_wow_get($member, 'difference_orders') ?: []) as $old) {
+    $old = $old ? wc_get_order($old) : null;
+    if ($old && $old->has_status(['pending', 'failed'])) {
+      $old->update_status('cancelled', 'WoW: replaced by a newer one.');
+    }
+  }
+}
+
+/** Builds the WooCommerce order for a place, a price difference, or more places in a paid Circle. */
+function nirog_wow_create_order($member, $kind, $each, $places, $more = 0) {
   if (!function_exists('wc_create_order')) {
     return null;
   }
-  $product = wc_get_product(nirog_wow_product_id($kind));
+  $product = wc_get_product(nirog_wow_product_id('join' === $kind ? 'join' : 'difference'));
   if (!$product) {
     return null;
   }
@@ -331,7 +374,7 @@ function nirog_wow_create_order($member, $kind, $each, $places) {
   $total = $each * $places;
   $item = new WC_Order_Item_Product();
   $item->set_product($product);
-  $item->set_name('difference' === $kind ? 'WoW programme, Circle price difference' : ($places > 1 ? 'WoW programme, eight weeks online (Circle of ' . $places . ')' : 'WoW programme, eight weeks online'));
+  $item->set_name('more' === $kind ? 'WoW programme, ' . (1 === $more ? 'one more place' : $more . ' more places') . ' in the Circle' : ('difference' === $kind ? 'WoW programme, Circle price difference' : ($places > 1 ? 'WoW programme, eight weeks online (Circle of ' . $places . ')' : 'WoW programme, eight weeks online')));
   $item->set_quantity($places);
   $item->set_subtotal($total);
   $item->set_total($total);
@@ -348,10 +391,13 @@ function nirog_wow_create_order($member, $kind, $each, $places) {
   $order->set_currency('INR');
   $order->update_meta_data('_nb_wow', $kind);
   $order->update_meta_data('_nb_wow_member', $member);
+  if ($more) {
+    $order->update_meta_data('_nb_wow_more', $more);
+  }
   $order->calculate_totals(false);
   $order->save();
 
-  if ('difference' === $kind) {
+  if ('join' !== $kind) {
     $orders = array_filter((array) (nirog_wow_get($member, 'difference_orders') ?: []));
     $orders[] = $order->get_id();
     nirog_wow_set($member, ['difference_orders' => $orders]);
@@ -379,15 +425,21 @@ function nirog_wow_refresh_unpaid_order($member) {
     $each = nirog_wow_circle_join_price($circle);
     $places = 1;
   } else {
-    if ('yes' !== nirog_wow_setting('open')) {
+    if (!nirog_wow_is_open()) {
       return null;
     }
+    $need = $circle ? (int) nirog_wow_get($circle, 'size') : 1;
+    $batch = nirog_wow_joining_batch($circle && 'each' === nirog_wow_get($circle, 'pay') ? min(10, $need) : $need);
+    if ('' === $batch) {
+      return null;
+    }
+    nirog_wow_set($member, ['batch' => $batch]);
     $base = nirog_wow_prices()['base'];
     $size = $circle ? (int) nirog_wow_get($circle, 'size') : 1;
     $each = nirog_wow_each($base, $size);
     $places = $circle && 'all' === nirog_wow_get($circle, 'pay') ? $size : 1;
     if ($circle) {
-      nirog_wow_set($circle, ['base' => $base, 'each' => $each]);
+      nirog_wow_set($circle, ['base' => $base, 'each' => $each, 'batch' => $batch]);
     }
   }
   nirog_wow_set($member, ['base' => $base, 'each' => $each, 'status' => 'pending']);
@@ -443,7 +495,7 @@ function nirog_wow_after_payment_page() {
     return;
   }
   $member = (int) $order->get_meta('_nb_wow_member');
-  wp_safe_redirect(nirog_wow_place_url($member, ['join' === $order->get_meta('_nb_wow') ? 'welcome' : 'done' => 'join' === $order->get_meta('_nb_wow') ? 1 : 'difference']));
+  wp_safe_redirect(nirog_wow_place_url($member, ['join' === $order->get_meta('_nb_wow') ? 'welcome' : 'done' => 'join' === $order->get_meta('_nb_wow') ? 1 : $order->get_meta('_nb_wow')]));
   exit;
 }
 add_action('template_redirect', 'nirog_wow_after_payment_page', 7);
@@ -502,6 +554,15 @@ function nirog_wow_order_paid($order_id) {
     }
     nirog_wow_mail('difference_paid', $member, ['order' => $order_id]);
     nirog_wow_review_circle($circle);
+  } elseif ('more' === $order->get_meta('_nb_wow')) {
+    $circle = (int) nirog_wow_get($member, 'circle');
+    $more = (int) $order->get_meta('_nb_wow_more');
+    $people = nirog_wow_circle_count($circle) + $more;
+    nirog_wow_set($circle, ['size' => $people, 'each' => nirog_wow_each((int) nirog_wow_get($circle, 'base'), $people)]);
+    nirog_wow_add_seats($circle, $more);
+    nirog_wow_log($member, sprintf('Paid %s for %s in the Circle.', nirog_wow_rupees($order->get_total()), 1 === $more ? 'one more place' : $more . ' more places'));
+    nirog_wow_mail('more_places', $member, ['order' => $order_id]);
+    nirog_wow_review_circle($circle);
   } elseif (($other = nirog_wow_already_in(nirog_wow_get($member, 'email'))) && $other !== $member) {
     // An old payment page was used after a newer one had already gone through.
     nirog_wow_set($member, ['status' => 'lapsed']);
@@ -516,13 +577,7 @@ function nirog_wow_order_paid($order_id) {
         'closes_at' => nirog_wow_end_of_day(time(), (int) nirog_wow_setting('circle_days')),
       ]);
       if ('all' === nirog_wow_get($circle, 'pay')) {
-        for ($seat = 1; $seat < (int) nirog_wow_get($circle, 'size'); $seat++) {
-          nirog_wow_create_member([
-            'name' => '', 'email' => '', 'code' => '', 'phone' => '', 'status' => 'unclaimed', 'role' => 'friend', 'circle' => $circle,
-            'base' => (int) nirog_wow_get($circle, 'base'), 'each' => (int) nirog_wow_get($circle, 'each'),
-            'batch' => nirog_wow_get($circle, 'batch'), 'paid_at' => time(),
-          ]);
-        }
+        nirog_wow_add_seats($circle, (int) nirog_wow_get($circle, 'size') - 1);
       }
     }
     nirog_wow_activate($member);
@@ -548,8 +603,10 @@ function nirog_wow_activate($member) {
   $lead = $circle ? (int) nirog_wow_get($circle, 'lead') : 0;
   if ('friend' === nirog_wow_get($member, 'role')) {
     nirog_wow_mail('welcome_friend', $member);
-    $complete = nirog_wow_circle_count($circle) >= (int) nirog_wow_get($circle, 'size');
-    if ($lead && 'active' === nirog_wow_get($lead, 'status') && (!$complete || 'all' === nirog_wow_get($circle, 'pay'))) {
+    nirog_wow_invite_joined($circle, $member);
+    // When a Circle fills for the first time, everyone hears about that instead.
+    $completes = !nirog_wow_get($circle, 'was_full') && nirog_wow_circle_count($circle) >= (int) nirog_wow_get($circle, 'size');
+    if ($lead && 'active' === nirog_wow_get($lead, 'status') && (!$completes || 'all' === nirog_wow_get($circle, 'pay'))) {
       nirog_wow_mail('friend_joined', $lead, ['friend' => $member]);
     }
   } elseif ($circle) {

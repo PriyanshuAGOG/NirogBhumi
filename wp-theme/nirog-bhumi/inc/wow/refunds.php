@@ -29,10 +29,9 @@ function nirog_wow_can_refund($id) {
   if (nirog_wow_in_guarantee($id)) {
     return true;
   }
-  // The price of their Circle has just changed, so the choice is open to
-  // them for as long as they are deciding.
-  $circle = (int) nirog_wow_get($id, 'circle');
-  return nirog_wow_member_owes($id) > 0 && time() <= (int) nirog_wow_get($circle, 'decide_by');
+  // The price of their Circle has changed, so this choice stays open to them
+  // until they settle it, even if their lessons are already resting.
+  return nirog_wow_member_owes($id) > 0;
 }
 
 /** Places this person may give back: their own, or any they paid for. */
@@ -66,6 +65,39 @@ function nirog_wow_refund_amount($payer, $seats) {
   }
   $staying = count(array_diff(nirog_wow_circle_members($circle), array_map('intval', $seats)));
   return max(0, round($paid - $staying * nirog_wow_circle_due_each($circle, $staying), 2));
+}
+
+/** How a waiting refund was worked out, and what it means for the others, for the team. */
+function nirog_wow_refund_story($asker) {
+  $seats = nirog_wow_waiting_seats($asker);
+  $payer = nirog_wow_payer($asker);
+  $circle = (int) nirog_wow_get($payer, 'circle');
+  $paid = nirog_wow_member_paid($payer);
+  if (!$circle) {
+    return ['Paid ' . nirog_wow_rupees($paid) . ', alone. All of it goes back.'];
+  }
+  $size = (int) nirog_wow_get($circle, 'size');
+  if ('all' === nirog_wow_get($circle, 'pay')) {
+    $staying = count(array_diff(nirog_wow_circle_members($circle), $seats));
+    if (!$staying) {
+      return [sprintf('Paid %s for a Circle of %d. Nobody stays, so all of it goes back.', nirog_wow_rupees($paid), $size)];
+    }
+    $each = nirog_wow_circle_due_each($circle, $staying);
+    return [
+      sprintf('%s paid %s for a Circle of %d.', nirog_wow_get($payer, 'name'), nirog_wow_rupees($paid), $size),
+      1 === $staying ? sprintf('One place stays, at %s.', nirog_wow_rupees($each)) : sprintf('%d places stay, at %s each: %s.', $staying, nirog_wow_rupees($each), nirog_wow_rupees($staying * $each)),
+      sprintf('%s less %s is %s.', nirog_wow_rupees($paid), nirog_wow_rupees($staying * $each), nirog_wow_rupees(nirog_wow_refund_amount($payer, $seats))),
+    ];
+  }
+  $staying = count(nirog_wow_circle_members($circle, ['active', 'paused']));
+  $lines = [sprintf('Paid %s as their own share in a Circle of %d. All of it goes back.', nirog_wow_rupees($paid), $size)];
+  if ($staying) {
+    $more = nirog_wow_circle_due_each($circle, $staying) - (int) nirog_wow_get($circle, 'each');
+    $lines[] = $more > 0
+      ? sprintf('%s: nothing changes now. If the place is still empty after the first week, we ask once for %s%s.', 1 === $staying ? 'One person stays' : $staying . ' people stay', nirog_wow_rupees($more), 1 === $staying ? '' : ' each')
+      : sprintf('%s and keep their price.', 1 === $staying ? 'One person stays' : 'The other ' . $staying . ' stay');
+  }
+  return $lines;
 }
 
 /** Has this person had a full refund before, in this batch or another? */
@@ -234,10 +266,14 @@ function nirog_wow_send_give_back($id, $by_hand = false) {
 /** A refund made straight from WooCommerce, or by the payment company. */
 function nirog_wow_outside_refund($order_id) {
   $order = wc_get_order($order_id);
-  if (nirog_wow_refunding() || !nirog_wow_is_order($order) || 'join' !== $order->get_meta('_nb_wow')) {
+  if (nirog_wow_refunding() || !nirog_wow_is_order($order)) {
     return;
   }
   $member = (int) $order->get_meta('_nb_wow_member');
+  if ('join' !== $order->get_meta('_nb_wow')) {
+    nirog_wow_log($member, sprintf('A refund was made in WooCommerce on order %s. No place was closed, so please check this person.', $order->get_order_number()));
+    return;
+  }
   $circle = (int) nirog_wow_get($member, 'circle');
   $returned = (float) $order->get_total_refunded();
   $requested = 'refund_requested' === nirog_wow_get($member, 'status') ? (int) nirog_wow_get($member, 'refund_by') ?: $member : 0;

@@ -12,7 +12,7 @@ require_once get_template_directory() . '/inc/store.php';
 require_once get_template_directory() . '/inc/education-seeder.php';
 require_once get_template_directory() . '/inc/site.php';
 require_once get_template_directory() . '/inc/faqs.php';
-foreach (['setup', 'people', 'courses', 'joining', 'refunds', 'messages', 'reminders', 'view', 'admin'] as $nirog_wow_part) {
+foreach (['setup', 'people', 'batches', 'invites', 'courses', 'joining', 'refunds', 'messages', 'reminders', 'view', 'admin'] as $nirog_wow_part) {
   require_once get_template_directory() . '/inc/wow/' . $nirog_wow_part . '.php';
 }
 unset($nirog_wow_part);

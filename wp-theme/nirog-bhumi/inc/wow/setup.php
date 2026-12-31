@@ -20,13 +20,12 @@ function nirog_wow_defaults() {
   return [
     'open' => 'yes',
     'batch' => 'Founding batch',
-    'start_date' => '',
     'founding_places' => 50,
     'founding_price' => 990,
     'regular_price' => 1499,
     'circle3' => 10,
     'circle5' => 15,
-    'circle_max' => 10,
+    'circle_max' => 50,
     'extra_joined' => 0,
     'bar_from' => 10,
     'circle_days' => 7,
@@ -78,7 +77,7 @@ function nirog_wow_sanitize_settings($input) {
   }
   $numbers = [
     'founding_places' => [0, 100000], 'founding_price' => [1, 1000000], 'regular_price' => [1, 1000000],
-    'circle3' => [0, 90], 'circle5' => [0, 90], 'circle_max' => [5, 50], 'extra_joined' => [0, 100000],
+    'circle3' => [0, 90], 'circle5' => [0, 90], 'circle_max' => [5, 500], 'extra_joined' => [0, 100000],
     'bar_from' => [0, 100000], 'circle_days' => [1, 60], 'decide_days' => [1, 60], 'guarantee_days' => [1, 60], 'gst' => [0, 40],
   ];
   foreach ($numbers as $key => [$low, $high]) {
@@ -86,14 +85,13 @@ function nirog_wow_sanitize_settings($input) {
       $clean[$key] = (int) max($low, min($high, (int) $input[$key]));
     }
   }
-  foreach (['batch', 'sac', 'webhook_secret'] as $key) {
+  foreach (['sac', 'webhook_secret'] as $key) {
     if (isset($input[$key])) {
       $clean[$key] = sanitize_text_field($input[$key]);
     }
   }
-  if ('' === $clean['batch']) {
-    $clean['batch'] = 'Founding batch';
-  }
+  // The batch people join is chosen on the Batches screen.
+  $clean['batch'] = sanitize_text_field($input['batch'] ?? nirog_wow_setting('batch')) ?: 'Founding batch';
   $clean['qualifications'] = isset($input['qualifications']) ? sanitize_textarea_field($input['qualifications']) : '';
   foreach (['video_url', 'group_link', 'lessons_url', 'webhook_url'] as $key) {
     $clean[$key] = isset($input[$key]) ? esc_url_raw(trim($input[$key])) : '';
@@ -101,32 +99,7 @@ function nirog_wow_sanitize_settings($input) {
   $clean['whatsapp'] = isset($input['whatsapp']) ? preg_replace('/\D/', '', $input['whatsapp']) : $clean['whatsapp'];
   $clean['reply_email'] = !empty($input['reply_email']) && is_email($input['reply_email']) ? sanitize_email($input['reply_email']) : $clean['reply_email'];
   $clean['team_email'] = isset($input['team_email']) ? implode(', ', array_filter(array_map('sanitize_email', explode(',', $input['team_email'])))) : '';
-  $clean['start_date'] = isset($input['start_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $input['start_date']) ? $input['start_date'] : '';
   return $clean;
-}
-
-/**
- * Each batch keeps its own start date, so moving on to the next batch never
- * shifts the guarantee of the people who joined the last one.
- */
-function nirog_wow_remember_batch_date($old, $new) {
-  $new = wp_parse_args((array) $new, nirog_wow_defaults());
-  $dates = (array) get_option('nirog_wow_batch_dates', []);
-  $dates[$new['batch']] = $new['start_date'];
-  update_option('nirog_wow_batch_dates', $dates, false);
-  nirog_wow_flush();
-}
-add_action('update_option_nirog_wow_settings', 'nirog_wow_remember_batch_date', 10, 2);
-add_action('add_option_nirog_wow_settings', function ($name, $value) {
-  nirog_wow_remember_batch_date([], $value);
-}, 10, 2);
-
-function nirog_wow_batch_start($batch) {
-  $dates = (array) get_option('nirog_wow_batch_dates', []);
-  if (array_key_exists($batch, $dates)) {
-    return (string) $dates[$batch];
-  }
-  return nirog_wow_setting('batch') === $batch ? (string) nirog_wow_setting('start_date') : '';
 }
 
 /* -------------------------------------------------------------------------
@@ -227,7 +200,7 @@ function nirog_wow_places() {
     'meta_query' => [['key' => '_state', 'value' => 'gathering'], ['key' => '_base', 'value' => (string) $founding]],
   ]);
   foreach ($open as $circle_id) {
-    $promised += max(0, (int) get_post_meta($circle_id, '_size', true) - nirog_wow_circle_count($circle_id));
+    $promised += nirog_wow_circle_held($circle_id);
   }
   $places = ['taken' => $taken, 'promised' => $promised];
   wp_cache_set('nirog_wow_places', $places);

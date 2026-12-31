@@ -42,7 +42,7 @@ get_header(); ?>
   $p = nirog_wow_prices();
   $friend = 'friend' === nirog_wow_get($id, 'role');
   $places = $circle && !$friend && 'all' === nirog_wow_get($circle, 'pay') ? (int) nirog_wow_get($circle, 'size') : 1;
-  $can = $friend ? nirog_wow_circle_accepts($circle) : 'yes' === nirog_wow_setting('open');
+  $can = $friend ? nirog_wow_circle_accepts($circle) : nirog_wow_is_open();
   $price = $friend ? ($can ? nirog_wow_circle_join_price($circle) : 0) : nirog_wow_each($p['base'], $circle ? (int) nirog_wow_get($circle, 'size') : 1) * $places; ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-split">
 <div class="nw-stack"><h1 class="nw-h1">Your place is not paid for yet.</h1><p class="nw-lead">Namaste <?php echo esc_html(nirog_wow_first_name($id)); ?>. Your details are saved, so there is nothing to fill in again.</p><p class="nw-text">If money has left your account, please do not pay again. <a href="<?php echo esc_url(nb_whatsapp_url('Namaste. I paid for WoW, but my page says that it is not paid.')); ?>">Message us</a> and we will look into it.</p></div>
@@ -64,7 +64,8 @@ get_header(); ?>
 <?php else :
   $owes = nirog_wow_member_owes($id);
   $lessons = nirog_wow_lessons_url();
-  $group = nirog_wow_setting('group_link');
+  $batch = nirog_wow_get($id, 'batch');
+  $group = nirog_wow_batch_group($batch);
   $end = nirog_wow_guarantee_end($id);
   $can_refund = nirog_wow_can_refund($id);
   $new = isset($_GET['welcome']);
@@ -79,7 +80,7 @@ get_header(); ?>
 <form method="post"><?php $form('keep'); ?><button class="nw-btn nw-btn--ghost">I have changed my mind, keep my place</button></form>
 <?php elseif ($owes) : ?>
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle is smaller than planned. You choose.</h1>
-<p class="nw-lead">You planned to be <?php echo (int) nirog_wow_get($circle, 'size'); ?>, and there are <?php echo (int) nirog_wow_circle_count($circle); ?> of you now. <?php echo 'paused' === $status ? 'Your lessons are resting until you choose.' : 'Please choose by ' . esc_html(nirog_wow_date(nirog_wow_get($circle, 'decide_by'))) . '.'; ?></p>
+<p class="nw-lead">Your price was for <?php echo (int) nirog_wow_get($circle, 'size'); ?> people, and there are <?php echo (int) nirog_wow_circle_count($circle); ?> of you now. <?php echo 'paused' === $status ? 'Your lessons are resting until you choose.' : 'Please choose by ' . esc_html(nirog_wow_date(nirog_wow_get($circle, 'decide_by'))) . '.'; ?></p>
 <?php elseif ($new && $circle && !$is_lead) : ?>
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">You are in <?php echo esc_html(nirog_wow_first_name((int) nirog_wow_get($circle, 'lead'))); ?>’s Circle.</h1>
 <?php elseif ($new && $circle) : ?>
@@ -90,21 +91,23 @@ get_header(); ?>
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Namaste, <?php echo esc_html(nirog_wow_first_name($id)); ?>.</h1>
 <?php endif; ?>
 <?php if ('difference' === $done && !$owes) : ?><p class="nw-alert nw-alert--good" role="status">Thank you. Your place is settled.</p><?php endif; ?>
+<?php if ('more' === $done) : ?><p class="nw-alert nw-alert--good" role="status">Your new places are ready. Share your link with your people.</p><?php endif; ?>
 <?php if ('refund' === $done && 'refund_requested' !== $status && nirog_wow_waiting_seats($id)) : ?><p class="nw-alert nw-alert--good" role="status">We have your refund request for <?php echo esc_html(nirog_wow_rupees((float) nirog_wow_get($id, 'refund_amount'))); ?>. It will go back to the way it was paid, usually within 7 to 14 working days. Your own place stays open.</p><?php endif; ?>
 <?php if ('keep' === $done) : ?><p class="nw-alert nw-alert--good" role="status">We are glad you are staying.</p><?php endif; ?>
-<?php if ($new) : ?><p class="nw-lead">We have sent an email with <?php echo $order ? 'your receipt and ' : ''; ?>the link to this page. Please keep it, as the link is only for you.</p><?php endif; ?>
+<?php if ($new) : ?><p class="nw-lead"><?php echo $order ? 'Your payment is confirmed and you' : 'You'; ?> are enrolled in WoW. <?php echo esc_html(nirog_wow_begins($batch)); ?></p><p class="nw-text">We have sent an email with <?php echo $order ? 'your receipt and ' : ''; ?>the link to this page. Please keep it, as the link is only for you.</p><?php endif; ?>
 
 <?php if ($owes && 'refund_requested' !== $status) : ?>
 <div class="nw-list nw-full">
 <div class="nw-row nw-soft-row"><h2 class="nw-h4">Invite someone else</h2><p class="nw-p">If the place fills, nobody pays anything more.</p><?php if ($accepts) : ?><p class="nw-p" style="padding-top: 12px"><a class="nw-btn" href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share on WhatsApp</a></p><?php endif; ?></div>
-<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. If your Circle fills up again in time, we return it.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form></div>
+<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. We will not ask again.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form></div>
 <?php if ($can_refund) : ?><div class="nw-row nw-soft-row"><h2 class="nw-h4">Take a full refund</h2><p class="nw-p">We will not ask why. <a href="#refund">Ask for my refund</a></p></div><?php endif; ?>
 </div>
 <?php endif; ?>
 
 <?php if ('refund_requested' !== $status) : ?>
 <div class="nw-list nw-full">
-<p class="nw-row nw-row--ends nw-soft-row"><span>First lesson</span><strong class="nw-strong"><?php echo $start ? esc_html(nirog_wow_date($start)) : 'We will tell you soon'; ?></strong></p>
+<p class="nw-row nw-row--ends nw-soft-row"><span>Your batch</span><strong class="nw-strong"><?php echo esc_html($batch); ?></strong></p>
+<p class="nw-row nw-row--ends nw-soft-row"><span>First lesson</span><strong class="nw-strong" style="text-align: right"><?php echo esc_html(nirog_wow_begins_short($batch)); ?></strong></p>
 <p class="nw-row nw-row--ends nw-soft-row"><span>Money-back guarantee</span><strong class="nw-strong" style="text-align: right"><?php echo $end ? (time() <= $end ? 'Until ' . esc_html(nirog_wow_date($end)) : 'Ended on ' . esc_html(nirog_wow_date($end))) : '7 days from the first lesson'; ?></strong></p>
 <?php foreach (nirog_wow_member_orders($id) as $paid) : if (!$paid->get_meta('_nb_invoice_number')) { continue; } ?>
 <p class="nw-row nw-row--ends nw-soft-row"><span>Paid <?php echo esc_html(nirog_wow_rupees($paid->get_total())); ?></span><a href="<?php echo esc_url(nirog_bhumi_order_invoice_pdf_url($paid->get_id())); ?>">Invoice <?php echo esc_html($paid->get_meta('_nb_invoice_number')); ?></a></p>
@@ -121,25 +124,31 @@ get_header(); ?>
 <?php $spare = 0; foreach ($members as $m) : $open_place = 'unclaimed' === nirog_wow_get($m, 'status'); $spare += $open_place ? 1 : 0; ?>
 <p class="nw-row nw-row--ends"><?php echo $m === $id ? '<strong class="nw-strong">You</strong>' : '<span>' . esc_html(!nirog_wow_get($m, 'name') ? 'Place kept for a friend' : nirog_wow_first_name($m)) . '</span>'; ?><span class="<?php echo $open_place ? 'nw-muted' : ''; ?>"><?php echo $open_place ? 'Paid. Waiting for details' : ('refund_requested' === nirog_wow_get($m, 'status') ? 'Refund asked' : 'Joined'); ?></span></p>
 <?php endforeach; if (!$gift) : for ($i = count($members); $i < $size; $i++) : ?>
+<?php if ($i - count($members) >= 4) : ?><p class="nw-row nw-row--ends"><span>And <?php echo $size - $i; ?> more</span><span class="nw-muted">Waiting to join</span></p><?php break; endif; ?>
 <p class="nw-row nw-row--ends"><span>Place <?php echo (int) $i + 1; ?></span><span class="nw-muted">Waiting to join</span></p>
 <?php endfor; endif; ?>
 </div>
+<?php if ($back = nirog_wow_coming_back($id)) : ?><p class="nw-alert nw-alert--good">Your Circle has brought your price down. If all of you stay, we return <?php echo esc_html(nirog_wow_rupees($back)); ?> to you after the first week of lessons.</p><?php endif; ?>
 <?php if ($accepts && 'refund_requested' !== $status) : ?>
-<p class="nw-text"><?php echo $gift ? 'Share this link so that the others can add their details. They pay nothing.' : 'Each person pays ' . esc_html(nirog_wow_rupees(nirog_wow_circle_join_price($circle))) . ' with this link.' . ('gathering' === nirog_wow_get($circle, 'state') ? ' Your Circle stays open until ' . esc_html(nirog_wow_date(nirog_wow_get($circle, 'closes_at'))) . '.' : ''); ?></p>
+<p class="nw-text"><?php echo $gift ? 'Share this link so that the others can add their details. They pay nothing.' : 'Each person pays ' . esc_html(nirog_wow_rupees(nirog_wow_circle_join_price($circle))) . ' with this link.' . ('gathering' === nirog_wow_get($circle, 'state') ? ' Your Circle stays open until ' . esc_html(nirog_wow_circle_closes($circle) ? nirog_wow_date(nirog_wow_circle_closes($circle)) : 'lessons begin') . '.' : ''); ?></p>
 <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>" class="nw-btn">Share on WhatsApp</a>
 <p class="nw-p nw-full" style="box-sizing: border-box; border: 1px solid #7d877b; padding: 12px 18px; border-radius: 2px; overflow-wrap: anywhere" data-copy-text><?php echo esc_html(nirog_wow_circle_url($circle)); ?></p>
 <button type="button" class="nw-plain-button" data-copy>Copy the link</button>
-<?php if ('gathering' === nirog_wow_get($circle, 'state')) : ?><p class="nw-note">If it is not full by then, you can invite someone else, pay the small difference, or take a full refund.</p><?php endif; ?>
+<?php if ('gathering' === nirog_wow_get($circle, 'state')) : ?><p class="nw-note">If it is smaller than planned after the first week of lessons, you can invite someone else, pay the small difference, or take a full refund. We ask only once.</p><?php endif; ?>
+<?php endif; ?>
+<?php if ($can_pay_more = nirog_wow_more_places($id)) : ?>
+<details class="nw-faq nw-full"><summary class="nw-faq__q">Pay for more places</summary><form method="post" class="nw-form" data-once style="padding-bottom: 20px"><?php $form('more'); ?>
+<div><label for="c-more" class="nw-label">How many more?</label><select id="c-more" name="more" class="nw-input"><?php for ($n = 1; $n <= $can_pay_more; $n++) : ?><option value="<?php echo $n; ?>"><?php echo esc_html((1 === $n ? 'One more place' : $n . ' more places') . ', ' . nirog_wow_rupees(nirog_wow_more_price($circle, $n))); ?></option><?php endfor; ?></select></div>
+<p class="nw-text">From three places the price is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 3))); ?> each, and from five it is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 5))); ?> each, for every place. What you have paid is already taken off.</p>
+<button class="nw-btn nw-btn--ghost">Pay and add them</button></form></details>
 <?php endif; ?>
 <?php elseif ('active' === $status && nirog_wow_can_start_circle($id)) :
   $base = (int) nirog_wow_get($id, 'base'); $each3 = nirog_wow_each($base, 3); $each5 = nirog_wow_each($base, 5); ?>
 <h2 class="nw-h3">Would you like company?</h2>
-<p class="nw-text">New habits are easier together. Invite family or friends, and they join at the Circle price. When everyone stays past the first week, we return your difference too.</p>
+<p class="nw-text">New habits are easier together. Invite family or friends. From three people, everyone gets the Circle price, and we return your difference after the first week.</p>
 <form method="post" class="nw-form nw-full"><?php $form('start_circle'); ?>
-<div class="nw-list ph-choices">
-<label class="nw-choice"><input type="radio" name="people" value="3" checked class="nw-check__box"><span>Two friends join me</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($each3)); ?> each</span></label>
-<label class="nw-choice"><input type="radio" name="people" value="5" class="nw-check__box"><span>Four friends join me</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($each5)); ?> each</span></label>
-</div>
+<div><label for="c-people" class="nw-label">How many of you, counting yourself?</label><input id="c-people" name="people" type="number" inputmode="numeric" min="2" max="<?php echo (int) nirog_wow_setting('circle_max'); ?>" value="3" class="nw-input"></div>
+<p class="nw-text">Your friends pay <?php echo esc_html(nirog_wow_rupees($each3)); ?> each when you are three or four, and <?php echo esc_html(nirog_wow_rupees($each5)); ?> each when you are five or more.</p>
 <button class="nw-btn">Get my Circle link</button></form>
 <?php else : ?>
 <h2 class="nw-h3">Here is how a good first week looks</h2>
@@ -148,6 +157,25 @@ get_header(); ?>
 <?php endif; ?>
 </div>
 </div></section>
+
+<?php if ($circle && $accepts && 'active' === $status) :
+  $told = get_transient('nirog_wow_told_' . $id);
+  delete_transient('nirog_wow_told_' . $id);
+  $invites = nirog_wow_invites($circle); ?>
+<section class="nw-sec nw-sec--short" id="invite" style="border-bottom: 1px solid #d8d0c0"><div class="nw-wrap nw-split">
+<div class="nw-stack"><h2 class="nw-h2">Invite people to your Circle</h2><p class="nw-text">Write their name and email, and we will send them a kind invitation from you. We write once, and you can send one reminder. We do not use their email for anything else.</p><p class="nw-text">Prefer WhatsApp? <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share your link there</a>. Anyone in your Circle can invite others too.</p></div>
+<div class="nw-stack">
+<?php if ($told) : ?><p class="nw-alert<?php echo 'good' === $told[0] ? ' nw-alert--good' : ''; ?>" role="status"><?php echo esc_html($told[1]); ?></p><?php endif; ?>
+<form method="post" class="nw-form nw-full" data-once><?php $form('invite'); ?>
+<div class="nw-invites" data-invites><div class="nw-invite"><label><span class="nw-label">Their name</span><input name="iname[]" type="text" maxlength="60" required autocomplete="off" class="nw-input"></label><label><span class="nw-label">Their email</span><input name="iemail[]" type="email" required autocomplete="off" class="nw-input"></label></div></div>
+<button type="button" class="nw-plain-button" data-invite-add hidden>Add another person</button>
+<div><button class="nw-btn">Send the invitation</button></div></form>
+<?php if ($invites) : ?><div class="nw-list nw-full">
+<?php foreach ($invites as $key => $invite) : $mine = (int) $invite['by'] === $id; ?>
+<div class="nw-row nw-row--ends"><span style="flex: 1"><?php echo esc_html($invite['name']); ?><?php if ($mine && $invite['email']) : ?><br><span class="nw-muted" style="overflow-wrap: anywhere"><?php echo esc_html($invite['email']); ?></span><?php endif; ?></span><span style="text-align: right"><?php echo esc_html(nirog_wow_invite_status($invite)); ?><?php if ($mine && nirog_wow_can_remind($invite)) : ?><form method="post" data-once><?php $form('remind'); ?><input type="hidden" name="i" value="<?php echo esc_attr($key); ?>"><button class="nw-plain-button" style="padding: 4px 0">Send one reminder</button></form><?php endif; ?></span></div>
+<?php endforeach; ?></div><?php endif; ?>
+</div></div></section>
+<?php endif; ?>
 
 <section class="nw-sec nw-sec--short" id="refund"><div class="nw-wrap nw-split">
 <div class="nw-stack"><h2 class="nw-h2">Your <span style="white-space: nowrap">money-back</span> guarantee</h2><p class="nw-text"><?php

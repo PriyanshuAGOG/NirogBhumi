@@ -13,15 +13,18 @@ if (!defined('ABSPATH')) {
 
 function nirog_wow_message_defaults() {
   return [
-    'welcome_solo' => ['Joining alone, just paid', 'You are in. Welcome to WoW', "Namaste {{name}},\n\nYour place in WoW is confirmed. We have received {{paid}}, and your invoice is attached.\n\n{{start_line}}\n\n{{login_line}}\n\n[Open my WoW page] {{page}}\n\nYour page has everything in one place: your start date, your lessons and your money-back guarantee. Please keep this email, as the link is only for you.\n\nWould you like company? Invite two people from your page. When all three of you stay, each of you gets the Circle price, and we return your difference.\n\nUntil then, eat well and do not worry about getting anything right.\n\nGautam and the Nirog Bhumi team"],
-    'welcome_lead' => ['Started a Circle, each person pays', 'Your Circle has begun. Now bring them in', "Namaste {{name}},\n\nYour place is confirmed. We have received {{paid}}, and your invoice is attached.\n\nNow share this link with {{others}} others. Each person pays {{each}} and joins you:\n\n{{circle_link}}\n\n[Share it on WhatsApp] {{circle_share}}\n\nYour Circle stays open until {{closes}}. If it is not full by then, you can invite someone else, pay the small difference, or take a full refund.\n\n{{start_line}}\n\n{{login_line}}\n\nYou can see who has joined on your own page:\n\n[Open my WoW page] {{page}}\n\nGautam and the Nirog Bhumi team"],
+    'welcome_solo' => ['Joining alone, just paid', 'You are in. Welcome to WoW', "Namaste {{name}},\n\nYour place in WoW is confirmed. We have received {{paid}}, and your invoice is attached.\n\n{{start_line}}\n\n{{login_line}}\n\n[Open my WoW page] {{page}}\n\nYour page has everything in one place: your start date, your lessons and your money-back guarantee. Please keep this email, as the link is only for you.\n\nWould you like company? Invite family or friends from your page. When three or more of you stay, each of you gets the Circle price, and we return your difference.\n\nUntil then, eat well and do not worry about getting anything right.\n\nGautam and the Nirog Bhumi team"],
+    'welcome_lead' => ['Started a Circle, each person pays', 'Your Circle has begun. Now bring them in', "Namaste {{name}},\n\nYour place is confirmed. We have received {{paid}}, and your invoice is attached.\n\nNow share this link with the people you would like beside you. Each person pays {{each}} and joins you:\n\n{{circle_link}}\n\n[Share it on WhatsApp] {{circle_share}}\n\nYour Circle stays open until {{closes}}, so there is no hurry. If it is smaller than planned after the first week of lessons, we will write to you once, and you can choose what suits you.\n\n{{start_line}}\n\n{{login_line}}\n\nYou can see who has joined on your own page:\n\n[Open my WoW page] {{page}}\n\nGautam and the Nirog Bhumi team"],
     'welcome_lead_all' => ['Paid for a whole Circle', 'All {{size}} places are yours. Now bring them in', "Namaste {{name}},\n\nWhat a lovely thing to do. All {{size}} places are paid and held. We have received {{paid}}, and your invoice is attached.\n\nShare this link so that the others can add their own details. They pay nothing:\n\n{{circle_link}}\n\n[Share it on WhatsApp] {{circle_share}}\n\n{{start_line}}\n\n{{login_line}}\n\n[Open my WoW page] {{page}}\n\nGautam and the Nirog Bhumi team"],
     'welcome_friend' => ['Joined a friend\'s Circle', 'You are in {{lead}}\'s Circle. Welcome to WoW', "Namaste {{name}},\n\nYou have joined {{lead}}'s Circle, and your place in WoW is confirmed. {{paid_line}}\n\n{{start_line}}\n\n{{login_line}}\n\n[Open my WoW page] {{page}}\n\nPlease keep this email, as the link to your page is only for you.\n\nGautam and the Nirog Bhumi team"],
     'friend_joined' => ['To the lead, when a friend joins', '{{friend}} has joined your Circle', "Namaste {{name}},\n\n{{friend}} is in. {{seats_line}}\n\n[See your Circle] {{page}}\n\nThe Nirog Bhumi team"],
+    'invite' => ['Invitation to a friend, sent for someone in a Circle', '{{friend}} would like you to join WoW together', "Namaste {{name}},\n\n{{friend}} has joined WoW, an eight-week online programme by Nirog Bhumi to make friends with food again, and has asked us to invite you too. There are no forbidden foods and no calorie counting.\n\n{{price_line}}\n\n{{start_line}}\n\n[See the invitation] {{invite_link}}\n\n{{friend}} gave us your email only for this invitation. We will not add you to any list. If it is not for you, you can say so on that page, and we will not write again.\n\nThe Nirog Bhumi team"],
+    'invite_again' => ['The one reminder to an invited friend', '{{friend}} is keeping a place for you in WoW', "Namaste {{name}},\n\nA gentle reminder that {{friend}} would like you to join WoW together.\n\n{{price_line}}\n\n{{start_line}}\n\n[See the invitation] {{invite_link}}\n\nThis is our only reminder.\n\nThe Nirog Bhumi team"],
+    'more_places' => ['Paid for more places in a Circle', 'Your new places are ready', "Namaste {{name}},\n\nWe have received {{paid}}, and your invoice is attached. Your Circle now has {{size}} places, and all of them are paid.\n\nShare the same link with your new people. They pay nothing:\n\n{{circle_link}}\n\n[Share it on WhatsApp] {{circle_share}}\n\n[Open my WoW page] {{page}}\n\nThe Nirog Bhumi team"],
     'circle_full' => ['When a Circle fills up', 'Your Circle is complete', "Namaste {{name}},\n\nEveryone is here. Your Circle of {{people}} is complete, and your Circle price is confirmed.\n\n{{start_line}}\n\n[Open my WoW page] {{page}}\n\nGautam and the Nirog Bhumi team"],
     'circle_reminder' => ['Circle still has open places', '{{open_places}} still open in your Circle', "Namaste {{name}},\n\nYour Circle has {{open_places}} open, until {{closes}}. Sometimes people simply miss a message, so a small nudge helps.\n\n[Send the link again] {{circle_share}}\n\nYou can invite anyone. It does not have to be the person you first thought of.\n\n[See your Circle] {{page}}\n\nThe Nirog Bhumi team"],
     'seats_waiting' => ['Paid places without details yet', '{{open_places}} waiting for your people', "Namaste {{name}},\n\nYou have paid for {{open_places}} that nobody has used yet. Your people only need to open the link and add their details. They pay nothing.\n\n[Send the link again] {{circle_share}}\n\n[See your Circle] {{page}}\n\nThe Nirog Bhumi team"],
-    'circle_short' => ['Circle is smaller than planned', 'Your Circle is smaller than planned. You choose what happens next', "Namaste {{name}},\n\nYour Circle now has {{people}}, and the price you paid was for {{size}} people. Your place is safe. Please choose what suits you by {{decide_by}}:\n\n1. Invite someone else. If the place fills, nobody pays anything more.\n\n2. Pay the difference of {{owes}} and carry on.\n\n3. Take a full refund. We will not ask why.\n\n[Choose on my page] {{page}}\n\nIf you would like to talk it over, just reply to this email.\n\nThe Nirog Bhumi team"],
+    'circle_short' => ['Circle is smaller than planned', 'Your Circle is smaller than planned. You choose what happens next', "Namaste {{name}},\n\nThe first week is over, and your Circle has {{people}}. The price you paid was for {{size}} people. Your place is safe, and we only ask this once. Please choose what suits you by {{decide_by}}:\n\n1. Invite someone else. If the place fills, nobody pays anything more.\n\n2. Pay the difference of {{owes}} and carry on.\n\n3. Take a full refund, even though the first week is over. We will not ask why.\n\n[Choose on my page] {{page}}\n\nIf you would like to talk it over, just reply to this email.\n\nThe Nirog Bhumi team"],
     'circle_short_reminder' => ['Reminder to choose', 'A small thing to settle by {{decide_by}}', "Namaste {{name}},\n\nThis is a gentle reminder. Your Circle has {{people}} for now, so your place has a difference of {{owes}}. You can invite someone, pay the difference, or take a full refund. Please choose by {{decide_by}}.\n\n[Choose on my page] {{page}}\n\nThe Nirog Bhumi team"],
     'paused' => ['Lessons paused, difference not paid', 'We have paused your lessons for now', "Namaste {{name}},\n\nWe have not heard from you about your Circle, so your lessons are resting for now. Nothing is lost. The moment you pay the difference of {{owes}}, or a new friend fills the place, they open again.\n\n[Open my WoW page] {{page}}\n\nIf something is making this difficult, please reply and tell us. We would rather find a way than lose you.\n\nThe Nirog Bhumi team"],
     'difference_paid' => ['Difference received', 'Thank you. Your place is settled', "Namaste {{name}},\n\nWe have received {{paid}}, and your invoice is attached. Your place is settled and there is nothing more to do.\n\nIf your Circle fills up again before the first week of lessons is over, we will return this difference to you.\n\n[Open my WoW page] {{page}}\n\nThe Nirog Bhumi team"],
@@ -67,7 +70,7 @@ function nirog_wow_share_url($circle) {
   $paid = 'all' === nirog_wow_get($circle, 'pay');
   $text = $paid
     ? "I have joined WoW, an eight-week online programme by Nirog Bhumi to make friends with food again, and I have kept a place for you. It is already paid. Add your details here:\n"
-    : "I have joined WoW, an eight-week online programme by Nirog Bhumi to make friends with food again. No forbidden foods and no calorie counting. Join my Circle and we both get a better price:\n";
+    : "I have joined WoW, an eight-week online programme by Nirog Bhumi to make friends with food again. No forbidden foods and no calorie counting. Would you do it with me? Your price with this link is " . nirog_wow_rupees(nirog_wow_circle_join_price($circle)) . ":\n";
   return 'https://wa.me/?text=' . rawurlencode($text . nirog_wow_circle_url($circle));
 }
 
@@ -76,7 +79,7 @@ function nirog_wow_message_words($id, $extra = []) {
   $circle = (int) nirog_wow_get($id, 'circle');
   $start = nirog_wow_timestamp(nirog_wow_batch_start(nirog_wow_get($id, 'batch')));
   $order = !empty($extra['order']) ? wc_get_order($extra['order']) : wc_get_order((int) nirog_wow_get($id, 'order'));
-  $group = nirog_wow_setting('group_link');
+  $group = nirog_wow_batch_group(nirog_wow_get($id, 'batch'));
   $lessons = nirog_wow_lessons_url();
   $owes = nirog_wow_member_owes($id);
   $prices = nirog_wow_prices();
@@ -92,7 +95,8 @@ function nirog_wow_message_words($id, $extra = []) {
     'paid' => $order ? nirog_wow_rupees($order->get_total()) : '',
     'paid_line' => $order ? 'We have received ' . nirog_wow_rupees($order->get_total()) . ', and your invoice is attached.' : 'Your place was a gift, so there is nothing to pay.',
     'start' => $start ? nirog_wow_date($start) : 'a date we will tell you soon',
-    'start_line' => $start && $start > time() ? 'We begin on ' . nirog_wow_date($start) . '.' : ($start ? 'Lessons have begun, so you can start today.' : 'We will write to you as soon as the start date is fixed. Your 7-day money-back guarantee only begins with the first lesson.'),
+    'batch' => nirog_wow_get($id, 'batch'),
+    'start_line' => nirog_wow_begins(nirog_wow_get($id, 'batch')) . ($start ? '' : ' Your 7-day money-back guarantee only begins with the first lesson, and you can also change your mind before that.'),
     'login_line' => $login,
     'guarantee' => nirog_wow_guarantee_end($id) ? nirog_wow_date(nirog_wow_guarantee_end($id)) : 'seven days after the first lesson',
     'owes' => $owes ? nirog_wow_rupees($owes) : '',
@@ -114,10 +118,10 @@ function nirog_wow_message_words($id, $extra = []) {
       'people' => 'circle_full' === ($extra['key'] ?? '') ? (string) $people : nirog_wow_people_text($people),
       'others' => (string) ($size - 1),
       'each' => nirog_wow_rupees(nirog_wow_circle_join_price($circle)),
-      'closes' => nirog_wow_date(nirog_wow_get($circle, 'closes_at')),
+      'closes' => nirog_wow_circle_closes($circle) ? nirog_wow_date(nirog_wow_circle_closes($circle)) : 'lessons begin',
       'decide_by' => nirog_wow_date(nirog_wow_get($circle, 'decide_by')),
       'open_places' => nirog_wow_places_text($open),
-      'seats_line' => $open ? ucfirst(nirog_wow_places_text($open)) . (1 === $open ? ' is' : ' are') . ' still waiting.' : 'Your Circle is now complete.',
+      'seats_line' => $open ? ucfirst(nirog_wow_places_text($open)) . (1 === $open ? ' is' : ' are') . ' still waiting.' : 'There are now ' . $people . ' of you.',
       'circle_link' => nirog_wow_circle_url($circle),
       'circle_share' => nirog_wow_share_url($circle),
     ] + $words;
@@ -171,7 +175,7 @@ function nirog_wow_mail($key, $id, $extra = []) {
   $body = nirog_wow_fill($message['body'], $words);
 
   $files = [];
-  if (in_array($key, ['welcome_solo', 'welcome_lead', 'welcome_lead_all', 'welcome_friend', 'difference_paid'], true)) {
+  if (in_array($key, ['welcome_solo', 'welcome_lead', 'welcome_lead_all', 'welcome_friend', 'difference_paid', 'more_places'], true)) {
     $order_id = (int) ($extra['order'] ?? nirog_wow_get($id, 'order'));
     $path = $order_id ? nirog_bhumi_create_order_invoice_pdf($order_id) : '';
     if ($path && is_readable($path)) {
@@ -238,6 +242,7 @@ function nirog_wow_tell_team($event, $id) {
   $titles = [
     'joined' => 'WoW: ' . $name . ' has joined',
     'refund_asked' => 'WoW: ' . $name . ' would like a refund',
+    'refund_waiting' => 'WoW: ' . $name . ' is still waiting for a refund',
     'stayed' => 'WoW: ' . $name . ' has decided to stay',
     'paid_twice' => 'WoW: ' . $name . ' seems to have paid twice. Please check',
   ];
@@ -254,7 +259,8 @@ function nirog_wow_tell_team($event, $id) {
   if ('joined' === $event) {
     $body .= "\n\n[Send the welcome on WhatsApp] " . nirog_wow_whatsapp_welcome($id);
   }
-  if ('refund_asked' === $event) {
+  if (in_array($event, ['refund_asked', 'refund_waiting'], true)) {
+    $body .= "\n\n" . implode("\n", nirog_wow_refund_story($id));
     $body .= "\n\nTo return: " . nirog_wow_rupees((float) nirog_wow_get($id, 'refund_amount')) . '. Nothing is sent until you approve it.';
     if (nirog_wow_get($id, 'refund_reason')) {
       $body .= "\n\nTheir words: " . nirog_wow_get($id, 'refund_reason');

@@ -13,7 +13,14 @@ if (!defined('ABSPATH')) {
 }
 
 function nirog_wow_courses_ready() {
-  return function_exists('nba') && class_exists('\NirogBhumi\Academy\Enrollment\WooBridge') && isset(nba()->enrollments);
+  if (!function_exists('nba') || !class_exists('\NirogBhumi\Academy\Enrollment\WooBridge')) {
+    return false;
+  }
+  try {
+    return (bool) nba()->enrollments; // Not isset(): the plugin's services do not answer to it.
+  } catch (\Throwable $error) {
+    return false;
+  }
 }
 
 /** Programmes linked to the hidden WoW product. */
@@ -41,8 +48,9 @@ function nirog_wow_open_lessons($id) {
         continue; // Already enrolled by the plugin when the order was paid.
       }
       $result = nba()->enrollments->create(['user_id' => $user_id, 'programme_id' => $programme_id, 'source' => 'wow']);
-      nirog_wow_log($id, is_wp_error($result) ? 'Lessons: ' . $result->get_error_message() : 'Lessons opened.');
+      nirog_wow_log($id, is_wp_error($result) ? 'Lessons: ' . $result->get_error_message() : 'Added to the programme in Courses.');
     }
+    nirog_wow_place_in_course_batch($id);
   } catch (\Throwable $error) {
     nirog_wow_log($id, 'Lessons could not be opened automatically: ' . $error->getMessage());
   }
@@ -84,7 +92,7 @@ function nirog_wow_lessons_url() {
   if ($own) {
     return $own;
   }
-  if (nirog_wow_programmes() && class_exists('\NirogBhumi\Academy\Frontend\Router')) {
+  if (nirog_wow_programmes() && class_exists('\NirogBhumi\Academy\Frontend\Router') && 'closed' !== nba()->settings->get('launch_mode')) {
     return \NirogBhumi\Academy\Frontend\Router::url();
   }
   return '';

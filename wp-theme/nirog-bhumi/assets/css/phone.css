@@ -274,3 +274,7 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .nw .nw-cards__row{gap:12px;margin-top:22px}
 .nw-cards__row li{flex-basis:min(78vw,310px)}
 .nw .nw-card{min-height:250px;padding:20px 18px}
+.nw .nw-tiers{gap:6px}
+.nw-tiers li{padding:8px 9px;font-size:14px;line-height:20px}
+.nw .nw-choice__price small{display:block;font-size:15px;line-height:20px}
+.nw .nw-invite{grid-template-columns:1fr;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}

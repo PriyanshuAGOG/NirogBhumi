@@ -10,8 +10,7 @@ if (!defined('ABSPATH')) {
 
 function nirog_faq_list() {
   $p = nirog_wow_prices();
-  $start = nirog_wow_timestamp(nirog_wow_setting('start_date'));
-  $begins = $start && $start > time() ? 'We begin on ' . nirog_wow_date($start) . '.' : ($start ? 'Lessons have begun, and you can still join.' : 'We will announce the start date soon.');
+  $begins = nirog_wow_begins(nirog_wow_joining_batch() ?: nirog_wow_setting('batch'));
   if ($p['founding']) {
     $begins .= ' The first ' . (int) $p['total_places'] . ' people join at the founding price of ' . nirog_wow_rupees($p['base']) . '.';
   }
@@ -32,7 +31,7 @@ function nirog_faq_list() {
         'weeks-5-8' => ['What happens in weeks 5 to 8?', ['You practise what you learnt in the first four weeks, so that it becomes a part of who you are. Every evening, a short video strengthens your resolve. And a weekly check-in makes sure you feel supported.']],
         'begin' => ['When does it begin?', [$begins]],
         'guarantee' => ['How does the 7-day money-back guarantee work?', ['Your seven days begin on the first day of the programme, or on the day you join if lessons have already begun. If you wish to cancel in that time, press one button on your own WoW page and we return your full fee.']],
-        'circle' => ['What is a WoW Circle?', ['Three or five people who join together comprise a WoW Circle. Making a change all by oneself can be overwhelming. As a part of a Circle, that task becomes much easier. Each person gets ' . (int) nirog_wow_setting('circle3') . '% off in a Circle of three and ' . (int) nirog_wow_setting('circle5') . '% off in a Circle of five. You can pay for everyone, or each person can pay their own share.']],
+        'circle' => ['What is a WoW Circle?', ['Two or more people who join together comprise a WoW Circle, and there is no fixed number. Making a change all by oneself can be overwhelming. As a part of a Circle, that task becomes much easier. Each person gets ' . (int) nirog_wow_setting('circle3') . '% off in a Circle of three or four, and ' . (int) nirog_wow_setting('circle5') . '% off in a Circle of five or more. Two people pay the single price each. You can pay for everyone, or each person can pay their own share, and more friends can join until lessons begin.']],
       ],
     ],
     'remission' => [

@@ -156,3 +156,20 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 .nw-card__go{margin-top:auto;padding-top:14px;font-weight:500;text-decoration:underline;text-underline-offset:5px}
 .nw .nw-card--all{justify-content:flex-end;background:transparent;border-color:#bdb39d}
 .nw-card--all .nw-card__go{margin-top:0}
+
+/* Circles of any size: the counter, the price steps, and invitations */
+.nw-count{display:grid;gap:14px;padding:20px 0 4px}
+.nw-count[hidden]{display:none}
+.nw-stepper{display:flex;width:max-content;border:1px solid #7d877b;border-radius:2px;background:#fffefb}
+.nw-stepper button{width:54px;height:54px;padding:0;border:0;background:transparent;color:var(--ink);font:400 26px/1 var(--sans);cursor:pointer}
+.nw-stepper button:hover:not(:disabled){background:var(--soft)}
+.nw-stepper button:disabled{opacity:.35;cursor:default}
+.nw-stepper input{box-sizing:border-box;width:74px;height:54px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;background:transparent;text-align:center;font:600 22px/1 var(--sans);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.nw-stepper input::-webkit-inner-spin-button,.nw-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nw .nw-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.nw-tiers li{padding:10px 14px;border:1px solid var(--line);border-radius:2px;color:var(--muted);font-size:16px;line-height:24px}
+.nw-tiers strong{display:block;color:var(--ink);font-weight:600}
+.nw-tiers .is-on{border-color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark);color:var(--ink)}
+.nw-choice__price small{font-weight:400;font-size:16px;color:var(--muted)}
+.nw-invites{display:grid;gap:18px}
+.nw-invite{display:grid;grid-template-columns:1fr 1.4fr;gap:16px 20px}

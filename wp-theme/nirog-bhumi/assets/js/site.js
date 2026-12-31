@@ -75,24 +75,35 @@
   var join = $('[data-join]');
   if (join) {
     var prices = JSON.parse(join.dataset.prices);
-    var words = { 3: 'three', 5: 'five' };
+    var count = join.elements.people, most = Number(join.dataset.most);
+    var tier = function (n) { return n >= 5 ? 5 : (n >= 3 ? 3 : 1); };
+    var settle = function () { count.value = Math.min(most, Math.max(2, Math.round(Number(count.value)) || 2)); };
     var paint = function () {
-      var people = Number(join.elements.people.value) || 1;
-      var circle = people > 1;
+      var circle = join.elements.who.value === 'circle';
+      var people = circle ? Math.min(most, Math.max(2, Math.round(Number(count.value)) || 2)) : 1;
       var all = circle && join.elements.pay.value === 'all';
-      var each = prices[people];
+      var each = prices[tier(people)];
       var now = all ? each * people : each;
       var full = prices.regular * (all ? people : 1);
       var set = function (key, text) { $$('[data-' + key + ']').forEach(function (el) { el.textContent = text; }); };
       $('[data-pay]').hidden = !circle;
+      $('[data-count]').hidden = !circle;
+      $('[data-less]').disabled = people <= 2;
+      $('[data-more]').disabled = people >= most;
+      $$('[data-tier]').forEach(function (li) { li.classList.toggle('is-on', circle && Number(li.dataset.tier) === (people >= 5 ? 5 : (people >= 3 ? 3 : 2))); });
       set('each', rupees(each));
       if (circle) { set('all', rupees(each * people)); set('size', people); }
       set('now', rupees(now));
       set('full', rupees(full));
       set('save', rupees(full - now));
-      set('who', !circle ? 'One place' : (all ? 'A Circle of ' + words[people] + ', all places' : 'Your place in a Circle of ' + words[people]));
+      set('who', !circle ? 'One place' : (all ? 'A Circle of ' + people + ', all places' : 'Your place in a Circle of ' + people));
       $$('[data-save-row]').forEach(function (row) { row.hidden = full <= now; });
     };
+    var step = function (by) { settle(); count.value = Math.min(most, Math.max(2, Number(count.value) + by)); paint(); };
+    $('[data-less]').addEventListener('click', function () { step(-1); });
+    $('[data-more]').addEventListener('click', function () { step(1); });
+    count.addEventListener('blur', function () { settle(); paint(); });
+    join.addEventListener('input', paint);
     join.addEventListener('change', paint);
     paint();
   }
@@ -128,6 +139,19 @@
         boxes[0].focus();
       }
     }, true);
+  }
+
+  // Invitations: one more pair of boxes at a time, up to ten.
+  var invites = $('[data-invites]'), another = $('[data-invite-add]');
+  if (invites && another) {
+    another.hidden = false;
+    another.addEventListener('click', function () {
+      var row = invites.lastElementChild.cloneNode(true);
+      $$('input', row).forEach(function (box) { box.value = ''; box.required = false; });
+      invites.appendChild(row);
+      $('input', row).focus();
+      another.hidden = invites.children.length >= 10;
+    });
   }
 
   var copy = $('[data-copy]');

@@ -77,6 +77,24 @@ function nirog_wow_admin_action() {
     update_option('nirog_wow_settings', nirog_wow_sanitize_settings((array) ($in['wow'] ?? [])));
   } elseif ('messages' === $do) {
     nirog_wow_admin_save_messages((array) ($in['message'] ?? []));
+  } elseif ('programme' === $do) {
+    $result = nirog_wow_link_programme(absint($in['programme'] ?? 0));
+    $said = empty($in['programme']) ? 'No programme is linked now.' : 'The programme is linked, and everyone who has paid is in it.';
+  } elseif ('batch' === $do) {
+    $result = nirog_wow_save_batch(sanitize_text_field($in['was'] ?? ''), $in);
+    $back = nirog_wow_admin_url(['tab' => 'batches']);
+    $said = 'The batch is saved.';
+  } elseif ('batch_current' === $do) {
+    $name = sanitize_text_field($in['name'] ?? '');
+    $result = isset(nirog_wow_batches()[$name]) ? true : new WP_Error('no', 'That batch was not found.');
+    if (true === $result) {
+      nirog_wow_point_to_batch($name);
+      nirog_wow_flush();
+    }
+    $said = 'New people now join ' . $name . '.';
+  } elseif ('batch_remove' === $do) {
+    $result = nirog_wow_remove_batch(sanitize_text_field($in['name'] ?? ''));
+    $said = 'The batch is removed.';
   } elseif ('add' === $do) {
     $result = nirog_wow_admin_add($in);
     if (!is_wp_error($result)) {
@@ -140,6 +158,10 @@ function nirog_wow_admin_action() {
       case 'greeted':
         nirog_wow_set($id, ['greeted' => nirog_wow_get($id, 'greeted') ? 0 : time()]);
         break;
+      case 'move':
+        $result = nirog_wow_move_to_batch($id, sanitize_text_field($in['batch'] ?? ''));
+        $said = is_int($result) && $result > 1 ? 'The whole Circle has moved, ' . $result . ' places in all.' : 'Moved.';
+        break;
       case 'edit':
         $email = strtolower(sanitize_email($in['email'] ?? ''));
         $name = sanitize_text_field($in['name'] ?? '');
@@ -154,7 +176,7 @@ function nirog_wow_admin_action() {
         $result = new WP_Error('no', 'Nothing was changed.');
     }
   } elseif ('nb_wow_circle' === $type && 'more_time' === $do) {
-    $from = max(time(), (int) nirog_wow_get($id, 'closes_at'), (int) nirog_wow_get($id, 'decide_by'));
+    $from = max(time(), nirog_wow_circle_closes($id), (int) nirog_wow_get($id, 'decide_by'));
     nirog_wow_set($id, ['closes_at' => nirog_wow_end_of_day($from, 7), 'sent' => []] + ('short' === nirog_wow_get($id, 'state') ? ['decide_by' => nirog_wow_end_of_day($from, 7)] : []));
     nirog_wow_log($id, 'Given seven more days by ' . $who . '.');
     $said = 'This Circle has seven more days.';
@@ -193,6 +215,7 @@ function nirog_wow_admin_add($in) {
   $id = nirog_wow_create_member([
     'name' => $name, 'email' => $email, 'code' => '+' . preg_replace('/\D/', '', $in['code'] ?? '91'), 'phone' => preg_replace('/\D/', '', $in['phone'] ?? ''),
     'base' => nirog_wow_prices()['base'], 'each' => $amount, 'role' => $circle ? 'friend' : 'solo', 'circle' => $circle,
+    'batch' => $circle ? nirog_wow_get($circle, 'batch') : (nirog_wow_joining_batch() ?: nirog_wow_setting('batch')),
     'paid_by_hand' => $amount, 'paid' => $amount, 'note' => sanitize_textarea_field($in['note'] ?? ''),
   ]);
   if (!$id) {
@@ -252,7 +275,7 @@ function nirog_wow_admin_page() {
   }
   $tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : '';
   $person = isset($_GET['person']) ? absint($_GET['person']) : 0;
-  $tabs = ['' => 'Today', 'people' => 'People', 'circles' => 'Circles', 'add' => 'Add a person', 'messages' => 'Messages', 'settings' => 'Settings'];
+  $tabs = ['' => 'Today', 'batches' => 'Programme and batches', 'people' => 'People', 'circles' => 'Circles', 'add' => 'Add a person', 'messages' => 'Messages', 'settings' => 'Settings'];
   echo '<div class="wrap"><h1>WoW</h1><style>.nbw{max-width:1100px}.nbw table{margin:12px 0 24px}.nbw td,.nbw th{vertical-align:top}.nbw-numbers{display:flex;flex-wrap:wrap;gap:28px 48px;margin:20px 0 28px}.nbw-numbers strong{display:block;font-size:28px;line-height:36px}.nbw h2{margin-top:28px}.nbw textarea.large-text{font-family:inherit}.nbw details{background:#fff;border:1px solid #c3c4c7;margin:0 0 8px;padding:10px 14px}.nbw summary{cursor:pointer;font-weight:600}</style>';
   $said = get_transient('nirog_wow_said_' . get_current_user_id());
   if ($said) {
@@ -285,14 +308,24 @@ function nirog_wow_admin_missing() {
   if (!WC()->payment_gateways()->get_available_payment_gateways()) {
     $missing[] = 'No payment method is switched on, so nobody can pay. Open WooCommerce, Settings, Payments.';
   }
-  if (!$settings['start_date']) {
-    $missing[] = 'There is no start date yet. People are told that you will share it soon. Add it in Settings.';
+  $joining = nirog_wow_joining_batch();
+  if ('' === $joining) {
+    $missing[] = 'Every batch is full, so nobody new can join. Add the next one in Programme and batches.';
+  } else {
+    $batch = nirog_wow_batch($joining);
+    $left = $batch['places'] - nirog_wow_batch_taken($joining);
+    if (!$batch['date']) {
+      $missing[] = $joining . ' has no start date yet. People are told: "' . nirog_wow_begins($joining) . '" Set the date in Programme and batches.';
+    }
+    if ($batch['places'] && $left <= 10 && array_key_last(nirog_wow_batches()) === $joining) {
+      $missing[] = $joining . ' has ' . nirog_wow_places_text($left) . ' left. Add the next batch, or joining will close when it is full.';
+    }
   }
-  if (!$settings['group_link']) {
-    $missing[] = 'There is no WhatsApp group link, so people do not see a group on their page. Add it in Settings.';
+  if (!nirog_wow_batch_group($joining)) {
+    $missing[] = 'There is no WhatsApp group link, so people do not see a group on their page. Add it to the batch.';
   }
   if (!nirog_wow_programmes()) {
-    $missing[] = 'No programme in Courses is linked to the product "WoW programme", so lessons are not opened automatically.';
+    $missing[] = 'No programme is chosen, so lessons are not opened automatically. Choose it in Programme and batches.';
   }
   if (!nirog_wow_video_url()) {
     $missing[] = 'There is no WoW video link, so the WoW page shows Gautam’s photo without a play button.';
@@ -323,10 +356,10 @@ function nirog_wow_admin_today() {
   $askers = nirog_wow_askers();
   echo '<h2>Refunds to approve</h2>';
   if ($askers) {
-    echo '<table class="widefat striped"><thead><tr><th>Person</th><th>To return</th><th>Asked on</th><th>Their words</th><th></th></tr></thead><tbody>';
+    echo '<table class="widefat striped"><thead><tr><th>Person</th><th>To return</th><th>How we got there</th><th>Asked on</th><th>Their words</th><th></th></tr></thead><tbody>';
     foreach ($askers as $id) {
       $seats = array_filter((array) nirog_wow_get($id, 'refund_seats'), function ($seat) { return 'refund_requested' === nirog_wow_get($seat, 'status'); });
-      echo '<tr><td>' . nirog_wow_admin_person_link($id) . (nirog_wow_used_guarantee($id) ? '<br>Has used the guarantee before' : '') . '</td><td><strong>' . esc_html(nirog_wow_rupees(nirog_wow_refund_amount(nirog_wow_payer($id), $seats))) . '</strong><br>' . count($seats) . (1 === count($seats) ? ' place' : ' places') . '</td><td>' . esc_html(nirog_wow_date((int) nirog_wow_get($id, 'refund_asked_at'))) . '</td><td>' . nl2br(esc_html(nirog_wow_get($id, 'refund_reason'))) . '</td><td>';
+      echo '<tr><td>' . nirog_wow_admin_person_link($id) . (nirog_wow_used_guarantee($id) ? '<br>Has used the guarantee before' : '') . '</td><td><strong>' . esc_html(nirog_wow_rupees(nirog_wow_refund_amount(nirog_wow_payer($id), $seats))) . '</strong><br>' . count($seats) . (1 === count($seats) ? ' place' : ' places') . '</td><td>' . implode('<br>', array_map('esc_html', nirog_wow_refund_story($id))) . '</td><td>' . esc_html(nirog_wow_date((int) nirog_wow_get($id, 'refund_asked_at'))) . (time() - (int) nirog_wow_get($id, 'refund_asked_at') > 2 * DAY_IN_SECONDS ? '<br><strong>Waiting ' . (int) floor((time() - (int) nirog_wow_get($id, 'refund_asked_at')) / DAY_IN_SECONDS) . ' days</strong>' : '') . '</td><td>' . nl2br(esc_html(nirog_wow_get($id, 'refund_reason'))) . '</td><td>';
       nirog_wow_admin_refund_buttons($id);
       echo '</td></tr>';
     }
@@ -372,6 +405,8 @@ function nirog_wow_admin_refund_buttons($id) {
   nirog_wow_admin_button('refund', $id, 'Approve and send', 'button button-primary', 'Send this refund now? The place will close.');
   nirog_wow_admin_button('refund_by_hand', $id, 'I have sent it myself', 'button', 'Mark this refund as already sent? The place will close.');
   nirog_wow_admin_button('keep', $id, 'They are staying');
+  $text = 'Namaste ' . nirog_wow_first_name($id) . ', this is Nirog Bhumi. We have your refund request, and we will take care of it. Before we send it, is there anything we could have done better, or anything we can help with?';
+  echo '<a class="button" style="margin:0 6px 6px 0" target="_blank" rel="noopener" href="' . nirog_wow_link('https://wa.me/' . nirog_wow_member_whatsapp($id) . '?text=' . rawurlencode($text)) . '">Write to them first</a>';
 }
 
 function nirog_wow_admin_people_tab() {
@@ -379,6 +414,10 @@ function nirog_wow_admin_people_tab() {
   $search = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
   $page = max(1, isset($_GET['paged']) ? (int) $_GET['paged'] : 1);
   $query = [['key' => '_status', 'value' => isset(NIROG_WOW_STATUS_NAMES[$status]) ? [$status] : array_keys(NIROG_WOW_STATUS_NAMES), 'compare' => 'IN']];
+  $batch = isset($_GET['batch']) ? sanitize_text_field(wp_unslash($_GET['batch'])) : '';
+  if ('' !== $batch) {
+    $query[] = ['key' => '_batch', 'value' => $batch];
+  }
   if ('' !== $search) {
     $digits = preg_replace('/\D/', '', $search);
     $query[] = array_filter(['relation' => 'OR', ['key' => '_name', 'value' => $search, 'compare' => 'LIKE'], ['key' => '_email', 'value' => $search, 'compare' => 'LIKE'], $digits ? ['key' => '_phone', 'value' => $digits, 'compare' => 'LIKE'] : null]);
@@ -388,11 +427,15 @@ function nirog_wow_admin_people_tab() {
   foreach (NIROG_WOW_STATUS_NAMES as $key => $label) {
     echo '<option value="' . esc_attr($key) . '"' . selected($status, $key, false) . '>' . esc_html($label) . '</option>';
   }
+  echo '</select></label> <label>Batch <select name="batch"><option value="">All</option>';
+  foreach (array_keys(nirog_wow_batches()) as $name) {
+    echo '<option' . selected($batch, (string) $name, false) . '>' . esc_html($name) . '</option>';
+  }
   echo '</select></label> <label class="screen-reader-text" for="nbw-q">Name, email or phone</label><input id="nbw-q" type="search" name="q" value="' . esc_attr($search) . '" placeholder="Name, email or phone"> <button class="button">Show</button> <a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=nirog_wow_admin&do=csv'), 'nirog_wow_admin_csv')) . '">Download everyone (CSV)</a></form>';
-  echo '<p>' . (int) $found->found_posts . ' found</p><table class="widefat striped"><thead><tr><th>Person</th><th>Contact</th><th>Status</th><th>Paid</th><th>Circle</th><th>Joined</th></tr></thead><tbody>';
+  echo '<p>' . (int) $found->found_posts . ' found</p><table class="widefat striped"><thead><tr><th>Person</th><th>Contact</th><th>Status</th><th>Paid</th><th>Batch</th><th>Circle</th><th>Joined</th></tr></thead><tbody>';
   foreach ($found->posts as $id) {
     $circle = (int) nirog_wow_get($id, 'circle');
-    echo '<tr><td>' . nirog_wow_admin_person_link($id) . '</td><td>' . esc_html(nirog_wow_get($id, 'email')) . '<br>' . esc_html(trim(nirog_wow_get($id, 'code') . ('+' === nirog_wow_get($id, 'code') ? '' : ' ') . nirog_wow_get($id, 'phone'))) . '</td><td>' . esc_html(NIROG_WOW_STATUS_NAMES[nirog_wow_get($id, 'status')] ?? '') . '</td><td>' . esc_html(nirog_wow_rupees(nirog_wow_member_paid($id))) . '</td><td>' . ($circle ? esc_html(nirog_wow_get($circle, 'code') . ', ' . nirog_wow_circle_count($circle) . ' of ' . nirog_wow_get($circle, 'size')) : '') . '</td><td>' . (nirog_wow_get($id, 'joined_at') ? esc_html(nirog_wow_date((int) nirog_wow_get($id, 'joined_at'))) : '') . '</td></tr>';
+    echo '<tr><td>' . nirog_wow_admin_person_link($id) . '</td><td>' . esc_html(nirog_wow_get($id, 'email')) . '<br>' . esc_html(trim(nirog_wow_get($id, 'code') . ('+' === nirog_wow_get($id, 'code') ? '' : ' ') . nirog_wow_get($id, 'phone'))) . '</td><td>' . esc_html(NIROG_WOW_STATUS_NAMES[nirog_wow_get($id, 'status')] ?? '') . '</td><td>' . esc_html(nirog_wow_rupees(nirog_wow_member_paid($id))) . '</td><td>' . esc_html(nirog_wow_get($id, 'batch')) . '</td><td>' . ($circle ? esc_html(nirog_wow_get($circle, 'code') . ', ' . nirog_wow_circle_count($circle) . ' of ' . nirog_wow_get($circle, 'size')) : '') . '</td><td>' . (nirog_wow_get($id, 'joined_at') ? esc_html(nirog_wow_date((int) nirog_wow_get($id, 'joined_at'))) : '') . '</td></tr>';
   }
   echo '</tbody></table>' . wp_kses_post((string) paginate_links(['base' => add_query_arg('paged', '%#%'), 'format' => '', 'current' => $page, 'total' => max(1, $found->max_num_pages)]));
 }
@@ -414,9 +457,14 @@ function nirog_wow_admin_circle_table($circles) {
       $owes = nirog_wow_member_owes($id);
       echo nirog_wow_admin_person_link($id) . ($owes ? ' (difference ' . esc_html(nirog_wow_rupees($owes)) . ')' : '') . '<br>';
     }
+    $invites = nirog_wow_invites($circle);
+    if ($invites) {
+      echo esc_html(sprintf('%d invited by email, %d joined', count($invites), count(array_filter(array_column($invites, 'member')))));
+    }
     echo '</td><td>' . esc_html(NIROG_WOW_STATE_NAMES[$state] ?? $state);
     if ('gathering' === $state) {
-      echo '<br>Open until ' . esc_html(nirog_wow_date((int) nirog_wow_get($circle, 'closes_at')));
+      $closes = nirog_wow_circle_closes($circle);
+      echo '<br>Open until ' . esc_html($closes ? nirog_wow_date($closes) : 'lessons begin');
     } elseif ('short' === $state) {
       echo '<br>Choose by ' . esc_html(nirog_wow_date((int) nirog_wow_get($circle, 'decide_by')));
     }
@@ -483,6 +531,14 @@ function nirog_wow_admin_person($id) {
     nirog_wow_admin_button('paid', $id, 'Mark as paid and open the place', 'button button-primary', 'Has the money really arrived? The place will open and an invoice will be sent.');
   }
   echo '</div>';
+  if (in_array($status, NIROG_WOW_SEATED, true) && count(nirog_wow_batches()) > 1) {
+    nirog_wow_admin_form('move', $id);
+    echo '<p><label>Move to <select name="batch">';
+    foreach (array_keys(nirog_wow_batches()) as $name) {
+      echo '<option' . selected(nirog_wow_get($id, 'batch'), (string) $name, false) . '>' . esc_html($name) . '</option>';
+    }
+    echo '</select></label> <button class="button">Move</button>' . ($circle ? ' Their whole Circle moves with them.' : '') . '</p></form>';
+  }
   if ('unclaimed' !== $status) {
     echo '<h2>Details</h2>';
     nirog_wow_admin_form('edit', $id);
@@ -524,9 +580,7 @@ function nirog_wow_admin_settings_tab() {
   $groups = [
     'Joining' => [
       'open' => ['People can join', 'check', 'Untick to close joining. The page then offers a WhatsApp message instead.'],
-      'batch' => ['Batch name', 'text', 'Change this name when you begin a new batch, and set its start date. Earlier batches keep their own date.'],
-      'start_date' => ['First lesson', 'date', 'The 7-day guarantee counts from this day. Leave empty until it is decided. When you add or change it, everyone in this batch gets an email.'],
-      'group_link' => ['WhatsApp group link', 'url', ''],
+      'group_link' => ['WhatsApp group link', 'url', 'For batches that do not have a group link of their own. Dates and places are in Programme and batches.'],
       'lessons_url' => ['Lessons link', 'url', 'Only needed if lessons are not in the Courses plugin.'],
     ],
     'Prices' => [
@@ -535,14 +589,14 @@ function nirog_wow_admin_settings_tab() {
       'founding_places' => ['Founding places', 'number', 'When these are taken, the site changes to the regular price by itself.'],
       'extra_joined' => ['Places already taken outside the website', 'number', 'Only count real people. They are added to the number on the site.'],
       'bar_from' => ['Show the count of places from', 'number', 'Until this many people have joined, the site only says how many places there are.'],
-      'circle3' => ['Extra off for a Circle of three (%)', 'number', ''],
-      'circle5' => ['Extra off for a Circle of five (%)', 'number', ''],
+      'circle3' => ['Extra off for a Circle of three or four (%)', 'number', ''],
+      'circle5' => ['Extra off for a Circle of five or more (%)', 'number', ''],
     ],
     'Circles and refunds' => [
       'guarantee_days' => ['Money-back guarantee (days)', 'number', 'The website says 7 days in several places. Change the words too if you change this.'],
-      'circle_days' => ['Days a Circle has to fill up', 'number', ''],
+      'circle_days' => ['Days a Circle has to fill up, at least', 'number', 'A Circle can always fill up until the first day of lessons. This is for Circles that begin later.'],
       'decide_days' => ['Days to choose when a Circle is too small', 'number', ''],
-      'circle_max' => ['Most people in one Circle', 'number', ''],
+      'circle_max' => ['Most people in one Circle', 'number', 'A Circle can have any number from two up to this.'],
       'forgive_one' => ['If one person leaves a complete Circle, the others pay nothing more', 'check', ''],
       'pause_unpaid' => ['Pause lessons if the difference is not settled in time', 'check', ''],
       'auto_refund' => ['Send refunds by itself, without approval', 'check', 'We suggest leaving this off until a few refunds have gone well.'],
