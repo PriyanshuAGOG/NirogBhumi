@@ -8,7 +8,7 @@ get_header(); ?>
 <p class="nw-lead">Gautam Khandelwal founded Nirog Bhumi after his own health forced him to begin again.</p>
 <a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn">Talk to Gautam, ₹590</a>
 </div>
-<img src="<?php echo nb_img('gautam-tree-pose.jpg'); ?>" width="675" height="900" alt="Gautam Khandelwal in tree pose on a striped mat in a garden" class="ph-hero__photo" style="display: block; width: 100%; height: 100%; min-height: 380px; max-height: 640px; object-fit: cover; object-position: 50% 30%" fetchpriority="high" decoding="async">
+<img src="<?php echo nb_img('gautam-meditation.jpg'); ?>" width="900" height="600" alt="Gautam Khandelwal sitting in meditation" class="ph-hero__photo" style="display: block; width: 100%; height: 100%; min-height: 380px; max-height: 640px; object-fit: cover; object-position: 50% 50%; mix-blend-mode: multiply" fetchpriority="high" decoding="async">
 </section>
 <section class="nw-sec">
 <div class="nw-wrap" style="border-top: 1px solid #304535">
@@ -22,7 +22,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--soft">
 <div class="nw-wrap nw-split nw-split--middle">
-<img src="<?php echo nb_img('gautam-meditation.jpg'); ?>" width="900" height="600" alt="Gautam Khandelwal sitting in meditation" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; border-radius: 2px" loading="lazy" decoding="async">
+<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: 2px" loading="lazy" decoding="async">
 <div class="nw-stack" style="gap: 24px"><h2 class="nw-h2">Learn from someone who has lived it</h2><?php if (nirog_wow_setting('qualifications')) : ?><p class="nw-text"><?php echo nl2br(esc_html(nirog_wow_setting('qualifications'))); ?></p><?php endif; ?><p class="nw-text">In WoW, Gautam leads the morning practice and speaks in every daily video. In a consultation, you meet him one to one.</p>
 <div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Practise with Gautam in WoW</a><a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn nw-btn--ghost">Book a consultation</a></div>
 <p class="nw-note">This is a personal story. It is not medical advice or a promise of results.</p></div>

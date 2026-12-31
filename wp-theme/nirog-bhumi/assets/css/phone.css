@@ -73,7 +73,7 @@ html.nw-menu-open{overflow:hidden}
 .nw-p-home .ph-hero .nw-h1{font-size:35px!important;line-height:1.12!important}
 .nw-p-home .ph-hero .nw-h1 br{display:none}
 .nw>.ph-hero--text-first{flex-direction:column}
-.nw .ph-hero--text-first .ph-hero__photo{height:auto!important;aspect-ratio:4/5;max-height:none!important;object-position:50% 40%!important}
+.nw .ph-hero--text-first .ph-hero__photo{height:auto!important;aspect-ratio:1;max-height:none!important;object-position:50% 40%!important}
 .nw .ph-photo-first>.ph-hero__photo{order:-1;width:calc(100% + 40px)!important;max-width:none;margin:0 -20px 8px;aspect-ratio:auto!important;border-radius:0!important}
 .nw-p-cons>section:first-child{padding-top:0!important}
 .nw-p-cons>section:first-child .nw-split{gap:24px}
