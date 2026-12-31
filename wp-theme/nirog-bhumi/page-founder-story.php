@@ -22,7 +22,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--soft">
 <div class="nw-wrap nw-split nw-split--middle">
-<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: 2px" loading="lazy" decoding="async">
+<img src="<?php echo nb_img('gautam-meditation.jpg'); ?>" width="900" height="600" alt="Gautam Khandelwal sitting in meditation" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; border-radius: 2px" loading="lazy" decoding="async">
 <div class="nw-stack" style="gap: 24px"><h2 class="nw-h2">Learn from someone who has lived it</h2><?php if (nirog_wow_setting('qualifications')) : ?><p class="nw-text"><?php echo nl2br(esc_html(nirog_wow_setting('qualifications'))); ?></p><?php endif; ?><p class="nw-text">In WoW, Gautam leads the morning practice and speaks in every daily video. In a consultation, you meet him one to one.</p>
 <div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Practise with Gautam in WoW</a><a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn nw-btn--ghost">Book a consultation</a></div>
 <p class="nw-note">This is a personal story. It is not medical advice or a promise of results.</p></div>
