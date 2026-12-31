@@ -64,12 +64,12 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 </div>
 </section>
-<section class="nw-sec nw-sec--dark">
+<section class="nw-sec nw-sec--soft">
 <div class="nw-wrap nw-split">
 <h2 class="nw-h2">What happens in your thirty minutes</h2>
-<div style="border-top: 1px solid #8fa08f">
-<div style="padding: 20px 0; border-bottom: 1px solid #54695a"><h3 class="nw-h4">We listen</h3><p class="nw-p">Your health history, daily routine, movement, food, sleep, stress.</p></div><div style="padding: 20px 0; border-bottom: 1px solid #54695a"><h3 class="nw-h4">We look at your reports</h3><p class="nw-p">We go through them with you and explain what they show, in plain words.</p></div><div style="padding: 20px 0; border-bottom: 1px solid #54695a"><h3 class="nw-h4">We agree on first steps</h3><p class="nw-p">A few practical changes you can begin the same day.</p></div>
-<a href="#consultation-form" class="nw-btn nw-btn--light" style="margin-top: 28px">Book for ₹590</a>
+<div style="border-top: 1px solid #304535">
+<div style="padding: 20px 0; border-bottom: 1px solid #d8d0c0"><h3 class="nw-h4">We listen</h3><p class="nw-p">Your health history, daily routine, movement, food, sleep, stress.</p></div><div style="padding: 20px 0; border-bottom: 1px solid #d8d0c0"><h3 class="nw-h4">We look at your reports</h3><p class="nw-p">We go through them with you and explain what they show, in plain words.</p></div><div style="padding: 20px 0; border-bottom: 1px solid #d8d0c0"><h3 class="nw-h4">We agree on first steps</h3><p class="nw-p">A few practical changes you can begin the same day.</p></div>
+<a href="#consultation-form" class="nw-btn" style="margin-top: 28px">Book for ₹590</a>
 </div>
 </div>
 </section>
@@ -85,13 +85,13 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 <div class="nw-wrap" style="margin-top: 48px"><p class="nw-p" style="background: #eee8dc; padding: 22px 26px; border-radius: 2px"><strong class="nw-strong">This is not emergency care.</strong> For chest pain, fainting, confusion, or very high or low blood sugar, go to a hospital at once.</p></div>
 </section>
-<section class="nw-sec nw-sec--short nw-sec--dark">
+<section class="nw-sec nw-sec--short nw-sec--soft">
 <div class="nw-wrap nw-split nw-split--middle">
 <h2 class="nw-h2">Your doctor comes first.</h2>
 <div class="nw-stack" style="gap: 14px"><p class="nw-lead">Please do not change any medicine, dose or treatment without your doctor’s consent.</p><p class="nw-text">Your doctor carries the responsibility for your treatment. It would be unfair to them, and unsafe for you, to make changes they do not know about. Share what we discuss, and decide together.</p></div>
 </div>
 </section>
-<section class="nw-sec nw-sec--soft">
+<section class="nw-sec">
 <div class="nw-wrap nw-split">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you book</h2><a href="#consultation-form" class="nw-btn">Book a consultation, ₹590</a></div>
 <div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('consultation'), true); nirog_faqs_all_link(); ?></div>

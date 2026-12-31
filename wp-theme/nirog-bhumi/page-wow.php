@@ -80,14 +80,14 @@ get_header(); ?>
 <div class="nw-stack"><h2 class="nw-h2">Your teacher has fought this fight too</h2><p class="nw-lead">Gautam Khandelwal grew up loving food, and overeating it. His health suffered by his mid-twenties.</p><p class="nw-text">He has spent more than two decades learning a calmer way to handle food. He leads every morning's practice and the daily video himself.</p><?php if (nirog_wow_setting('qualifications')) : ?><p class="nw-text"><?php echo nl2br(esc_html(nirog_wow_setting('qualifications'))); ?></p><?php endif; ?><a href="<?php echo esc_url(home_url('/founder-story/')); ?>" class="nw-link">Read his story</a></div>
 </div>
 </section>
-<section style="background: #314936; color: #f8f6ef; padding: clamp(52px, 5vw, 66px) clamp(24px, 5vw, 64px)">
+<section style="padding: clamp(52px, 5vw, 66px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
 <h2 class="nw-h2 ph-promise" style="font-size: clamp(50px, 8.6vw, 110px); line-height: 1.04">7-day<br><span style="white-space: nowrap">money-back</span> guarantee</h2>
 <p class="nw-p ph-lead" style="max-width: 1000px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.45">Try WoW without risk. If it is not for you, we return 100% of your money.&nbsp;One button on your own WoW page is enough, and we ask for no reason.</p>
-<a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn nw-btn--light">Start my 7 days</a>
+<a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Start my 7 days</a>
 </div>
 </section>
-<section id="price" data-bar-hide class="nw-sec nw-sec--short">
+<section id="price" data-bar-hide class="nw-sec nw-sec--short nw-sec--soft">
 <div class="nw-wrap" style="display: flex; flex-direction: column; gap: 40px">
 <div class="nw-stack" style="gap: 14px"><h2 class="nw-h2"><?php echo $p['founding'] ? 'Take one of the first ' . (int) $p['total_places'] . ' places' : 'Take your place'; ?></h2><p class="nw-lead">New habits are easier with company. Bring family and friends as a WoW Circle, and everyone pays less.</p><div style="width: min(100%, 460px); padding-top: 8px"><?php nirog_wow_places_html(); ?></div></div>
 <div class="nw-list ph-prices">
@@ -98,7 +98,7 @@ get_header(); ?>
 <p class="nw-note nw-note--16">GST included.<?php if ($p['founding']) : ?> The price of <?php echo esc_html(nirog_wow_rupees($p['base'])); ?> is only for the founding batch.<?php endif; ?></p>
 </div>
 </section>
-<section class="nw-sec nw-sec--short nw-sec--soft">
+<section class="nw-sec nw-sec--short">
 <div class="nw-wrap nw-split">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you join</h2><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a><a href="<?php echo esc_url(nb_whatsapp_url()); ?>" class="nw-link">Ask us on WhatsApp</a></div>
 <div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('wow'), true); nirog_faqs_all_link(); ?></div>
