@@ -1,18 +1,22 @@
 <?php
-/**
- * Static Nirog Bhumi template generated from pages/careers.html.
- */
+/** Careers. */
 get_header(); ?>
-<main>
-<section class="career-thankyou">
-  <p class="eyebrow">Careers</p>
-  <h1>Thank you</h1>
-  <p>Thank you for showing interest in working with Nirog Bhumi. We do not have any active openings right now, but you can drop your resume for future opportunities.</p>
-  <form class="resume-upload" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="nirog_form_entry_submit"><input type="hidden" name="form_type" value="Career Resume"><?php wp_nonce_field('nirog_form_entry_submit', 'nirog_form_entry_nonce'); ?>
-    <label><span>Upload resume</span><input required type="file" name="resume" accept=".pdf,.doc,.docx"></label>
-    <button class="pill primary" type="submit">Submit Resume</button>
-    <p data-form-status></p>
-  </form>
-</section>
+<main class="nw">
+<section class="nw-sec"><div class="nw-wrap nw-split">
+<div class="nw-stack" style="gap: 24px"><h1 class="nw-h1">Help people live well, naturally.</h1><p class="nw-lead">We have no open roles today. Send us your résumé, and we will keep it for when one opens.</p><p class="nw-text">We are a small team in Jaipur, working online.</p></div>
+<div style="background: #eee8dc; padding: clamp(24px, 3.4vw, 44px); border-radius: 2px">
+<?php if (!empty($_GET['form_saved'])) : ?>
+<div role="status" class="nw-stack" style="min-height: 380px; justify-content: center"><h2 class="nw-h2">Thank you.</h2><p class="nw-lead">We will write to you if a suitable role opens.</p></div>
+<?php else : ?>
+<form class="nw-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+<input type="hidden" name="action" value="nirog_form_entry_submit"><input type="hidden" name="form_type" value="Career Resume"><?php wp_nonce_field('nirog_form_entry_submit', 'nirog_form_entry_nonce'); ?>
+<div><label for="rn" class="nw-label">Your name</label><input id="rn" name="name" type="text" autocomplete="name" required class="nw-input"></div>
+<div><label for="re" class="nw-label">Email</label><input id="re" name="email" type="email" autocomplete="email" required class="nw-input"></div>
+<div><label for="rr" class="nw-label">What kind of work do you do?</label><input id="rr" name="work" type="text" required class="nw-input"></div>
+<div><label for="rf" class="nw-label" style="margin-bottom: 8px">Résumé, PDF or Word</label><input id="rf" name="resume" type="file" required accept=".pdf,.doc,.docx" style="font: 400 17px/28px Mukta, sans-serif; color: #304535; max-width: 100%"></div>
+<button type="submit" class="nw-btn">Send my résumé</button>
+</form>
+<?php endif; ?>
+</div></div></section>
 </main>
 <?php get_footer(); ?>

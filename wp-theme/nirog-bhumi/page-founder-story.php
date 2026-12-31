@@ -1,21 +1,32 @@
 <?php
-/**
- * Static Nirog Bhumi template generated from pages/founder-story.html.
- */
+/** Founder’s story. */
 get_header(); ?>
-<main>
-<section class="founder-story-hero">
-  <div><p class="eyebrow">Founder's story</p><h1>A personal journey into natural healing.</h1><p>Gautam Khandelwal's path to Nirog Bhumi began with his own health struggles, a life-changing meeting with his guru, and more than two decades of learning how disciplined natural living can reshape health.</p></div>
-  <figure><img src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/founder-gautam.jpg'); ?>" alt="Gautam Khandelwal, founder of Nirog Bhumi" width="1280" height="1280"></figure>
+<main class="nw">
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); background: #eee8dc">
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; padding: clamp(44px, 6vw, 84px) clamp(24px, 5vw, 64px)">
+<h1 class="nw-h1">He grew up loving food, and overeating it.</h1>
+<p class="nw-lead">Gautam Khandelwal founded Nirog Bhumi after his own health forced him to begin again.</p>
+<a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn">Talk to Gautam, ₹590</a>
+</div>
+<img src="<?php echo nb_img('gautam-tree-pose.jpg'); ?>" width="675" height="900" alt="Gautam Khandelwal in tree pose on a striped mat in a garden" style="display: block; width: 100%; height: 100%; min-height: 380px; max-height: 640px; object-fit: cover; object-position: 50% 30%" fetchpriority="high" decoding="async">
 </section>
-<section class="founder-timeline" aria-label="Gautam Khandelwal's naturopathy journey">
-  <article><div class="timeline-marker"><span>01</span><small>1976 onward</small></div><div><h2>A food-loving childhood</h2><p>Born into a family where food was central to daily life, Gautam grew up without much food discipline. Sweets, bread, cheese and eggs were favourites, and overeating became normal. Dental problems appeared early, followed later by recurring digestive discomfort.</p></div></article>
-  <article><div class="timeline-marker"><span>02</span><small>Around age 25</small></div><div><h2>When health demanded attention</h2><p>By his mid-twenties, the onset of various health problems made it impossible to ignore the effects of his lifestyle. A stay at a nature cure hospital became the turning point that changed the direction of his life.</p></div></article>
-  <article><div class="timeline-marker"><span>03</span><small>The turning point</small></div><div><h2>Meeting his guru</h2><p>At the hospital, Gautam met the teacher who would shape his understanding of naturopathy. What began as treatment became a philosophy: naturopathy was not simply about responding to disease, but essentially the art of living and a way of life.</p></div></article>
-  <article><div class="timeline-marker"><span>04</span><small>Two decades</small></div><div><h2>Learning discipline slowly</h2><p>The ideas were simple, but living them consistently was not easy. Over nearly two decades, Gautam learned, experimented, unlearned old habits and steadily rebuilt his relationship with food, fasting, rest and daily rhythm.</p></div></article>
-  <article><div class="timeline-marker"><span>05</span><small>Practice and service</small></div><div><h2>From personal experience to helping others</h2><p>As the practices became part of his life, Gautam began supporting others with structured natural-health guidance. Their progress strengthened his conviction that people need practical education, close support and the discipline to change the conditions behind chronic illness.</p></div></article>
-  <article><div class="timeline-marker"><span>06</span><small>Today</small></div><div><h2>The purpose behind Nirog Bhumi</h2><p>Nirog Bhumi carries this journey forward: making natural healing clearer, more accessible and easier to practise at home, while at the same time keeping diabetes reversal measurable, responsible and connected with appropriate medical supervision.</p></div></article>
+<section class="nw-sec">
+<div class="nw-wrap" style="border-top: 1px solid #304535">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">1976 onward</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">A food-loving childhood</h2><p class="nw-text">Food was at the centre of family life, and there was little discipline around it. Sweets, bread and cheese were favourites. Dental trouble came early, then digestive discomfort that kept returning.</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">Around the age of 25</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">When his health demanded attention</h2><p class="nw-text">By his mid-twenties the effects could no longer be ignored. A stay at a nature cure hospital became the turning point.</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">The turning point</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">Meeting his guru</h2><p class="nw-text">At the hospital he met the teacher who showed him that naturopathy is a way of living, and not only an answer to illness.</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">The next two decades</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">Learning slowly</h2><p class="nw-text">He learned, experimented and rebuilt his relationship with food, fasting, rest and daily rhythm.</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">Practice and service</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">Helping others</h2><p class="nw-text">He began guiding others, and saw that people need practical teaching and someone beside them.</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">Today</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">Why he made WoW</h2><p class="nw-text">He sees so many people struggling with food, and believes that hunger and cravings are simpler to understand than they appear. WoW is his gentler answer.</p></div></div>
+</div>
 </section>
-<p class="founder-story-note">This page shares the founder's personal journey and philosophy. It is not medical advice or a guarantee of outcomes. Fasting, dietary changes and changes to diabetes treatment should be undertaken with appropriate professional guidance.</p>
+<section class="nw-sec nw-sec--soft">
+<div class="nw-wrap nw-split nw-split--middle">
+<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: 2px" loading="lazy" decoding="async">
+<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2">Learn from someone who has lived it</h2><?php if (nirog_wow_setting('qualifications')) : ?><p class="nw-text"><?php echo nl2br(esc_html(nirog_wow_setting('qualifications'))); ?></p><?php endif; ?><p class="nw-text">In WoW, Gautam leads the morning practice and speaks in every daily video. In a consultation, you meet him one to one.</p>
+<div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Practise with Gautam in WoW</a><a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn nw-btn--ghost">Book a consultation</a></div>
+<p class="nw-note">This is a personal story. It is not medical advice or a promise of results.</p></div>
+</div>
+</section>
 </main>
 <?php get_footer(); ?>

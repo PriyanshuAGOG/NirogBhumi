@@ -496,6 +496,7 @@ function nirog_bhumi_order_invoice_data($order_id) {
     'shipping_total' => round($shipping_total, 2),
     'total' => (float) $order->get_total(),
     'intra' => $intra,
+    'service' => nirog_wow_is_order($order),
   ];
 }
 
@@ -577,7 +578,7 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   // charged, a shipping row), each a single compact line since every
   // product name in the catalogue is short enough not to need wrapping.
   $ops .= nirog_bhumi_pdf_rect(38, 330, 519, 30, '0.933 0.91 0.85');
-  $headers = [[46, '#'], [70, 'DESCRIPTION'], [300, 'HSN'], [344, 'QTY'], [400, 'RATE'], [486, 'AMOUNT']];
+  $headers = [[46, '#'], [70, 'DESCRIPTION'], [300, !empty($data['service']) ? 'SAC' : 'HSN'], [344, 'QTY'], [400, 'RATE'], [486, 'AMOUNT']];
   foreach ($headers as [$x, $label]) $ops .= nirog_bhumi_pdf_text($x, 349, 7.5, $label, 'F2', $green);
 
   $row_height = 16;
@@ -646,14 +647,16 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   $ops .= nirog_bhumi_pdf_text(150, $words_top + 20, 9, nirog_bhumi_amount_in_words($data['total']), 'F3', $ink);
 
   $delivery_top = $words_top + 56;
-  $ops .= nirog_bhumi_pdf_text(40, $delivery_top, 8.5, 'ESTIMATED DELIVERY', 'F2', $muted);
-  $ops .= nirog_bhumi_pdf_text(150, $delivery_top, 9, 'Within 14 working days of payment - by ' . $data['delivery_estimate'], 'F2', $ink);
+  if (empty($data['service'])) {
+    $ops .= nirog_bhumi_pdf_text(40, $delivery_top, 8.5, 'ESTIMATED DELIVERY', 'F2', $muted);
+    $ops .= nirog_bhumi_pdf_text(150, $delivery_top, 9, 'Within 14 working days of payment - by ' . $data['delivery_estimate'], 'F2', $ink);
+  }
 
   $footer_divider_top = max(650, $delivery_top + 22);
   $ops .= nirog_bhumi_pdf_line(38, $footer_divider_top, 557, $footer_divider_top, .6, '0.82 0.79 0.72');
   $declaration_top = $footer_divider_top + 24;
   $ops .= nirog_bhumi_pdf_text(40, $declaration_top, 8, 'DECLARATION', 'F2', $muted);
-  foreach (nirog_bhumi_pdf_wrap('We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.', 92) as $index => $line) {
+  foreach (nirog_bhumi_pdf_wrap('We declare that this invoice shows the actual price of the ' . (!empty($data['service']) ? 'services' : 'goods') . ' described and that all particulars are true and correct.', 92) as $index => $line) {
     $ops .= nirog_bhumi_pdf_text(40, $declaration_top + 18 + ($index * 12), 8, $line, 'F1', $muted);
   }
   $ops .= nirog_bhumi_pdf_text(370, $declaration_top, 9, 'For Nirog Bhumi Pvt. Ltd.', 'F2', $green);
@@ -735,6 +738,9 @@ function nirog_bhumi_create_order_invoice_pdf($order_id, $force = false) {
  * consultation invoice flow instead.
  */
 function nirog_bhumi_order_has_physical_goods($order) {
+  if (nirog_wow_is_order($order)) {
+    return false; // An online programme. It has its own emails, and nothing is shipped.
+  }
   $consultation_id = function_exists('nirog_bhumi_consultation_product_id') ? nirog_bhumi_consultation_product_id() : 0;
   foreach ($order->get_items() as $item) {
     if ((int) $item->get_product_id() !== $consultation_id) {

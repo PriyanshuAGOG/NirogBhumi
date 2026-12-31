@@ -1,5 +1,7 @@
 # Nirog Bhumi WordPress Setup Guide
 
+> **Theme 1.0.0 (new website and WoW):** start with [`WOW-GUIDE.md`](WOW-GUIDE.md). The header and footer links are now part of the theme, so section 5 (menu) is no longer needed. The store and older programme pages are hidden for now. The consultation sections below still apply.
+
 This package contains the Nirog Bhumi WordPress theme and the consultation workflow needed for:
 
 - custom consultation form
@@ -11,7 +13,7 @@ This package contains the Nirog Bhumi WordPress theme and the consultation workf
 Theme folder: `wp-theme/nirog-bhumi`  
 Uploadable zip: `nirog-bhumi-theme-upload.zip`
 
-Important: upload only `nirog-bhumi-theme-upload.zip` in WordPress.
+Important: upload only `nirog-bhumi-theme-upload.zip` in WordPress. `nirog-bhumi-theme-update.zip` is an old 0.2.0 copy.
 
 ## 1. Install WordPress
 

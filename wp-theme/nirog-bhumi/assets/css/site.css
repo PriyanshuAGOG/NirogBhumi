@@ -1,0 +1,132 @@
+/*
+ * The redesigned pages. Everything is inside .nw, so older pages, the
+ * consultation screens and the checkout are never touched by this file.
+ */
+.nw{background:var(--paper);color:var(--ink);font:400 18px/30px var(--sans);overflow-x:clip}
+:where(.nw) img{height:auto;max-width:100%}
+.nw a{color:var(--ink);text-underline-offset:5px}
+.nw a:hover{color:#1f3024}
+.nw a.nw-btn{color:var(--paper)}.nw a.nw-btn--ghost{color:var(--ink)}.nw a.nw-btn--ghost:hover{color:var(--paper)}.nw a.nw-btn--light{color:var(--dark)}
+.nw a:focus-visible,.nw button:focus-visible,.nw summary:focus-visible,.nw input:focus-visible,.nw textarea:focus-visible,.nw-header a:focus-visible,.nw-header summary:focus-visible,.nw-footer a:focus-visible{outline:2px solid var(--dark);outline-offset:3px}
+.nw .nw-sec--dark a:focus-visible{outline-color:var(--paper)}
+.nw summary{list-style:none;cursor:pointer}
+.nw summary::-webkit-details-marker{display:none}
+.nw [id]{scroll-margin-top:24px}
+
+.nw-h1,.nw-h2,.nw-h3,.nw-h4{margin:0;font-family:var(--serif);font-weight:400}
+.nw-h1{font-size:clamp(42px,5vw,66px);line-height:1.1;text-wrap:balance}
+.nw-h2{font-size:clamp(34px,3.8vw,48px);line-height:1.18;text-wrap:balance}
+.nw-h3{font-size:28px;line-height:38px}
+.nw-h3--big{font-size:32px;line-height:42px}
+.nw-h4{font-size:24px;line-height:34px}
+.nw-lead{margin:0;font-size:21px;line-height:34px;max-width:32em}
+.nw-text{margin:0;max-width:36em}
+.nw-p{margin:0}
+.nw-small{margin:0;font-size:16px;line-height:26px}
+.nw-note{margin:0;font-size:15px;line-height:24px;color:var(--muted);max-width:44em}
+.nw-note--16{font-size:16px}
+.nw-caption{margin:14px 0 0;font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,25px);line-height:1.4}
+.nw-label-strong{margin:0 0 4px;font-weight:600}
+.nw-strong{font-weight:600}
+.nw-muted{color:var(--muted)}
+.nw-link{display:inline-block;font-weight:500;padding:8px 0}
+
+.nw-sec{padding:clamp(60px,7vw,92px) var(--gutter)}
+.nw-sec--mid{padding:clamp(56px,6vw,76px) var(--gutter)}
+.nw-sec--short{padding:clamp(52px,5vw,66px) var(--gutter)}
+.nw-sec--tight-top{padding:0 var(--gutter) clamp(60px,7vw,92px)}
+.nw-sec--soft{background:var(--soft)}
+.nw-sec--dark{background:var(--dark);color:var(--paper)}
+.nw-wrap{max-width:1152px;margin:0 auto}
+.nw-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px 80px;align-items:start}
+.nw-split--middle{align-items:center}
+.nw-stack{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.nw-actions{display:flex;flex-wrap:wrap;gap:14px}
+.nw-full{width:100%}
+.nw-list{border-top:1px solid var(--ink)}
+.nw-row{margin:0;padding:20px 0;border-bottom:1px solid var(--line)}
+.nw-row--ends{display:flex;justify-content:space-between;gap:20px}
+.nw-soft-row{border-color:#cfc6b4}
+.nw-li{padding:6px 0}
+.nw-img{display:block;width:100%;height:auto}
+.nw-f300{flex:1 1 300px}.nw-f2-300{flex:2 1 300px}.nw-f420{flex:1 1 420px}.nw-f2-480{flex:2 1 480px}.nw-f3-480{flex:3 1 480px}
+
+.nw-faq{border-bottom:1px solid var(--line)}
+.nw-faq__q{padding:20px 0;font-family:var(--serif);font-size:24px;line-height:34px}
+.nw-faq__a{margin:0;padding-bottom:22px;max-width:38em}
+.nw-faq__a+.nw-faq__a{margin-top:-10px}
+
+/* The WoW logo always appears at one of two sizes, so that "What we Eat,
+   Our Way" under it reads the same everywhere. */
+.nw-wow-logo{display:block;width:min(100%,360px);height:auto}
+.nw-wow-logo--small{width:min(100%,220px)}
+
+/* Price and places */
+.nw-was{color:var(--muted);font-size:24px;line-height:40px;text-decoration-thickness:2px}
+.nw-off{background:#b8452a;color:#fff;font-weight:600;font-size:17px;line-height:24px;padding:4px 10px;border-radius:2px;white-space:nowrap}
+.nw-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.nw-price__now{font-weight:600;font-size:46px;line-height:52px}
+.nw-price--row{gap:2px 12px}
+.nw-price--row .nw-price__now{font-size:34px;line-height:40px}
+.nw-places{width:100%}
+.nw-places__bar{height:10px;background:#d5cbb8;border-radius:2px;overflow:hidden}
+.nw-places__bar div{height:100%;background:#c4562f}
+.nw-places__text{margin:0;font-size:17px;line-height:26px}
+.nw-places__bar+.nw-places__text{margin-top:8px}
+
+/* Forms */
+.nw-form{display:flex;flex-direction:column;gap:24px}
+.nw-label{display:block;font-size:15px;line-height:24px;color:var(--muted)}
+.nw-input{box-sizing:border-box;width:100%;background:transparent;border:0;border-bottom:1px solid #7d877b;border-radius:0;padding:8px 0;font:400 20px/32px var(--sans);color:var(--ink)}
+.nw-input[aria-invalid=true]{border-bottom:2px solid #a03a20}
+textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line-height:28px}
+.nw-phone{display:grid;grid-template-columns:84px 1fr;gap:20px}
+.nw-check{display:grid;grid-template-columns:22px 1fr;gap:14px;font-size:16px;line-height:25px;cursor:pointer}
+.nw-check__box{width:20px;height:20px;margin:3px 0 0;accent-color:var(--dark)}
+.nw-error{margin:4px 0 0;font-size:16px;line-height:24px;color:#a03a20;font-weight:500}
+.nw-alert{margin:0;padding:16px 20px;border:1px solid #a03a20;border-radius:2px;color:#a03a20;background:#fbf0ea}
+.nw-alert--good{border-color:var(--dark);color:var(--ink);background:#e9efe1}
+.nw-trap{position:absolute;left:-9999px}
+.nw-fieldset{margin:0;padding:0;border:0;min-width:0}
+.nw-card{background:var(--paper);padding:clamp(24px,3.4vw,44px);border-radius:2px}
+.nw-card--soft{background:var(--soft)}
+.nw-plain-button{background:none;border:0;padding:8px 0;font:400 17px/26px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:5px;cursor:pointer;text-align:left}
+
+/* Join */
+.nw-join{display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-start}
+.nw-join__form{flex:999 1 540px;min-width:0;display:flex;flex-direction:column;gap:40px}
+.nw-join__side{flex:1 1 320px;min-width:0;background:var(--paper);padding:clamp(24px,2.6vw,36px);border-radius:2px;display:flex;flex-direction:column;gap:20px}
+.nw-choice{display:grid;grid-template-columns:22px 1fr auto;align-items:start;gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.nw-choice input{margin-top:7px}
+.nw-choice__price{font-weight:600;font-size:22px;line-height:34px;text-align:right}
+.nw-choice__price s{color:var(--muted);font-weight:400;font-size:17px}
+.nw-sum{margin:0;padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}
+.nw-sum--save{color:#a03a20}
+.nw-sum--total{border:0;font-size:22px;font-weight:600}
+
+/* The bar that stays at the bottom of the WoW page */
+.nw-sticky{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--ink);padding:12px var(--gutter)}
+.nw-sticky__in{max-width:1152px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px 24px}
+.nw-sticky__text{flex:1 1 200px;font-size:18px;line-height:24px;font-weight:600}
+
+/* WoW video */
+.nw-video{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.nw-video img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:2px}
+.nw-video__label{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:16px;background:var(--paper);color:var(--ink);padding:14px 24px 14px 18px;border-radius:2px;font:500 19px/24px var(--sans)}
+.nw-video-frame{width:100%;aspect-ratio:16/9;background:#1f3024;border-radius:2px;overflow:hidden}
+.nw-video-frame iframe,.nw-video-frame video{display:block;width:100%;height:100%;border:0}
+
+/* Philosophy: the sun slider */
+.nw-day__sky{position:relative;overflow:hidden;height:clamp(300px,42vw,520px);border-radius:2px;transition:background-color .6s ease;background-color:#f8d9bd}
+.nw-day__hill{position:absolute;left:-10%;right:-10%;bottom:-34%;height:50%;border-radius:50%;border-top:4px solid #28352c;transition:background-color .6s ease;background-color:#bccb8c}
+.nw-day__scene{position:absolute;left:50%;bottom:2%;height:82%;width:auto;max-width:none;transform:translateX(-50%);transition:opacity .45s ease;opacity:0}
+.nw-day__scene.is-on{opacity:1}
+.nw-day__sun{position:absolute;width:clamp(72px,12vw,150px);height:auto;transform:translate(-50%,-50%);left:18.2%;top:45.5%}
+.nw-day__moon{position:absolute;width:clamp(56px,9vw,110px);height:auto;right:9%;top:9%;opacity:0;transition:opacity .45s ease}
+.nw-day input[type=range]{display:block;width:100%;height:44px;margin:8px 0 0;accent-color:#d98a1f;cursor:grab}
+.nw-day__steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nw-day__steps button{min-height:48px;padding:8px 4px;border:0;border-top:3px solid #cfc6b4;background:none;color:var(--ink);font:400 18px/26px var(--sans);cursor:pointer;text-align:left}
+.nw-day__steps button[aria-pressed=true]{border-top-color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){.nw-day *{transition:none!important}}
+@media (max-width:480px){.nw-video__label{left:12px;bottom:12px;padding:10px 16px 10px 12px;font-size:17px}.nw-sticky .nw-btn{padding:12px 20px!important}}
+.nw [hidden]{display:none!important}

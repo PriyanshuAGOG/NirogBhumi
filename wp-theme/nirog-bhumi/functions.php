@@ -10,6 +10,12 @@ require_once get_template_directory() . '/inc/store-catalogue.php';
 require_once get_template_directory() . '/inc/store-seeder.php';
 require_once get_template_directory() . '/inc/store.php';
 require_once get_template_directory() . '/inc/education-seeder.php';
+require_once get_template_directory() . '/inc/site.php';
+require_once get_template_directory() . '/inc/faqs.php';
+foreach (['setup', 'people', 'courses', 'joining', 'refunds', 'messages', 'reminders', 'view', 'admin'] as $nirog_wow_part) {
+  require_once get_template_directory() . '/inc/wow/' . $nirog_wow_part . '.php';
+}
+unset($nirog_wow_part);
 
 function nirog_bhumi_setup() {
   add_theme_support('title-tag');
@@ -395,6 +401,10 @@ function nirog_bhumi_ensure_consultation_product() {
 add_action('init', 'nirog_bhumi_ensure_consultation_product', 37);
 
 function nirog_bhumi_cart_is_consultation_only() {
+  // The cart cannot be read before WordPress has loaded, and never matters in wp-admin.
+  if (!did_action('wp_loaded') || (is_admin() && !wp_doing_ajax())) {
+    return false;
+  }
   if (!function_exists('WC') || !WC()->cart || WC()->cart->is_empty()) {
     return false;
   }
@@ -443,6 +453,9 @@ function nirog_bhumi_consultation_checkout_fields($fields) {
 add_filter('woocommerce_checkout_fields', 'nirog_bhumi_consultation_checkout_fields', 30);
 
 function nirog_bhumi_consultation_coupons_enabled($enabled) {
+  if (!$enabled) {
+    return $enabled;
+  }
   return nirog_bhumi_cart_is_consultation_only() ? false : $enabled;
 }
 add_filter('woocommerce_coupons_enabled', 'nirog_bhumi_consultation_coupons_enabled', 30);

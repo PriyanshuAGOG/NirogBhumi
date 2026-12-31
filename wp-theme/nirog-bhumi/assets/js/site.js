@@ -1,0 +1,127 @@
+/* The redesigned pages: join form, WoW video, copying a link, the sun slider. */
+(function () {
+  'use strict';
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var rupees = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
+
+  // Join: keep every price on the page in step with the choices.
+  var join = $('[data-join]');
+  if (join) {
+    var prices = JSON.parse(join.dataset.prices);
+    var words = { 3: 'three', 5: 'five' };
+    var paint = function () {
+      var people = Number(join.elements.people.value) || 1;
+      var circle = people > 1;
+      var all = circle && join.elements.pay.value === 'all';
+      var each = prices[people];
+      var now = all ? each * people : each;
+      var full = prices.regular * (all ? people : 1);
+      var set = function (key, text) { $$('[data-' + key + ']').forEach(function (el) { el.textContent = text; }); };
+      $('[data-pay]').hidden = !circle;
+      set('each', rupees(each));
+      if (circle) { set('all', rupees(each * people)); set('size', people); }
+      set('now', rupees(now));
+      set('full', rupees(full));
+      set('save', rupees(full - now));
+      set('who', !circle ? 'One place' : (all ? 'A Circle of ' + words[people] + ', all places' : 'Your place in a Circle of ' + words[people]));
+      $('[data-save-row]').hidden = full <= now;
+    };
+    join.addEventListener('change', paint);
+    paint();
+  }
+
+  // Never send a payment form twice.
+  $$('[data-join],[data-once]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      var button = $('button:not([type=button])', form);
+      if (button) { setTimeout(function () { button.disabled = true; }, 0); }
+    });
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) { $$('button[disabled]').forEach(function (b) { b.disabled = false; }); }
+  });
+  var wrong = $('[aria-invalid=true]');
+  if (wrong) { wrong.focus(); }
+
+  // Refund: say how much comes back for the places chosen.
+  var steps = $('[data-refund-steps]');
+  if (steps) {
+    var amounts = JSON.parse(steps.dataset.refundSteps), first = steps.textContent, boxes = $$('[data-seat]');
+    boxes.forEach(function (box) {
+      box.addEventListener('change', function () {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        steps.textContent = n ? 'You get back ' + amounts[n] + (n < boxes.length ? '. The places that stay keep the Circle price for their number.' : ', which is all you paid.') : first;
+      });
+    });
+    steps.closest('form').addEventListener('submit', function (event) {
+      if (!boxes.some(function (b) { return b.checked; })) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        steps.textContent = 'Please choose at least one place.';
+        boxes[0].focus();
+      }
+    }, true);
+  }
+
+  var copy = $('[data-copy]');
+  if (copy) {
+    if (!navigator.clipboard) { copy.hidden = true; }
+    copy.addEventListener('click', function () {
+      navigator.clipboard.writeText($('[data-copy-text]').textContent.trim()).then(function () { copy.textContent = 'Copied'; });
+    });
+  }
+
+  // The WoW video loads only when someone asks for it.
+  var video = $('[data-wow-video]');
+  if (video) {
+    video.addEventListener('click', function () {
+      var url = video.dataset.wowVideo, frame = document.createElement('div'), player;
+      var yt = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/), vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      frame.className = 'nw-video-frame';
+      if (yt || vimeo) {
+        player = document.createElement('iframe');
+        player.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&rel=0' : 'https://player.vimeo.com/video/' + vimeo[1] + '?autoplay=1';
+        player.allow = 'autoplay; fullscreen; picture-in-picture';
+        player.allowFullscreen = true;
+      } else {
+        player = document.createElement('video');
+        player.src = url; player.controls = true; player.autoplay = true; player.playsInline = true;
+      }
+      player.title = 'What WoW is';
+      frame.appendChild(player);
+      video.replaceWith(frame);
+      player.focus();
+    });
+  }
+
+  // Philosophy: take the sun from morning to night.
+  var day = $('[data-day-slider]');
+  if (day) {
+    var texts = [
+      ['Sunrise', 'Wake up with the sun.', 'It has never once pressed snooze.', '#f8d9bd', '#bccb8c'],
+      ['Midday', 'Eat food the way nature makes it.', 'A mango needs no list of ingredients.', '#cfe7f0', '#a9c46c'],
+      ['Evening', 'Go out into the light and move.', 'Fresh air is free, and the dog agrees.', '#f5c596', '#a8b56c'],
+      ['Night', 'When the day ends, let it end.', 'The moon can manage the night shift.', '#8391c4', '#7f9474']
+    ];
+    var range = $('[data-day-range]', day), sun = $('[data-sun]', day), scenes = $$('[data-scene]', day), buttons = $$('[data-day]', day), last = 0;
+    var move = function () {
+      var t = Number(range.value), i = t < 24 ? 0 : t < 52 ? 1 : t < 80 ? 2 : 3, u = Math.min(1, t / 80);
+      sun.style.left = (9 + u * 82) + '%';
+      sun.style.top = (i === 3 ? 125 : 60 - Math.sin(Math.PI * u) * 42) + '%';
+      sun.style.opacity = i === 3 ? 0 : 1;
+      $('[data-moon]', day).style.opacity = i === 3 ? 1 : 0;
+      if (i === last) { return; }
+      last = i;
+      scenes.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
+      buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      $('[data-sky]', day).style.backgroundColor = texts[i][3];
+      $('[data-hill]', day).style.backgroundColor = texts[i][4];
+      $('[data-day-head]', day).textContent = texts[i][1];
+      $('[data-day-say]', day).textContent = texts[i][2];
+      range.setAttribute('aria-valuetext', texts[i][0]);
+    };
+    range.addEventListener('input', move);
+    buttons.forEach(function (b) { b.addEventListener('click', function () { range.value = b.dataset.day; move(); }); });
+  }
+}());

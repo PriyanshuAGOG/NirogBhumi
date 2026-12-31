@@ -99,6 +99,10 @@ function nirog_bhumi_store_status() {
 }
 
 function nirog_bhumi_store_catalogue_is_visible() {
+  // WoW > Settings can put the whole store away, whatever its own status is.
+  if (nirog_site_hides('store')) {
+    return current_user_can('manage_woocommerce');
+  }
   $status = nirog_bhumi_store_status();
   if ('coming_soon' === $status) {
     return current_user_can('manage_woocommerce');
@@ -107,7 +111,7 @@ function nirog_bhumi_store_catalogue_is_visible() {
 }
 
 function nirog_bhumi_store_selling_is_open() {
-  return 'open' === nirog_bhumi_store_status() && nirog_bhumi_woocommerce_active();
+  return !nirog_site_hides('store') && 'open' === nirog_bhumi_store_status() && nirog_bhumi_woocommerce_active();
 }
 
 function nirog_bhumi_woocommerce_active() {

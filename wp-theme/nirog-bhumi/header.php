@@ -7,10 +7,23 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<div class="page-frame">
-<header class="nb-header">
-  <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo esc_url(get_template_directory_uri() . '/assets/img-logo.png'); ?>" alt="<?php bloginfo('name'); ?>" width="300" height="69" loading="eager" decoding="async"></a>
-  <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-navigation" data-menu-toggle><span></span><span></span></button>
-  <nav id="primary-navigation" data-menu><div class="nav-dropdown" data-nav-dropdown><button class="nav-dropdown-toggle" type="button" aria-expanded="false" aria-haspopup="true" data-nav-dropdown-toggle>About</button><div class="nav-dropdown-menu"><a href="<?php echo esc_url(home_url('/about/')); ?>">About Us</a><a href="<?php echo esc_url(home_url('/founder-story/')); ?>">Founder's Story</a></div></div><a href="<?php echo esc_url(home_url('/programmes/')); ?>">Our Programs</a><a href="<?php echo esc_url(home_url('/faqs/')); ?>">FAQs</a><a href="<?php echo esc_url(home_url('/education/')); ?>">Education</a><a href="https://expedition.nirogbhumi.com" target="_blank" rel="noopener">Expedition</a><?php if (function_exists('nirog_bhumi_store_catalogue_is_visible') && nirog_bhumi_store_catalogue_is_visible()) : ?><a href="<?php echo esc_url(home_url('/store/')); ?>">Store</a><?php endif; ?></nav>
-  <span class="nb-header-end"><?php do_action('nirog_bhumi_header_end'); ?></span>
+<a class="nw-skip" href="#content">Skip to the page</a>
+<?php
+$nb_links = [
+  'wow' => ['/wow/', 'WoW programme', 'WoW programme'],
+  'consultation' => ['/consultation/', 'Consultation', 'Consultation'],
+  'our-philosophy' => ['/our-philosophy/', 'Our philosophy', 'Our philosophy'],
+  'founder-story' => ['/founder-story/', 'Founder’s story', 'Founder’s story'],
+  'education' => ['/education/', 'Learn', 'Learn'],
+];
+?>
+<header class="nw-header">
+  <a class="nw-header__logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Nirog Bhumi, home"><img src="<?php echo nb_img('logo.png'); ?>" alt="Nirog Bhumi" width="300" height="69"></a>
+  <nav class="nw-nav" aria-label="Main">
+    <div class="nw-nav__links"><?php foreach ($nb_links as $nb_slug => $nb_link) : ?><a href="<?php echo esc_url(home_url($nb_link[0])); ?>"<?php echo is_page($nb_slug) ? ' aria-current="page"' : ''; ?>><?php echo esc_html($nb_link[1]); ?></a><?php endforeach; ?></div>
+    <?php do_action('nirog_bhumi_header_end'); ?>
+    <a class="nw-nav__join" href="<?php echo esc_url(home_url('/wow/join/')); ?>">Join WoW</a>
+    <details class="nw-menu"><summary>Menu</summary><div class="nw-menu__panel"><?php foreach ($nb_links as $nb_link) : ?><a href="<?php echo esc_url(home_url($nb_link[0])); ?>"><?php echo esc_html($nb_link[2]); ?></a><?php endforeach; ?></div></details>
+  </nav>
 </header>
+<div class="page-frame" id="content">

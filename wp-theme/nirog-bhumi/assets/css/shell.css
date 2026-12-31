@@ -1,0 +1,214 @@
+/* Mukta and Tiro Devanagari Hindi, SIL Open Font License 1.1, served from this site. */
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/mukta-400-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/mukta-400-devanagari.woff2) format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/mukta-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/mukta-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/mukta-500-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/mukta-500-devanagari.woff2) format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/mukta-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/mukta-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/mukta-600-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/mukta-600-devanagari.woff2) format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/mukta-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Mukta';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/mukta-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-italic-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-italic-devanagari.woff2) format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-regular-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-regular-devanagari.woff2) format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-regular-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Tiro Devanagari Hindi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/tiro-regular-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root{--paper:#f8f6ef;--soft:#eee8dc;--line:#d8d0c0;--ink:#304535;--muted:#5d6b5f;--dark:#314936;--sans:Mukta,'Segoe UI',sans-serif;--serif:'Tiro Devanagari Hindi',Georgia,serif;--gutter:clamp(24px,5vw,64px)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper)}
+.nw-skip{position:absolute;left:-9999px}.nw-skip:focus{left:16px;top:12px;z-index:99;background:var(--paper);padding:10px 16px}
+
+/* Header */
+.nw-header,.nw-header *,.nw-footer,.nw-footer *{box-sizing:border-box}
+.nw-header{position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px 28px;padding:18px var(--gutter);background:var(--paper);color:var(--ink);font:400 17px/30px var(--sans)}
+.nw-header a{color:var(--ink);text-decoration:none}
+.nw-header__logo{flex:none}
+.nw-header__logo img{display:block;width:clamp(128px,14vw,168px);height:auto;mix-blend-mode:multiply}
+.nw-nav{display:flex;align-items:center;gap:16px 28px}
+.nw-nav__links{display:flex;gap:28px}
+.nw-nav__links a{padding:8px 0}
+.nw-header a.nw-nav__join{background:var(--dark);color:var(--paper);font-weight:500;padding:11px 22px;border-radius:2px;white-space:nowrap}
+.nw-header a.nw-nav__join:hover{background:#263a2b}
+.nw-menu{display:none}
+.nw-menu summary{padding:11px 0;font-weight:500;cursor:pointer;list-style:none}
+.nw-menu summary::-webkit-details-marker{display:none}
+.nw-menu__panel{position:absolute;z-index:9;left:0;right:0;top:100%;background:var(--paper);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 24px 20px}
+.nw-menu__panel a{display:block;font-size:20px;padding:11px 0}
+@media (max-width:900px){.nw-nav__links{display:none}.nw-menu{display:block}}
+
+/* Five colours of the lotus */
+.nw-strip{display:grid;grid-template-columns:repeat(5,1fr);height:5px}
+.nw-strip span:nth-child(1){background:#448fcc}.nw-strip span:nth-child(2){background:#e29d2e}.nw-strip span:nth-child(3){background:#b6d333}.nw-strip span:nth-child(4){background:#a5dbd9}.nw-strip span:nth-child(5){background:#8082bf}
+
+/* Footer */
+.nw-footer{padding:clamp(48px,5vw,72px) var(--gutter) 36px;background:var(--paper);color:var(--ink);font:400 18px/30px var(--sans)}
+.nw-footer p,.nw-footer h2{margin:0}
+.nw-footer__in{max-width:1152px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(40px,5vw,64px)}
+.nw-footer__cols{display:flex;flex-wrap:wrap;gap:40px 64px}
+.nw-footer__ask{flex:2 1 340px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.nw-footer__ask-title{font:400 28px/38px var(--serif)}
+.nw-footer__col{flex:1 1 170px}
+.nw-footer h2{margin:0 0 8px;font:600 16px/24px var(--sans);color:var(--ink);letter-spacing:0}
+.nw-footer__col a{display:block;color:var(--ink);text-decoration:none;padding:7px 0}
+.nw-footer__col a:hover{text-decoration:underline;text-underline-offset:5px}
+.nw-footer__word{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.nw-footer__notes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 48px}
+.nw-footer__notes p{font-size:15px;line-height:24px;color:var(--muted);max-width:44em}
+
+/* Buttons, shared by every page */
+.nw-btn{display:inline-block;box-sizing:border-box;text-align:center;background:var(--dark);color:var(--paper);text-decoration:none;font:500 18px/24px var(--sans);padding:17px 32px;border:1px solid var(--dark);border-radius:2px;cursor:pointer}
+.nw-btn:hover{background:#263a2b;color:var(--paper)}
+.nw-btn--ghost{background:transparent;color:var(--ink)}
+.nw-btn--ghost:hover{background:var(--dark);color:var(--paper)}
+.nw-btn--light{background:var(--paper);color:var(--dark);border-color:var(--paper)}
+.nw-btn--light:hover{background:#fff;color:var(--dark)}
+.nw-btn--big{font-size:20px;padding:20px 32px}
+.nw-btn[disabled]{opacity:.65;cursor:default}
+.nw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
