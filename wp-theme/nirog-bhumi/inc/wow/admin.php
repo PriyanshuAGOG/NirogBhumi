@@ -549,8 +549,6 @@ function nirog_wow_admin_settings_tab() {
     ],
     'On the website' => [
       'video_url' => ['WoW video link', 'url', 'Leave empty to show the video that comes with the theme. To use another one, paste a YouTube, Vimeo or mp4 link.'],
-      'taster_at' => ['Free session with Gautam', 'datetime-local', 'India time. The band hides itself afterwards. Empty it to hide the band.'],
-      'taster_link' => ['Sign-up link for the free session', 'url', 'If this is empty, the button opens WhatsApp.'],
       'qualifications' => ['Gautam’s qualifications', 'textarea', 'Shown on the Founder’s story page once you add them.'],
       'hide_store' => ['Hide the store', 'check', ''],
       'hide_programmes' => ['Hide the older programme pages', 'check', ''],

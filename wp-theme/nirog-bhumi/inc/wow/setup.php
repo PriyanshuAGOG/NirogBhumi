@@ -42,8 +42,6 @@ function nirog_wow_defaults() {
     'reply_email' => 'info@nirogbhumi.com',
     'team_email' => '',
     'qualifications' => '',
-    'taster_at' => '2027-01-10 11:00',
-    'taster_link' => '',
     'sac' => '999293',
     'gst' => 18,
     'webhook_url' => '',
@@ -97,14 +95,13 @@ function nirog_wow_sanitize_settings($input) {
     $clean['batch'] = 'Founding batch';
   }
   $clean['qualifications'] = isset($input['qualifications']) ? sanitize_textarea_field($input['qualifications']) : '';
-  foreach (['video_url', 'group_link', 'lessons_url', 'taster_link', 'webhook_url'] as $key) {
+  foreach (['video_url', 'group_link', 'lessons_url', 'webhook_url'] as $key) {
     $clean[$key] = isset($input[$key]) ? esc_url_raw(trim($input[$key])) : '';
   }
   $clean['whatsapp'] = isset($input['whatsapp']) ? preg_replace('/\D/', '', $input['whatsapp']) : $clean['whatsapp'];
   $clean['reply_email'] = !empty($input['reply_email']) && is_email($input['reply_email']) ? sanitize_email($input['reply_email']) : $clean['reply_email'];
   $clean['team_email'] = isset($input['team_email']) ? implode(', ', array_filter(array_map('sanitize_email', explode(',', $input['team_email'])))) : '';
   $clean['start_date'] = isset($input['start_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $input['start_date']) ? $input['start_date'] : '';
-  $clean['taster_at'] = isset($input['taster_at']) ? preg_replace('/[^0-9: -]/', '', str_replace('T', ' ', $input['taster_at'])) : '';
   return $clean;
 }
 

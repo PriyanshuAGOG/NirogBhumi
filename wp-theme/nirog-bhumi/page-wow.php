@@ -101,13 +101,7 @@ get_header(); ?>
 <section class="nw-sec nw-sec--short nw-sec--soft">
 <div class="nw-wrap nw-split">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you join</h2><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a><a href="<?php echo esc_url(nb_whatsapp_url()); ?>" class="nw-link">Ask us on WhatsApp</a></div>
-<div class="nw-list"><details open class="nw-faq"><summary class="nw-faq__q">How much time does it take?</summary><p class="nw-faq__a">About an hour each morning. Plus you get one short video to watch every evening.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">I have never done yoga. Can I join?</summary><p class="nw-faq__a">Yes. The practice begins gently. Start small, stay consistent, easy does it.</p></details><details class="nw-faq"><summary class="nw-faq__q">I have failed at every diet. Why would this work?</summary><p class="nw-faq__a">WoW does not ask for more willpower. Meditation helps you observe your hunger and cravings, and that awareness helps you choose well. If it is still not for you, cancel within 7 days of the beginning of the programme for a full refund.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">Can I really eat anything?</summary><p class="nw-faq__a">No food is forbidden. Meditation increases awareness, which in turn gives you the skill to eat right.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">Will I lose weight?</summary><p class="nw-faq__a">Some people may, but it is not the aim and we do not promise it. We believe that as your awareness grows, you gain more control over how you eat, and over time this may help your weight. Results differ from person to person.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">Who is WoW not for?</summary><p class="nw-faq__a">WoW is not a treatment for any disease or health condition. So keep your doctor informed before changing your diet. Never change your medicine on your own. If you are pregnant, please do not join.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">What happens in weeks 1 to 4?</summary><p class="nw-faq__a">Every morning, a recorded lesson guides you through the practice, step by step. Every evening, a short video helps what you learnt settle in and strengthens your resolve.</p></details>
-<details class="nw-faq"><summary class="nw-faq__q">What happens in weeks 5 to 8?</summary><p class="nw-faq__a">You practise what you learnt in the first four weeks, so that it becomes a part of who you are. Every evening, a short video strengthens your resolve. And a weekly check-in makes sure you feel supported.</p></details></div>
+<div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('wow'), true); nirog_faqs_all_link(); ?></div>
 </div>
 </section>
 <div class="nw-sticky is-away" data-bar><div class="nw-sticky__in">

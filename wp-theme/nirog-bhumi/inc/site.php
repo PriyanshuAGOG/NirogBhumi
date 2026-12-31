@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.3.0';
+const NIROG_SITE_VERSION = '1.4.0';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -27,9 +27,28 @@ function nb_img_size($file) {
   return $sizes[$file];
 }
 
+/** The newest articles, for the short list on the homepage. */
+function nirog_site_articles($count) {
+  $say = [
+    'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health' => 'Caring for yourself without the harsh inner voice.',
+    'can-meditation-help-us-eat-real-food' => 'What ultra-processed food does, and how awareness helps.',
+    'the-most-ignored-medicine-for-diabetes-sleep' => 'Why sleep matters as much as food and movement.',
+    'is-fibre-the-superfood-for-reversing-type-2-diabetes' => 'How whole plant foods help you reach enough fibre.',
+    'the-indian-diabetes-reversal-plate-a-practical-guide-to-glucose-balance' => 'A practical guide to building an everyday meal.',
+  ];
+  $articles = [];
+  foreach (get_posts(['post_type' => 'nb_education_post', 'post_status' => 'publish', 'numberposts' => $count + 5]) as $post) {
+    $title = get_the_title($post);
+    if (!isset($articles[$title]) && count($articles) < $count) {
+      $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
+    }
+  }
+  return array_values($articles);
+}
+
 /** Pages drawn in the new design, which use none of the older styles. */
 function nirog_site_is_new_page() {
-  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'our-philosophy', 'founder-story', 'education', 'faqs', 'cancellation-refund-policy', 'careers']);
+  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'our-philosophy', 'founder-story', 'faqs', 'cancellation-refund-policy', 'careers']);
 }
 
 function nirog_site_assets() {
@@ -51,8 +70,11 @@ function nirog_site_assets() {
     return;
   }
   wp_enqueue_style('nirog-shell', $uri . '/assets/css/shell.css', ['nirog-bhumi-overrides'], NIROG_SITE_VERSION);
-  wp_enqueue_style('nirog-older-pages', $uri . '/assets/css/older-pages.css', ['nirog-shell'], NIROG_SITE_VERSION);
-  wp_enqueue_style('nirog-phone', $uri . '/assets/css/phone.css', ['nirog-older-pages'], NIROG_SITE_VERSION, '(max-width: 767px)');
+  // Learn keeps the look it has always had, so nothing restyles it.
+  if (!is_page('education')) {
+    wp_enqueue_style('nirog-older-pages', $uri . '/assets/css/older-pages.css', ['nirog-shell'], NIROG_SITE_VERSION);
+  }
+  wp_enqueue_style('nirog-phone', $uri . '/assets/css/phone.css', ['nirog-shell'], NIROG_SITE_VERSION, '(max-width: 767px)');
   wp_enqueue_script('nirog-site', $uri . '/assets/js/site.js', [], NIROG_SITE_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
 }
 add_action('wp_enqueue_scripts', 'nirog_site_assets', 40);
@@ -76,7 +98,7 @@ function nirog_site_set_up_pages() {
   $wanted = [
     'wow' => 'WoW programme', 'wow/join' => 'Join WoW', 'wow/circle' => 'WoW Circle', 'wow/my-place' => 'My WoW page',
     'our-philosophy' => 'Our philosophy', 'consultation' => 'Consultation', 'founder-story' => 'Founder’s story',
-    'education' => 'Learn', 'faqs' => 'Questions', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
+    'education' => 'Learn', 'faqs' => 'FAQs', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
   ];
   foreach ($wanted as $path => $title) {
     if (get_page_by_path($path)) {
@@ -220,7 +242,7 @@ function nirog_site_seo() {
     'our-philosophy' => ['Our philosophy: keep it simple | Nirog Bhumi', 'Eat real food. Move. Sleep on time. Rest. Good health is simple but not easy, and that is where we help.'],
     'founder-story' => ['Gautam Khandelwal’s story | Nirog Bhumi', 'He grew up loving food, and overeating it. How his own health led Gautam Khandelwal to begin Nirog Bhumi.'],
     'education' => ['Learn about food, sleep, movement and diabetes | Nirog Bhumi', 'Short reading on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
-    'faqs' => ['Questions about WoW, consultations and diabetes | Nirog Bhumi', 'Honest answers about the WoW programme, consultations, diabetes remission, medicines and safety.'],
+    'faqs' => ['FAQs about WoW, consultations and diabetes | Nirog Bhumi', 'Honest answers about the WoW programme, consultations, diabetes remission, medicines and safety.'],
     'cancellation-refund-policy' => ['Refunds, in plain words | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
     'careers' => ['Careers | Nirog Bhumi', 'Send us your résumé. We are a small team in Jaipur, working online.'],
   ];

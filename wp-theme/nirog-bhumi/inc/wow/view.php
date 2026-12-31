@@ -31,12 +31,6 @@ function nirog_wow_price_html($price, $off, $class = '', $each = false) {
     . ($lower ? '<span class="nw-off">' . esc_html($off) . '</span>' : '') . '</div>';
 }
 
-/** The next free session, if one is planned and has not passed. */
-function nirog_wow_taster() {
-  $at = nirog_wow_timestamp(nirog_wow_setting('taster_at'));
-  return $at && $at > time() - HOUR_IN_SECONDS ? $at : 0;
-}
-
 function nirog_wow_error_html($field) {
   $error = nirog_wow_form_state()['errors'][$field] ?? '';
   return $error ? '<p class="nw-error" id="e-' . esc_attr($field) . '">' . esc_html($error) . '</p>' : '';

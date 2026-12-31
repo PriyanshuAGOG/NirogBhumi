@@ -188,6 +188,18 @@ body{margin:0;background:var(--paper)}
 .nw-header .nw-menu__more a.nw-btn--ghost{color:var(--ink)}
 .nw-menu__more a.nw-menu__ask{text-align:center;font-size:17px;text-decoration:underline;text-underline-offset:5px}
 .ph-only{display:none}
+.nw-drop{position:relative}
+.nw-drop button{appearance:none;display:flex;align-items:center;gap:9px;margin:0;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;letter-spacing:0;text-transform:none;cursor:pointer}
+.nw-drop button::after,.nw-sub summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.nw-drop__panel{position:absolute;z-index:30;top:100%;left:-22px;min-width:200px;padding:8px 0;background:var(--paper);border:1px solid var(--line);border-top:2px solid var(--ink);visibility:hidden;opacity:0;transition:opacity .15s,visibility .15s}
+.nw-drop.is-open .nw-drop__panel{visibility:visible;opacity:1}
+.nw-nav__links .nw-drop__panel a{display:block;padding:9px 22px;white-space:nowrap}
+.nw-drop__panel a:hover,.nw-drop__panel a:focus-visible{background:var(--soft)}
+.nw-menu .nw-sub summary{display:flex;justify-content:space-between;align-items:center;margin:0;padding:11px 0;font-size:20px;font-weight:400}
+.nw-sub[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.nw-menu__panel .nw-sub a{padding-left:20px}
+@media (hover:hover){.nw-drop:hover .nw-drop__panel{visibility:visible;opacity:1}}
+@media (prefers-reduced-motion:reduce){.nw-drop__panel{transition:none}}
 @media (max-width:1040px){.nw-nav__links{display:none}.nw-menu{display:block}}
 
 /* Five colours of the lotus */

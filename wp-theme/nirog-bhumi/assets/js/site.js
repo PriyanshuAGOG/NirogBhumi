@@ -15,6 +15,16 @@
     window.addEventListener('pageshow', function (event) { if (event.persisted) { menu.open = false; } });
   }
 
+  // About opens on hover, and on click for touch and keyboard.
+  $$('[data-drop]').forEach(function (drop) {
+    var button = $('button', drop);
+    var set = function (open) { drop.classList.toggle('is-open', open); button.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    button.addEventListener('click', function () { set(!drop.classList.contains('is-open')); });
+    drop.addEventListener('keydown', function (event) { if (event.key === 'Escape') { set(false); button.focus(); } });
+    document.addEventListener('click', function (event) { if (!drop.contains(event.target)) { set(false); } });
+    drop.addEventListener('focusout', function (event) { if (event.relatedTarget && !drop.contains(event.relatedTarget)) { set(false); } });
+  });
+
   // The bar at the bottom of a phone waits until the first button has scrolled
   // away, and leaves while the prices, the form or the footer are on screen.
   var bar = $('[data-bar]');

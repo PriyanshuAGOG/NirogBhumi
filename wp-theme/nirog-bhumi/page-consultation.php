@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <section class="nw-sec nw-sec--soft">
 <div class="nw-wrap nw-split">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you book</h2><a href="#consultation-form" class="nw-btn">Book a consultation, ₹590</a></div>
-<div class="nw-list"><?php nirog_faqs(['consultation', 'safety', 'remission'], true); ?><p class="nw-row"><a href="<?php echo esc_url(home_url('/faqs/')); ?>">See all questions</a></p></div>
+<div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('consultation'), true); nirog_faqs_all_link(); ?></div>
 </div>
 </section>
 <div class="ph-only nw-sticky is-away" data-bar><div class="nw-sticky__in"><div class="nw-sticky__text"><strong class="ph-bar-price">₹590</strong>30 minutes with Gautam</div><a href="#consultation-form" class="nw-btn">Book</a></div></div>
