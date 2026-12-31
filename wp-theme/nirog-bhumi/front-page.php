@@ -15,18 +15,18 @@ get_header(); ?>
 </div>
 <img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal smiling in a garden, arms folded" class="ph-hero__photo" style="display: block; width: 100%; height: 100%; min-height: 380px; max-height: 780px; object-fit: cover; object-position: 50% 62%" fetchpriority="high" decoding="async">
 </section>
-<section class="nw-sec nw-sec--dark">
+<section class="nw-sec">
 <div class="nw-wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 72px; align-items: center">
 <div class="nw-stack" style="gap: 24px">
-<img src="<?php echo nb_img('wow-logo-on-dark.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo" loading="lazy" decoding="async">
+<img src="<?php echo nb_img('wow-logo.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo" loading="lazy" decoding="async">
 <h2 class="nw-h2">Come, let us make friends with food again.</h2>
 <p class="nw-lead">Eight weeks online to quiet the food noise and eat with calm.</p>
-<a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn nw-btn--light">Watch the video and see what you get</a>
+<a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Watch the video and see what you get</a>
 </div>
 <a href="<?php echo esc_url(home_url('/wow/')); ?>" aria-label="Watch the WoW video" class="ph-cover" style="position: relative; display: block"><img src="<?php echo nb_img('gautam-yellow.jpg'); ?>" width="1200" height="1000" alt="Gautam smiling, on a bright yellow background" style="display: block; width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 2px" loading="lazy" decoding="async"><span aria-hidden="true" style="position: absolute; left: 20px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; background: #f8f6ef; display: flex; align-items: center; justify-content: center"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg></span></a>
 </div>
 </section>
-<section class="nw-sec">
+<section class="nw-sec nw-sec--soft">
 <div class="nw-wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 40px 80px; align-items: center">
 <img src="<?php echo nb_img('consultation.jpg'); ?>" <?php echo nb_img_size('consultation.jpg'); ?> alt="A one to one consultation at a desk" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 62% 50%; border-radius: 2px" loading="lazy" decoding="async">
 <div class="nw-stack" style="gap: 24px">
