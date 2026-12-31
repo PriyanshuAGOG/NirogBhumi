@@ -78,7 +78,6 @@ html.nw-menu-open{overflow:hidden}
 .nw-p-cons>section:first-child{padding-top:0!important}
 .nw-p-cons>section:first-child .nw-split{gap:24px}
 .nw .ph-wide{aspect-ratio:4/3!important}
-.nw .ph-cover img{aspect-ratio:4/3!important;object-position:50% 20%}
 .nw .nw-wow-logo{width:240px}
 .nw .nw-wow-logo--small{width:170px}
 .nw .ph-logo{width:200px;margin-left:-4px!important}
@@ -270,3 +269,4 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .page-frame [data-step-form]{scroll-margin-top:72px}
 .nw-header__logo{padding:10px 0}
 .nw .nw-faq-all .nw-btn{display:block}
+.nw .ph-cover>span{left:10px!important;bottom:10px!important;width:48px!important;height:48px!important}
