@@ -2,10 +2,11 @@
 /**
  * Store landing page.
  *
- * Previously a hard-coded "Coming soon" panel with the real shelves hidden
- * behind aria-hidden markup. It now reads the live WooCommerce catalogue and
- * honours the store status set in WooCommerce > Nirog Bhumi Store, so the same
- * page carries the site from pre-launch through to a working shop.
+ * Reads the live WooCommerce catalogue and honours the store status set in
+ * WooCommerce > Nirog Bhumi Store, so the same page carries the site from
+ * pre-launch through to a working shop. Only physical goods are sold here -
+ * consultations and programmes are promoted with a plain signpost card
+ * between shelves, never as catalogue products.
  */
 
 get_header();
@@ -13,7 +14,6 @@ get_header();
 $woo_ready = function_exists('nirog_bhumi_woocommerce_active') && nirog_bhumi_woocommerce_active();
 $show_catalogue = $woo_ready && nirog_bhumi_store_catalogue_is_visible();
 $selling = $woo_ready && nirog_bhumi_store_selling_is_open();
-$dispatch = $woo_ready ? nirog_bhumi_store_dispatch_note() : '';
 ?>
 <main>
 <?php if (!$show_catalogue) : ?>
@@ -43,97 +43,147 @@ $dispatch = $woo_ready ? nirog_bhumi_store_dispatch_note() : '';
   <?php endif; ?>
 
   <?php
-  $featured = wc_get_products([
+  // The whole launch catalogue is only five products, so every product
+  // gets its own hero slide and its own place in the Featured Products
+  // shelf below - nothing here is hardcoded to today's five, it is simply
+  // every published, visible product in menu-order.
+  $nb_all_products = wc_get_products([
     'status' => 'publish',
-    'featured' => true,
-    'limit' => 1,
+    'limit' => -1,
     'orderby' => 'menu_order',
     'order' => 'ASC',
+    'visibility' => 'visible',
   ]);
-  $kit = $featured ? $featured[0] : null;
   ?>
 
-  <?php if ($kit) : ?>
-    <section class="cure-kit-section">
-      <div class="kit-viewport-card">
-        <div class="cure-kit-copy">
-          <p class="eyebrow"><?php echo esc_html(get_post_meta($kit->get_id(), '_nb_eyebrow', true) ?: __('Nirog Bhumi Cure Kit', 'nirog-bhumi')); ?></p>
-          <h1><?php
-          // .cure-kit-copy h1 span is styled as a stacked line, so the name is
-          // split after its first word, matching the original hero markup.
-          $kit_name_parts = explode(' ', $kit->get_name(), 2);
-          foreach ($kit_name_parts as $kit_name_part) {
-            echo '<span>' . esc_html($kit_name_part) . '</span>';
+  <?php if ($nb_all_products) : ?>
+    <section class="store-hero-carousel" data-nb-carousel>
+      <div class="store-hero-track" data-nb-carousel-track>
+        <?php foreach ($nb_all_products as $nb_slide_product) :
+          $nb_slide_terms = get_the_terms($nb_slide_product->get_id(), 'product_cat');
+          $nb_slide_term = (!is_wp_error($nb_slide_terms) && $nb_slide_terms) ? reset($nb_slide_terms) : null;
+          $nb_slide_includes = [];
+          if (preg_match_all('/<li>(.*?)<\/li>/s', $nb_slide_product->get_description(), $nb_slide_matches)) {
+            $nb_slide_includes = array_map('wp_strip_all_tags', $nb_slide_matches[1]);
           }
-          ?></h1>
-          <a class="pill primary" href="<?php echo esc_url(get_permalink($kit->get_id())); ?>">
-            <?php echo nirog_bhumi_product_is_buyable($kit) ? esc_html__('Buy Now', 'nirog-bhumi') : esc_html__('View the kit', 'nirog-bhumi'); ?>
-          </a>
-        </div>
-        <figure><?php echo $kit->get_image('woocommerce_single'); ?></figure>
-        <div class="kit-panel">
-          <span><?php esc_html_e('Complete bundle', 'nirog-bhumi'); ?></span>
-          <h2><?php esc_html_e('Daily rhythm essentials', 'nirog-bhumi'); ?></h2>
-          <strong><?php echo wp_kses_post($kit->get_price_html()); ?></strong>
-        </div>
-        <?php
-        $includes = [];
-        if (preg_match_all('/<li>(.*?)<\/li>/s', $kit->get_description(), $matches)) {
-          $includes = array_map('wp_strip_all_tags', $matches[1]);
-        }
-        ?>
-        <?php if ($includes) : ?>
-          <ol class="kit-includes">
-            <?php foreach (array_slice($includes, 0, 5) as $index => $item) : ?>
-              <li><b><?php echo esc_html(str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT)); ?></b><span><?php echo esc_html($item); ?></span></li>
-            <?php endforeach; ?>
-          </ol>
-        <?php endif; ?>
+          $nb_slide_buyable = nirog_bhumi_product_is_buyable($nb_slide_product);
+          ?>
+          <div class="store-hero-slide" data-nb-carousel-slide>
+            <figure class="store-hero-media">
+              <?php echo $nb_slide_product->get_image('woocommerce_single'); ?>
+              <span class="store-hero-badge"><?php echo $nb_slide_product->is_featured() ? esc_html__('Star product', 'nirog-bhumi') : esc_html($nb_slide_term ? $nb_slide_term->name : ''); ?></span>
+            </figure>
+            <div class="store-hero-copy">
+              <p class="eyebrow"><?php echo esc_html(get_post_meta($nb_slide_product->get_id(), '_nb_eyebrow', true) ?: ($nb_slide_term ? $nb_slide_term->name : '')); ?></p>
+              <h1><?php echo esc_html($nb_slide_product->get_name()); ?></h1>
+              <p class="store-hero-summary"><?php echo esc_html(wp_strip_all_tags($nb_slide_product->get_short_description())); ?></p>
+              <div class="store-hero-price"><?php echo wp_kses_post($nb_slide_product->get_price_html()); ?></div>
+              <a class="pill primary" href="<?php echo esc_url(get_permalink($nb_slide_product->get_id())); ?>">
+                <?php echo $nb_slide_buyable ? esc_html__('Buy Now', 'nirog-bhumi') : esc_html__('View Product', 'nirog-bhumi'); ?>
+              </a>
+              <?php if ($nb_slide_includes) : ?>
+                <ul class="store-hero-includes">
+                  <?php foreach (array_slice($nb_slide_includes, 0, 5) as $nb_slide_item) : ?>
+                    <li><?php echo esc_html($nb_slide_item); ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" class="store-hero-arrow prev" data-nb-carousel-prev aria-label="<?php esc_attr_e('Previous', 'nirog-bhumi'); ?>">&larr;</button>
+      <button type="button" class="store-hero-arrow next" data-nb-carousel-next aria-label="<?php esc_attr_e('Next', 'nirog-bhumi'); ?>">&rarr;</button>
+      <div class="store-hero-dots" data-nb-carousel-dots>
+        <?php foreach ($nb_all_products as $nb_dot_index => $nb_dot_product) : ?>
+          <button type="button" class="<?php echo 0 === $nb_dot_index ? 'is-active' : ''; ?>" data-nb-carousel-dot aria-label="<?php echo esc_attr(sprintf(__('Slide %d', 'nirog-bhumi'), $nb_dot_index + 1)); ?>"></button>
+        <?php endforeach; ?>
       </div>
     </section>
   <?php endif; ?>
 
-  <?php if ($dispatch) : ?>
-    <p class="store-dispatch-note store-dispatch-strip"><?php echo esc_html($dispatch); ?></p>
-  <?php endif; ?>
+  <?php get_template_part('template-parts/store-category-tiles'); ?>
 
-  <?php
-  $shelves = get_terms([
-    'taxonomy' => 'product_cat',
-    'hide_empty' => true,
-    'exclude' => [(int) get_option('default_product_cat')],
-  ]);
-
-  if (!is_wp_error($shelves)) :
-    foreach ($shelves as $shelf) :
-      $products = wc_get_products([
-        'status' => 'publish',
-        'limit' => 4,
-        'category' => [$shelf->slug],
-        'orderby' => 'menu_order',
-        'order' => 'ASC',
-        'visibility' => 'visible',
-      ]);
-      if (!$products) {
-        continue;
-      }
-      ?>
-      <section class="store-shelf">
-        <div class="store-shelf-title">
-          <div>
-            <p class="eyebrow"><?php echo esc_html($shelf->name); ?></p>
-            <?php if ($shelf->description) : ?><h2><?php echo esc_html($shelf->description); ?></h2><?php endif; ?>
-          </div>
-          <a href="<?php echo esc_url(get_term_link($shelf)); ?>"><?php esc_html_e('See all', 'nirog-bhumi'); ?></a>
+  <?php if ($nb_all_products) : ?>
+    <section class="store-shelf">
+      <div class="store-shelf-title">
+        <div>
+          <p class="eyebrow"><?php esc_html_e('Featured', 'nirog-bhumi'); ?></p>
+          <h2><?php esc_html_e('The full launch range.', 'nirog-bhumi'); ?></h2>
         </div>
-        <div class="store-shelf-grid products">
+      </div>
+      <div class="store-shelf-carousel" data-nb-shelf-carousel>
+        <div class="store-shelf-grid store-shelf-track products" data-nb-shelf-track>
           <?php
-          foreach ($products as $shelf_product) {
-            $post_object = get_post($shelf_product->get_id());
+          foreach ($nb_all_products as $nb_featured_product) {
+            $post_object = get_post($nb_featured_product->get_id());
             if (!$post_object) {
               continue;
             }
             setup_postdata($GLOBALS['post'] = $post_object); // phpcs:ignore
+            // setup_postdata() alone does not fire the `the_post` action, so
+            // WooCommerce's own wc_setup_product_data() hook (which sets
+            // $GLOBALS['product']) never runs - content-product.php reads
+            // global $product, so without this every card would render the
+            // wrong product (or nothing, on the first one).
+            wc_setup_product_data($post_object);
+            wc_get_template_part('content', 'product');
+          }
+          wp_reset_postdata();
+          ?>
+        </div>
+        <button type="button" class="store-shelf-arrow prev" data-nb-shelf-prev aria-label="<?php esc_attr_e('Previous products', 'nirog-bhumi'); ?>">&larr;</button>
+        <button type="button" class="store-shelf-arrow next" data-nb-shelf-next aria-label="<?php esc_attr_e('More products', 'nirog-bhumi'); ?>">&rarr;</button>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php
+  // Category shelves below Featured - Lifestyle, Acupressure, and any
+  // future category, each its own browsable shelf rather than just the
+  // single combined Featured grid above.
+  $nb_shelf_terms = get_terms([
+    'taxonomy' => 'product_cat',
+    'hide_empty' => true,
+    'exclude' => [(int) get_option('default_product_cat')],
+    'orderby' => 'menu_order',
+    'order' => 'ASC',
+  ]);
+
+  $nb_promo_variants = ['consultation', 'yoga_programme'];
+  if (!is_wp_error($nb_shelf_terms)) :
+    $nb_shelf_index = 0;
+    foreach ($nb_shelf_terms as $nb_shelf) :
+      $nb_shelf_products = wc_get_products([
+        'status' => 'publish',
+        'limit' => 4,
+        'category' => [$nb_shelf->slug],
+        'orderby' => 'menu_order',
+        'order' => 'ASC',
+        'visibility' => 'visible',
+      ]);
+      if (!$nb_shelf_products) {
+        continue;
+      }
+      $nb_shelf_index++;
+      ?>
+      <section class="store-shelf">
+        <div class="store-shelf-title">
+          <div>
+            <p class="eyebrow"><?php echo esc_html($nb_shelf->name); ?></p>
+            <?php if ($nb_shelf->description) : ?><h2><?php echo esc_html($nb_shelf->description); ?></h2><?php endif; ?>
+          </div>
+          <a href="<?php echo esc_url(get_term_link($nb_shelf)); ?>"><?php esc_html_e('See all', 'nirog-bhumi'); ?></a>
+        </div>
+        <div class="store-shelf-grid products">
+          <?php
+          foreach ($nb_shelf_products as $nb_shelf_product) {
+            $post_object = get_post($nb_shelf_product->get_id());
+            if (!$post_object) {
+              continue;
+            }
+            setup_postdata($GLOBALS['post'] = $post_object); // phpcs:ignore
+            wc_setup_product_data($post_object);
             wc_get_template_part('content', 'product');
           }
           wp_reset_postdata();
@@ -141,6 +191,11 @@ $dispatch = $woo_ready ? nirog_bhumi_store_dispatch_note() : '';
         </div>
       </section>
       <?php
+      if (function_exists('nirog_bhumi_render_store_promo_card')) {
+        $nb_promo_variant = $nb_promo_variants[($nb_shelf_index - 1) % count($nb_promo_variants)];
+        $nb_promo_side = 0 === ($nb_shelf_index - 1) % 2 ? 'left' : 'right';
+        nirog_bhumi_render_store_promo_card($nb_promo_variant, $nb_promo_side);
+      }
     endforeach;
   endif;
   ?>

@@ -186,15 +186,33 @@ function nirog_bhumi_product_data_panel() {
       <?php
       woocommerce_wp_textarea_input([
         'id' => '_nb_ritual',
-        'label' => __('Suggested ritual', 'nirog-bhumi'),
+        'label' => __('How to use', 'nirog-bhumi'),
         'desc_tip' => true,
-        'description' => __('How the item is used day to day. Shown in a panel on the product page.', 'nirog-bhumi'),
+        'description' => __('One numbered step per line. Shown as a numbered "How to use" panel on the product page.', 'nirog-bhumi'),
       ]);
       woocommerce_wp_textarea_input([
         'id' => '_nb_caution',
-        'label' => __('Important note', 'nirog-bhumi'),
+        'label' => __('Precautions', 'nirog-bhumi'),
         'desc_tip' => true,
-        'description' => __('Safety note, contraindications and who should avoid the item. Shown in a highlighted panel.', 'nirog-bhumi'),
+        'description' => __('One bullet per line. Safety notes, contraindications and who should avoid the item. Shown in a highlighted "Precautions" panel.', 'nirog-bhumi'),
+      ]);
+      woocommerce_wp_textarea_input([
+        'id' => '_nb_benefits',
+        'label' => __('Benefits', 'nirog-bhumi'),
+        'desc_tip' => true,
+        'description' => __('One bullet per line. Shown as a "Benefits" panel on the product page.', 'nirog-bhumi'),
+      ]);
+      woocommerce_wp_textarea_input([
+        'id' => '_nb_diabetes_note',
+        'label' => __('Diabetes wellness context', 'nirog-bhumi'),
+        'desc_tip' => true,
+        'description' => __('How this product relates (or does not relate) to diabetes care - what the evidence does and does not support. Shown in its own panel.', 'nirog-bhumi'),
+      ]);
+      woocommerce_wp_textarea_input([
+        'id' => '_nb_disclosure',
+        'label' => __('Wellness disclosure', 'nirog-bhumi'),
+        'desc_tip' => true,
+        'description' => __('The product-specific wellness disclosure paragraph, shown above the generic site-wide disclaimer.', 'nirog-bhumi'),
       ]);
       ?>
     </div>
@@ -241,7 +259,7 @@ function nirog_bhumi_save_product_fields($product_id) {
     update_post_meta($product_id, '_nb_enquiry_url', 0 === strpos($url, '/') ? sanitize_text_field($url) : esc_url_raw($url));
   }
 
-  foreach (['_nb_ritual', '_nb_caution'] as $field) {
+  foreach (['_nb_ritual', '_nb_caution', '_nb_benefits', '_nb_diabetes_note', '_nb_disclosure'] as $field) {
     if (isset($_POST[$field])) {
       update_post_meta($product_id, $field, sanitize_textarea_field(wp_unslash($_POST[$field])));
     }
@@ -276,11 +294,35 @@ function nirog_bhumi_product_tax_details($product_id) {
 }
 
 /**
+ * Force every product's tax status to "none", regardless of what is saved
+ * in the database. Every price in the catalogue is already GST-inclusive
+ * (see nirog_bhumi_product_tax_details() above) and this store has never
+ * used WooCommerce's own tax engine - GST is only ever bifurcated out of
+ * the price for the invoice PDF - so WooCommerce must never add a
+ * configured tax rate on top at cart or checkout. The seeder already sets
+ * tax_status to "none" when a product is created or refreshed, but this
+ * filter is the actual fix: it takes effect immediately for every product
+ * already live, with no re-seed step needed, and keeps working even if a
+ * product's tax_status is ever changed by hand in wp-admin.
+ */
+function nirog_bhumi_force_product_tax_status() {
+  return 'none';
+}
+add_filter('woocommerce_product_get_tax_status', 'nirog_bhumi_force_product_tax_status');
+add_filter('woocommerce_product_variation_get_tax_status', 'nirog_bhumi_force_product_tax_status');
+
+/**
  * Stamp the HSN and rate onto the order line at checkout so a later change to
  * the product does not rewrite the tax details of an invoice already issued.
  */
 function nirog_bhumi_store_order_line_tax_meta($item, $cart_item_key, $values, $order) {
   $product_id = $item->get_variation_id() ?: $item->get_product_id();
+  // The consultation is a service (SAC 999319, taxed at the services rate
+  // in inc/invoice-pdf.php), not a physical good - never stamp a goods
+  // HSN/GST rate onto it.
+  if (function_exists('nirog_bhumi_consultation_product_id') && $product_id === nirog_bhumi_consultation_product_id()) {
+    return;
+  }
   $details = nirog_bhumi_product_tax_details($product_id);
   if ('' !== $details['hsn']) {
     $item->add_meta_data('_nb_hsn', $details['hsn'], true);
@@ -476,8 +518,31 @@ function nirog_bhumi_store_assets() {
     'nirog-bhumi-store',
     get_template_directory_uri() . '/assets/css/store.css',
     ['nirog-bhumi-overrides'],
-    '0.1.0'
+    '0.16.0'
   );
+  wp_enqueue_script(
+    'nirog-bhumi-store-carousel',
+    get_template_directory_uri() . '/assets/js/store-carousel.js',
+    [],
+    '0.1.0',
+    true
+  );
+  wp_enqueue_script(
+    'nirog-bhumi-store-shelf-carousel',
+    get_template_directory_uri() . '/assets/js/store-shelf-carousel.js',
+    [],
+    '0.1.0',
+    true
+  );
+  if (function_exists('is_product') && is_product()) {
+    wp_enqueue_script(
+      'nirog-bhumi-product-gallery',
+      get_template_directory_uri() . '/assets/js/product-gallery.js',
+      [],
+      '0.1.0',
+      true
+    );
+  }
 }
 add_action('wp_enqueue_scripts', 'nirog_bhumi_store_assets', 20);
 
@@ -533,6 +598,143 @@ function nirog_bhumi_store_dispatch_note() {
 }
 
 /**
+ * True if the cart contains at least one line that actually needs shipping
+ * (i.e. a non-virtual product - the consultation product is forced virtual
+ * for shipping purposes by nirog_bhumi_consultation_is_virtual() above).
+ *
+ * Deliberately checks each product's own needs_shipping() rather than
+ * calling $cart->needs_shipping() - WooCommerce's cart-level version also
+ * requires wc_shipping_enabled() and at least one enabled shipping method
+ * in a configured shipping zone (wc_get_shipping_method_count(true)), and
+ * returns false for every cart, physical goods or not, the moment no zone
+ * is set up. Since this store is built to never need a shipping zone (the
+ * flat fee below stands in for one), that cart-level check always failed
+ * silently - the fee was never added to any order, store-wide, regardless
+ * of settings.
+ */
+function nirog_bhumi_cart_has_physical_goods($cart) {
+  foreach ($cart->get_cart() as $cart_item) {
+    $product = $cart_item['data'];
+    if ($product && $product->needs_shipping()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Every order ships something physical, so a shipping fee is mandatory
+ * rather than something the admin has to configure a WooCommerce shipping
+ * zone for. Added as a cart fee (not a WC shipping rate) so it works the
+ * moment the store opens, with no zones/methods setup required, and marked
+ * not-taxable so it is added on top of the order total rather than itself
+ * being subject to GST. Flat Rs. 100 on every physical-goods order by
+ * default (never waived - free_shipping_threshold now defaults to 0); an
+ * admin can still configure a waiver threshold from Store settings.
+ */
+function nirog_bhumi_store_add_shipping_fee($cart) {
+  if (is_admin() && !defined('DOING_AJAX')) {
+    return;
+  }
+  if (!nirog_bhumi_store_selling_is_open() || $cart->is_empty()) {
+    return;
+  }
+  if (!nirog_bhumi_cart_has_physical_goods($cart)) {
+    return;
+  }
+  $fee = nirog_bhumi_store_shipping_fee();
+  if ($fee <= 0) {
+    return;
+  }
+  $threshold = nirog_bhumi_store_free_shipping_threshold();
+  if ($threshold > 0 && (float) $cart->get_subtotal() >= $threshold) {
+    return;
+  }
+  $cart->add_fee(__('Shipping', 'nirog-bhumi'), $fee, false);
+}
+add_action('woocommerce_cart_calculate_fees', 'nirog_bhumi_store_add_shipping_fee');
+
+/**
+ * A promotional card for the consultation/programmes, shown between shelves
+ * on the store page. This is deliberately NOT a WooCommerce product - the
+ * store sells physical goods only, so a consultation booking or a guided
+ * programme never appears in the catalogue, cart or checkout. This card is
+ * just a signpost pointing at the real, separate consultation flow.
+ */
+function nirog_bhumi_render_store_promo_card($variant = 'consultation', $image_side = 'right') {
+  // Transparent cutouts (background removed from the theme's own yoga
+  // photography, not a stock image) so the portrait can overlap the top
+  // edge of the card the way a premium product card does, instead of
+  // sitting in a boxed photo panel.
+  $copy = [
+    'consultation' => [
+      'eyebrow' => __('Not sure where to start?', 'nirog-bhumi'),
+      'heading' => __('Get a plan built around your body, not a guess.', 'nirog-bhumi'),
+      'body' => __('30 minutes with Gautam Khandelwal, and you walk out with a clear next step - the right tools, food shifts and practice, matched to your reports and your life.', 'nirog-bhumi'),
+      'primary_label' => __('Book Free Consultation', 'nirog-bhumi'),
+      'primary_url' => home_url('/consultation/'),
+      'secondary_label' => __('Explore Programs', 'nirog-bhumi'),
+      'secondary_url' => home_url('/programmes/'),
+      'image' => 'yoga-meditation-cutout.png',
+    ],
+    'yoga_programme' => [
+      'eyebrow' => __('Tools alone are not the whole story', 'nirog-bhumi'),
+      'heading' => __('Pair your kit with the Yoga for Diabetes program.', 'nirog-bhumi'),
+      'body' => __('Guided asanas, pranayama and meditation, built specifically for diabetes reversal - the people who see the fastest change do both together.', 'nirog-bhumi'),
+      'primary_label' => __('Explore Yoga Program', 'nirog-bhumi'),
+      'primary_url' => home_url('/yoga-programme/'),
+      'secondary_label' => __('See All Programs', 'nirog-bhumi'),
+      'secondary_url' => home_url('/programmes/'),
+      'image' => 'yoga-twist-cutout.png',
+    ],
+  ][$variant] ?? null;
+  if (!$copy) {
+    return;
+  }
+  $image_url = get_template_directory_uri() . '/assets/img/' . $copy['image'];
+  $side_class = 'left' === $image_side ? ' image-left' : ' image-right';
+  ?>
+  <section class="store-promo-card<?php echo esc_attr($side_class); ?>">
+    <figure class="store-promo-media">
+      <img src="<?php echo esc_url($image_url); ?>" alt="" loading="lazy">
+    </figure>
+    <div class="store-promo-body-wrap">
+      <p class="eyebrow"><?php echo esc_html($copy['eyebrow']); ?></p>
+      <h2><?php echo esc_html($copy['heading']); ?></h2>
+      <p class="store-promo-body"><?php echo esc_html($copy['body']); ?></p>
+      <div class="store-promo-actions">
+        <a class="pill primary" href="<?php echo esc_url($copy['primary_url']); ?>"><?php echo esc_html($copy['primary_label']); ?><span aria-hidden="true">&rarr;</span></a>
+        <a class="pill ghost" href="<?php echo esc_url($copy['secondary_url']); ?>"><?php echo esc_html($copy['secondary_label']); ?></a>
+      </div>
+    </div>
+  </section>
+  <?php
+}
+
+/**
+ * Hand-drawn line icon for a "shop by category" tile, in the style of a
+ * bordered icon card rather than a photo. No photography (real or fetched)
+ * is used here - these are plain inline SVGs so a tile never depends on a
+ * category thumbnail being uploaded first. Falls back to a generic leaf
+ * mark for any category slug not listed (e.g. one added later in wp-admin).
+ */
+function nirog_bhumi_store_category_icon($slug) {
+  $icons = [
+    'diabetes-friendly-foods' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 0 16 0Z"/><path d="M4 11h16"/><path d="M9 15v2M12 15v3M15 15v2"/><path d="M12 11V5c2 0 3 1.5 3 3"/></svg>',
+    'cure-kit-essentials' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M12 8v6M8 20l4-6 4 6M8.5 12.5h7"/></svg>',
+    'acupressure' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12c0-3 1.5-8 6-8s6 5 6 8-2 6-6 6-6-3-6-6Z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="9" r=".6" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="13.5" r=".6" fill="currentColor" stroke="none"/></svg>',
+  ];
+  return $icons[$slug] ?? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10Z"/></svg>';
+}
+
+/**
+ * Plain inline "share" icon for the product page share button.
+ */
+function nirog_bhumi_share_icon() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="m8.1 10.7 7.8-4.4M8.1 13.3l7.8 4.4"/></svg>';
+}
+
+/**
  * Cart link in the site header, shown only once the store is actually selling.
  */
 function nirog_bhumi_header_cart_link() {
@@ -549,3 +751,22 @@ function nirog_bhumi_header_cart_link() {
   );
 }
 add_action('nirog_bhumi_header_end', 'nirog_bhumi_header_cart_link');
+
+/**
+ * The store is not linked from public navigation while store_status is
+ * Coming soon (visitors would only reach a "Coming soon" panel there anyway).
+ * Give shop managers/administrators - the only people who can see the live
+ * catalogue - a direct link in the WP admin toolbar so they can jump to
+ * /store/ and test it while browsing the site logged in.
+ */
+function nirog_bhumi_store_admin_bar_link($wp_admin_bar) {
+  if (!nirog_bhumi_store_catalogue_is_visible() || is_admin()) {
+    return;
+  }
+  $wp_admin_bar->add_node([
+    'id' => 'nirog-bhumi-store-preview',
+    'title' => __('Nirog Bhumi Store', 'nirog-bhumi'),
+    'href' => home_url('/store/'),
+  ]);
+}
+add_action('admin_bar_menu', 'nirog_bhumi_store_admin_bar_link', 90);

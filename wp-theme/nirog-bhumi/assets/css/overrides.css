@@ -17,3 +17,121 @@
 .programmes-menu-grid{grid-auto-rows:1fr;align-items:stretch}
 .programmes-menu-grid article{height:auto!important;min-height:0!important;overflow:visible!important}
 .programmes-menu-grid figure{overflow:hidden}
+
+/*
+ * Education article body. The single-article template now renders the_content()
+ * inside .nb-article-body. The site's global `a{color:inherit;text-decoration:none}`
+ * made content links look like plain text, and the old accordion wrapper gave the
+ * body no typography. These rules give published articles readable spacing,
+ * heading hierarchy and clearly active links. Inline styles pasted into an article
+ * still win (inline > stylesheet), so pasted font styling is preserved as-is.
+ */
+.nb-article-section{padding:clamp(18px,3vw,34px) clamp(22px,6vw,58px) clamp(44px,6vw,72px)}
+.nb-article-body{max-width:760px;margin:0 auto;color:#2f3b32;font-size:16px;line-height:1.78}
+.nb-article-body > *:first-child{margin-top:0}
+.nb-article-body p{margin:0 0 18px}
+.nb-article-body h2{font-family:Georgia,serif;color:var(--ink);font-size:clamp(24px,3vw,33px);line-height:1.2;margin:38px 0 14px;font-weight:400}
+.nb-article-body h3{font-family:Georgia,serif;color:var(--ink);font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin:30px 0 12px;font-weight:400}
+.nb-article-body h4{font-size:18px;line-height:1.3;margin:24px 0 10px;font-weight:700}
+.nb-article-body ul,.nb-article-body ol{margin:0 0 18px;padding-left:24px}
+.nb-article-body li{margin:0 0 8px}
+.nb-article-body li > ul,.nb-article-body li > ol{margin:8px 0 0}
+.nb-article-body a{color:#1f6f3d;text-decoration:underline;text-underline-offset:2px}
+.nb-article-body a:hover{color:#13502b}
+.nb-article-body img{height:auto;border-radius:8px;margin:20px 0}
+.nb-article-body figure{margin:20px 0}
+.nb-article-body figure img{margin:0}
+.nb-article-body figcaption{font-size:13px;color:#5b6a5c;margin-top:8px;text-align:center}
+.nb-article-body blockquote{margin:24px 0;padding:8px 20px;border-left:3px solid var(--earth);color:#3a4a3c;font-style:italic}
+.nb-article-body blockquote p:last-child{margin-bottom:0}
+.nb-article-body hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.nb-article-body table{border-collapse:collapse;width:100%;margin:20px 0;font-size:15px}
+.nb-article-body th,.nb-article-body td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.nb-article-body th{background:var(--soft);font-weight:700}
+.nb-article-body code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:.92em}
+.nb-article-body pre{background:var(--soft);padding:14px 16px;border-radius:8px;overflow:auto;margin:20px 0}
+.nb-article-body pre code{background:none;padding:0}
+
+/*
+ * Consultation pricing. Shown in the hero and again just above the form so the
+ * price is clear before the visitor commits to filling in their details.
+ */
+.consultation-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:16px 0 4px}
+.consultation-price-amount{font-family:Georgia,serif;font-size:clamp(30px,4vw,40px);font-weight:400;color:var(--ink);line-height:1}
+.consultation-price-note{font-size:13px;color:#4a5a4c;letter-spacing:.01em}
+.consultation-price-inline{margin-top:16px;padding:12px 16px;background:#f0f5ef;border:1px solid #d6e2d3;border-radius:8px;font-size:14px;color:#2f3e30;line-height:1.5}
+.consultation-price-inline strong{color:var(--ink)}
+.consultation-price-inline span{color:#4a5a4c}
+
+/* Consultation payment setup error - shown above the Pay button when the automation hits a problem, see nirog_bhumi_render_consultation_payment_actions(). */
+.payment-error{width:100%;margin:0 0 14px;padding:12px 16px;background:#fbeaea;border:1px solid #e3b8b8;border-radius:8px;font-size:13px;line-height:1.5;color:#7a2a2a}
+
+/*
+ * Education page: each category's articles are split into "From Nirog Bhumi"
+ * and "From other sources" groups (page-education.php), so it is always
+ * obvious which writing is ours and which is curated third-party material.
+ */
+.edu-group{display:flex;flex-direction:column;gap:10px}
+.edu-group .edu-grid:not(:last-child){margin-bottom:28px}
+.edu-source-label{margin:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;display:flex;align-items:center;gap:8px}
+.edu-source-label::before{content:"";width:8px;height:8px;border-radius:999px;flex-shrink:0}
+.edu-source-label.nb{color:#1f6f3d}
+.edu-source-label.nb::before{background:var(--earth)}
+.edu-source-label.other{color:#6b5f3f}
+.edu-source-label.other::before{background:#c9bd94}
+.edu-card[data-nb-own]{border-color:var(--earth);background:#fff}
+.edu-card[data-nb-own] small{color:#1f6f3d}
+
+/* Dense citation list at the end of a long-form article (see inc/education-seeder.php) - smaller type so 20+ references don't dominate the page. */
+.nb-article-body .nb-reference-list{font-size:13px;line-height:1.6;color:#4a564b}
+.nb-article-body .nb-reference-list li{margin-bottom:12px}
+
+/*
+ * Education article comments (comments.php + nirog_bhumi_education_comment_callback()
+ * in functions.php). Inputs/labels/the submit pill all inherit the site's global
+ * form styling already - this only adds the list/thread/meta layout on top.
+ */
+.nb-comments-section{border-top:1px solid var(--line)}
+.nb-comments-title{font-family:Georgia,serif;color:var(--ink);font-size:clamp(22px,3vw,30px);font-weight:400;margin:0 0 24px}
+.nb-comment-list,.nb-comment-list ol.children{list-style:none;margin:0;padding:0}
+.nb-comment-list ol.children{margin:20px 0 0;padding-left:clamp(16px,4vw,44px);border-left:2px solid var(--line)}
+.nb-comment{margin:0 0 24px}
+.nb-comment-body{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.nb-comment-pending .nb-comment-body{background:var(--soft);border-style:dashed}
+.nb-comment-meta{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.nb-comment-meta img{border-radius:999px;flex-shrink:0}
+.nb-comment-author{margin:0;font-weight:700;color:var(--ink);font-size:14px}
+.nb-comment-date{margin:2px 0 0;font-size:12px}
+.nb-comment-date a{color:#5b6a5c}
+.nb-comment-pending-note{margin:0 0 10px;font-size:12px;color:#8a7a3f}
+.nb-comment-content{font-size:14.5px;line-height:1.7;color:#2f3b32}
+.nb-comment-content p:last-child{margin-bottom:0}
+.nb-comment-reply-link a{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#1f6f3d;text-decoration:underline;text-underline-offset:2px}
+.nb-comment-nav{display:flex;justify-content:space-between;gap:12px;margin:0 0 32px;font-size:13px;font-weight:700}
+.nb-comment-nav a{color:#1f6f3d}
+.nb-comments-closed{color:#5b6a5c;font-size:14px}
+.nb-comment-form{margin-top:12px}
+.nb-comment-form p{margin:0 0 16px}
+.nb-comment-form .comment-form-comment textarea{min-height:140px;resize:vertical}
+.nb-comment-form .comment-notes,.nb-comment-form .logged-in-as{font-size:13px;color:#5b6a5c;margin-bottom:16px}
+.nb-comment-form .form-submit{margin-bottom:0}
+.nb-comment-form input[type="submit"]{border:0;cursor:pointer}
+
+/*
+ * The sitewide base rule `label{display:grid;gap:8px}` is designed for the
+ * "<label>Field name<input></label>" pattern used elsewhere (label text and
+ * its field as two stacked grid rows, one element). The comment form's
+ * Name/Email labels instead sit next to their <input> as plain siblings (the
+ * standard WordPress comment_form() structure), so that same grid rule was
+ * putting the label text and the required "*" on their own separate lines.
+ * :not(.check) leaves the consent checkbox's <label class="check"> (already
+ * styled as a flex row by .check) untouched.
+ */
+.nb-comment-form p > label:not(.check){display:block;margin-bottom:8px}
+.nb-comment-form .comment-form-cookies-consent{font-size:13px;line-height:1.55;color:#3a4a3c}
+
+/* "Thanks, saved" banner shown on /consultation-calendar/ after the post-payment details form is submitted - see page-consultation-calendar.php. */
+.consultation-details-saved-note{max-width:1120px;margin:0 auto 16px;padding:12px 16px;background:#eef5ec;border:1px solid #cfe3c8;border-radius:8px;font-size:14px;color:#2f4a31;font-weight:650}
+
+/* One step of the post-payment details form groups two fieldsets (Health details, Medication and lifestyle) under a single [data-step-panel] - see page-consultation-calendar.php. */
+.step-panel-group{display:grid;gap:14px}
