@@ -24,7 +24,7 @@ $nb_schema = array_map(function ($post) {
   ];
 }, $nb_posts);
 get_header(); ?>
-<main class="nw">
+<main class="nw nw-p-learn">
 <?php if ($nb_posts) : ?>
 <script type="application/ld+json"><?php echo wp_json_encode(['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => 'Nirog Bhumi articles', 'blogPost' => $nb_schema], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?></script>
 <?php endif; ?>
@@ -34,7 +34,7 @@ get_header(); ?>
 <section class="nw-sec nw-sec--tight-top">
 <div class="nw-wrap" style="border-top: 1px solid #304535">
 <?php foreach ($nb_posts as $nb_post) : ?>
-<a href="<?php echo esc_url(get_permalink($nb_post)); ?>" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 64px; padding: 26px 0; border-bottom: 1px solid #d8d0c0; text-decoration: none"><span style="flex: 3 1 460px; margin: 0; font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-weight: 400; font-size: 28px; line-height: 38px"><?php echo esc_html($nb_words[$nb_post->post_name][0] ?? get_the_title($nb_post)); ?></span><span class="nw-f2-300"><?php echo esc_html($nb_words[$nb_post->post_name][1] ?? wp_trim_words(get_the_excerpt($nb_post), 14)); ?></span></a>
+<a href="<?php echo esc_url(get_permalink($nb_post)); ?>" class="ph-article" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 64px; padding: 26px 0; border-bottom: 1px solid #d8d0c0; text-decoration: none"><span style="flex: 3 1 460px; margin: 0; font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-weight: 400; font-size: 28px; line-height: 38px"><?php echo esc_html($nb_words[$nb_post->post_name][0] ?? get_the_title($nb_post)); ?></span><span class="nw-f2-300"><?php echo esc_html($nb_words[$nb_post->post_name][1] ?? wp_trim_words(get_the_excerpt($nb_post), 14)); ?></span></a>
 <?php endforeach; ?>
 </div>
 </section>

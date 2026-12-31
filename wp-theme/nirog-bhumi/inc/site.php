@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.0.0';
+const NIROG_SITE_VERSION = '1.1.0';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -46,11 +46,14 @@ function nirog_site_assets() {
     }
     wp_enqueue_style('nirog-shell', $uri . '/assets/css/shell.css', [], NIROG_SITE_VERSION);
     wp_enqueue_style('nirog-site', $uri . '/assets/css/site.css', ['nirog-shell'], NIROG_SITE_VERSION);
+    wp_enqueue_style('nirog-phone', $uri . '/assets/css/phone.css', ['nirog-site'], NIROG_SITE_VERSION, '(max-width: 767px)');
     wp_enqueue_script('nirog-site', $uri . '/assets/js/site.js', [], NIROG_SITE_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
     return;
   }
   wp_enqueue_style('nirog-shell', $uri . '/assets/css/shell.css', ['nirog-bhumi-overrides'], NIROG_SITE_VERSION);
   wp_enqueue_style('nirog-older-pages', $uri . '/assets/css/older-pages.css', ['nirog-shell'], NIROG_SITE_VERSION);
+  wp_enqueue_style('nirog-phone', $uri . '/assets/css/phone.css', ['nirog-older-pages'], NIROG_SITE_VERSION, '(max-width: 767px)');
+  wp_enqueue_script('nirog-site', $uri . '/assets/js/site.js', [], NIROG_SITE_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
 }
 add_action('wp_enqueue_scripts', 'nirog_site_assets', 40);
 

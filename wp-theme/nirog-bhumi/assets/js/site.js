@@ -5,6 +5,31 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var rupees = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
 
+  // Phone menu: hold the page still while it is open.
+  var menu = $('.nw-menu');
+  if (menu) {
+    menu.addEventListener('toggle', function () { document.documentElement.classList.toggle('nw-menu-open', menu.open); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); }
+    });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) { menu.open = false; } });
+  }
+
+  // The bar at the bottom of a phone waits until the first button has scrolled
+  // away, and leaves while the prices, the form or the footer are on screen.
+  var bar = $('[data-bar]');
+  if (bar && 'IntersectionObserver' in window) {
+    var inView = [];
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        inView = inView.filter(function (el) { return el !== entry.target; });
+        if (entry.isIntersecting) { inView.push(entry.target); }
+      });
+      bar.classList.toggle('is-away', inView.length > 0);
+    });
+    $$('[data-bar-show],[data-bar-hide],.nw-footer').forEach(function (el) { watch.observe(el); });
+  }
+
   // Join: keep every price on the page in step with the choices.
   var join = $('[data-join]');
   if (join) {
@@ -25,7 +50,7 @@
       set('full', rupees(full));
       set('save', rupees(full - now));
       set('who', !circle ? 'One place' : (all ? 'A Circle of ' + words[people] + ', all places' : 'Your place in a Circle of ' + words[people]));
-      $('[data-save-row]').hidden = full <= now;
+      $$('[data-save-row]').forEach(function (row) { row.hidden = full <= now; });
     };
     join.addEventListener('change', paint);
     paint();

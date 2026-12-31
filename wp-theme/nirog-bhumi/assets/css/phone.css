@@ -1,0 +1,269 @@
+/*
+ * The phone design. This file loads only below 768px, so nothing here can
+ * change the laptop pages. Classes that begin with ph- exist for this file.
+ * !important is used only where a page sets its laptop layout in a style
+ * attribute.
+ */
+:root{--gutter:20px}
+html{scroll-padding-top:72px}
+body{-webkit-tap-highlight-color:rgba(49,73,54,.12)}
+
+/* ---------- Header and menu ---------- */
+.nw-header{position:sticky;top:0;z-index:50;height:60px;padding:0 var(--gutter);gap:12px;box-shadow:0 1px 0 var(--line)}
+.nw-header__logo img{width:118px}
+.nw-nav{gap:0}
+.nw-header a.nw-nav__join{font-size:16px;line-height:22px;padding:9px 14px}
+.nw-header--quiet a.nw-nav__join,html.nw-menu-open .nw-header a.nw-nav__join{display:none}
+.nw-menu summary{min-width:44px;margin-right:-12px;padding:13px 12px;font-size:16px;line-height:22px}
+.nw-menu summary::after{content:"";display:inline-block;width:18px;height:6px;margin-left:8px;border:solid var(--ink);border-width:2px 0;vertical-align:3px}
+.nw-menu[open] summary::after{display:none}
+.nw-menu__panel{position:fixed;top:60px;bottom:0;border:0;padding:8px var(--gutter) calc(28px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.nw-menu:not([open]) .nw-menu__panel{display:none}
+.nw-menu__panel>a{font:400 24px/32px var(--serif);padding:15px 0;border-bottom:1px solid var(--line)}
+.nw-menu__more{margin-top:auto;padding-top:28px}
+html.nw-menu-open{overflow:hidden}
+
+/* ---------- Type and spacing ---------- */
+.nw{font-size:17px;line-height:27px}
+.nw .nw-h1,.nw .ph-h1{font-size:34px!important;line-height:1.14!important}
+.nw .nw-h2{font-size:28px!important;line-height:1.2!important}
+.nw .nw-h3{font-size:22px;line-height:29px}
+.nw .nw-h3--big{font-size:24px;line-height:31px}
+.nw .nw-h4{font-size:20px;line-height:28px}
+.nw .nw-lead,.nw .ph-lead{font-size:18px!important;line-height:28px!important;min-height:0!important}
+.nw .nw-small,.nw .nw-note--16{font-size:15px;line-height:23px}
+.nw .nw-note{font-size:15px;line-height:23px}
+.nw .nw-caption{margin-top:10px;font-size:18px;line-height:25px}
+.nw>section{padding:44px var(--gutter)!important}
+.nw .nw-wrap{gap:22px!important}
+.nw .nw-split{gap:20px}
+.nw .nw-stack{gap:14px!important}
+/* Two plain sections in a row read as one flow, so the gap is not doubled. */
+.nw>.nw-sec:not(.nw-sec--soft):not(.nw-sec--dark)+.nw-sec:not(.nw-sec--soft):not(.nw-sec--dark){padding-top:0!important}
+.nw .nw-row{padding:14px 0}
+.nw .nw-row--ends{gap:16px}
+.nw .nw-link,.nw .nw-plain-button{padding:9px 0}
+
+/* ---------- Buttons: full width, easy to reach with a thumb ---------- */
+.nw .nw-btn,.nw-footer .nw-btn,.nw-menu__more .nw-btn{display:block;width:100%;padding:14px 16px!important;font-size:18px!important;line-height:24px}
+.nw .nw-actions{flex-direction:column;width:100%;gap:10px}
+.nw .nw-stack>form{width:100%}
+
+/* ---------- Questions: a clear sign that they open ---------- */
+.nw .nw-faq__q{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:15px 0;font-size:19px;line-height:27px}
+.nw .nw-faq__q::after,.nw .ph-week>summary::after{content:"";flex:none;width:14px;height:14px;margin:6px 3px 0 0;background:linear-gradient(var(--ink),var(--ink)) 50% 50%/14px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 50% 50%/2px 14px no-repeat}
+.nw .nw-faq[open]>.nw-faq__q::after,.nw .ph-week[open]>summary::after{background-size:14px 2px,0 0}
+.nw .nw-faq__a{padding-bottom:18px}
+/* Title, questions, then the button. On a laptop the button sits beside them. */
+.nw .nw-split:has(>.ph-split-head){display:flex;flex-direction:column;align-items:stretch}
+.nw .ph-split-head{display:contents}
+.nw .ph-split-head>a{order:2;align-self:flex-start}
+.nw .ph-split-head>.nw-link{align-self:center;order:3}
+
+/* ---------- Opening screens ---------- */
+.nw>.ph-hero{display:flex!important;flex-direction:column-reverse;padding:0!important}
+.nw .ph-hero__text{padding:24px var(--gutter) 32px!important;gap:14px!important;align-items:stretch!important}
+.nw .ph-hero__photo{height:clamp(200px,34svh,300px)!important;min-height:0!important;object-position:50% 58%!important}
+.nw-p-home .ph-hero .nw-h1{font-size:35px!important;line-height:1.12!important}
+.nw-p-home .ph-hero .nw-h1 br{display:none}
+.nw>.ph-hero--text-first{flex-direction:column}
+.nw .ph-hero--text-first .ph-hero__photo{height:auto!important;aspect-ratio:4/5;max-height:none!important;object-position:50% 40%!important}
+.nw .ph-photo-first>.ph-hero__photo{order:-1;width:calc(100% + 40px)!important;max-width:none;margin:0 -20px 8px;aspect-ratio:auto!important;border-radius:0!important}
+.nw-p-cons>section:first-child{padding-top:0!important}
+.nw-p-cons>section:first-child .nw-split{gap:24px}
+.nw .ph-wide{aspect-ratio:4/3!important}
+.nw .ph-cover img{aspect-ratio:4/3!important;object-position:50% 20%}
+.nw .nw-wow-logo{width:240px}
+.nw .nw-wow-logo--small{width:170px}
+.nw .ph-logo{width:200px;margin-left:-4px!important}
+
+/* ---------- Home: two ways to start, as two cards ---------- */
+.nw .ph-offers{gap:14px!important}
+.nw .ph-offer{border:0;background:var(--soft);border-radius:2px;padding:22px 18px 18px!important;gap:12px!important}
+.nw .nw-price__now{font-size:40px;line-height:46px}
+.nw .nw-was{font-size:20px;line-height:30px}
+.nw .nw-off{font-size:15px;line-height:20px;padding:4px 8px}
+.nw .nw-places__bar{height:8px}
+.nw .nw-places__text{font-size:16px;line-height:23px}
+.nw .ph-steps{counter-reset:step}
+.nw .ph-steps .nw-row{counter-increment:step;display:grid;grid-template-columns:28px 1fr}
+.nw .ph-steps .nw-row::before{content:counter(step);font-family:var(--serif);font-size:20px;color:var(--muted)}
+
+/* ---------- WoW ---------- */
+.nw>.ph-wowhero{padding:16px var(--gutter) 32px!important}
+.nw .ph-wowhero .nw-wrap{gap:18px!important}
+.nw .ph-wowhero .nw-wrap>div{flex:1 1 100%!important;gap:14px!important}
+.nw .ph-pricerow{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:14px}
+.nw .ph-bigprice{font-size:52px!important;line-height:56px!important}
+.nw .nw-video__label{left:12px;bottom:12px;padding:9px 14px 9px 12px;font-size:16px;gap:10px}
+.nw .ph-says{font-size:20px!important;line-height:28px!important}
+.nw .ph-vs{display:block!important;padding:16px 0!important}
+.nw .ph-vs--head{display:none!important}
+.nw .ph-vs>p{display:grid;grid-template-columns:92px 1fr;font-size:16px!important;line-height:24px!important}
+.nw .ph-vs>p+p{margin-top:8px;font-size:19px!important;line-height:26px!important}
+.nw .ph-vs>p::before{content:"Most diets";font:400 15px/24px var(--sans);color:var(--muted)}
+.nw .ph-vs>p+p::before{content:"WoW";font:600 15px/26px var(--sans);color:var(--ink)}
+.nw .ph-practices{flex-direction:column;gap:24px!important}
+.nw .ph-practices>div{flex:none!important;display:grid!important;grid-template-columns:118px 1fr;gap:4px 18px!important;align-content:center}
+.nw .ph-practices img{grid-row:1/3;margin:0!important}
+.nw .ph-practices h3{align-self:end}
+.nw .ph-practices p{font-size:16px;line-height:24px}
+.nw .ph-week>summary{position:relative;display:block!important;padding:13px 34px 13px 0!important}
+.nw .ph-week>summary::after{position:absolute;right:3px;top:50%;margin:-7px 0 0}
+.nw .ph-week[open]>summary{padding-bottom:10px!important}
+.nw .ph-week__no{display:block;font-size:15px;line-height:20px}
+.nw .ph-week .nw-h3{font-size:20px;line-height:27px}
+.nw .ph-week__look,.nw .ph-week:not([open]) .ph-week__say{display:none!important}
+.nw .ph-week__say{margin-top:2px}
+.nw .ph-week__in{display:block!important;margin-bottom:18px;padding:14px 16px!important;background:var(--soft);border-radius:2px;font-size:16px;line-height:25px}
+.nw .ph-week__in>div+div{margin-top:12px}
+.nw .ph-promise{font-size:42px!important;line-height:1.06!important}
+.nw .ph-prices{border:0;display:grid;gap:12px}
+.nw .ph-price{display:grid!important;grid-template-columns:1fr;gap:10px!important;padding:18px!important;border:1px solid #bdb39d!important;border-radius:2px}
+.nw .ph-price .nw-price__now{font-size:32px;line-height:38px}
+.nw .ph-price>div{min-width:0}
+
+/* The bar at the bottom of the screen */
+.nw .nw-sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(48,69,53,.08);transition:transform .25s ease,visibility .25s}
+.nw .nw-sticky.is-away{transform:translateY(110%);visibility:hidden}
+html.nw-menu-open .nw-sticky{visibility:hidden}
+.nw .nw-sticky__in{flex-wrap:nowrap;gap:16px!important}
+.nw .nw-sticky__text{flex:1 1 auto;font-size:15px;line-height:20px;font-weight:400}
+.nw .ph-bar-price{display:block;font-size:22px;line-height:25px;font-weight:600}
+.nw .nw-sticky .nw-btn{flex:none;width:auto;min-width:150px;padding:12px 20px!important}
+
+/* ---------- Forms ---------- */
+.nw .nw-form{gap:18px}
+.nw .nw-label{margin-bottom:5px;color:var(--ink);font-weight:500}
+.nw .nw-input{min-height:52px;background:#fffefb;border:1px solid #7d877b;border-radius:2px;padding:9px 14px;font-size:18px;line-height:30px}
+.nw .nw-input[aria-invalid=true]{border:2px solid #a03a20}
+.nw .nw-phone{grid-template-columns:78px 1fr;gap:10px}
+.nw .nw-check{grid-template-columns:24px 1fr;gap:12px;font-size:15px!important;line-height:22px!important}
+.nw .nw-check__box{width:24px;height:24px;margin:0!important}
+.nw .nw-card,.nw .ph-card{padding:22px 18px!important}
+.nw-p-join>section,.nw-p-circle>section:first-child,.nw-p-place>section:first-child{padding-top:24px!important}
+.nw .nw-join,.nw .nw-join__form{gap:26px}
+.nw .nw-join__form,.nw .nw-join__side{flex:1 1 100%}
+.nw .ph-choices{border:0;display:grid;gap:10px}
+.nw .ph-choices>label{padding:14px!important;border:1px solid #bdb39d!important;border-radius:2px;background:transparent;font-size:16px!important;line-height:23px!important;align-items:center}
+.nw .ph-choices>label:has(input:checked){background:#fffefb;border-color:var(--dark)!important;box-shadow:inset 0 0 0 1px var(--dark)}
+.nw .ph-choices .nw-h4{line-height:26px}
+.nw .nw-choice{grid-template-columns:24px 1fr auto;gap:2px 12px}
+.nw .nw-choice__price{font-size:22px;line-height:26px}
+.nw .nw-choice__price s{display:block;font-size:15px;line-height:20px}
+.nw .ph-total{display:block;border-top:1px solid var(--ink);padding-top:12px}
+.nw .ph-total p{display:flex;justify-content:space-between;margin:0;color:#a03a20}
+.nw .ph-total p:first-child{font-size:21px;line-height:30px;font-weight:600;color:var(--ink)}
+.nw .nw-join__side{padding:20px 18px;gap:16px}
+.nw .nw-join__side>.nw-wow-logo,.nw .ph-sums>.nw-sum,.nw .ph-sums>.nw-note{display:none}
+.nw .ph-sums{border:0}
+.nw .ph-places{padding:0!important}
+
+/* ---------- Other pages ---------- */
+.nw .ph-line{display:block!important;padding:20px 0!important}
+.nw .ph-line>*+*{margin-top:6px}
+.nw-p-founder .ph-line>p:first-child{font-size:15px;line-height:22px}
+.nw .ph-line .nw-h3{margin-bottom:4px!important}
+.nw-p-refunds .ph-line>*+*{margin-top:10px}
+.nw .ph-element{gap:12px!important;align-items:start}
+.nw .ph-element>span{margin-top:3px!important}
+.nw .ph-lotus{width:220px!important}
+.nw .ph-article{display:block!important;padding:18px 0!important}
+.nw .ph-article>span{display:block}
+.nw .ph-article>span:first-child{font-size:21px!important;line-height:28px!important}
+.nw .ph-article>span+span{margin-top:4px;font-size:16px;line-height:24px}
+.nw .nw-li{padding:9px 0;line-height:25px}
+.nw>.ph-kiss{padding:32px var(--gutter) 0!important}
+.nw .ph-kiss .nw-wrap>div{gap:14px!important}
+.nw .ph-kiss .nw-h1{flex:1 1 100%!important}
+.nw .ph-kiss .nw-img{width:calc(100% + 24px);max-width:none;margin:10px -12px 0!important}
+.nw .ph-flip>.nw-stack{order:-1}
+.nw .nw-day__sky{height:300px}
+.nw .nw-day [aria-live]{margin-top:16px!important;min-height:92px!important}
+.nw .nw-day [data-day-say]{font-size:18px!important;line-height:26px!important}
+.nw .nw-day__steps button{font-size:16px}
+.nw-p-faqs>section{padding-top:32px!important;padding-bottom:0!important}
+
+/* ---------- Footer ---------- */
+.nw-footer{padding:36px var(--gutter) calc(28px + env(safe-area-inset-bottom));font-size:17px;line-height:26px}
+.nw-footer__in{gap:28px}
+.nw-footer__cols{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+.nw-footer__ask,.nw-footer__col--wide{grid-column:1/-1}
+.nw-footer__ask{gap:12px}
+.nw-footer__ask-title{font-size:24px;line-height:31px}
+.nw-footer h2{margin-bottom:4px;font-size:15px}
+.nw-footer__col a{padding:9px 0}
+.nw-footer__col--wide{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.nw-footer__col--wide h2{grid-column:1/-1}
+.nw-footer__notes{gap:8px}
+.nw-footer__notes p{font-size:14px;line-height:21px}
+.nw [data-form-status]:empty{display:none}
+
+/* ---------- The older screens: consultation payment, checkout, calendar,
+   details form, policies, articles and account. Looks only, no behaviour. ---------- */
+.page-frame main:not(.nw),.page-frame main:not(.nw) p{font-size:17px;line-height:27px}
+.page-frame main:not(.nw) h1{font-size:32px!important;line-height:1.16!important}
+.page-frame main:not(.nw) h2{font-size:26px!important;line-height:1.22!important}
+.page-frame main:not(.nw) h3{font-size:21px!important;line-height:1.3!important}
+.page-frame main:not(.nw) .eyebrow{font-size:15px;line-height:22px}
+.page-frame main:not(.nw) label,.page-frame main:not(.nw) legend,.page-frame main:not(.nw) .required,.page-frame main:not(.nw) .optional{font-size:15px!important;line-height:22px!important;letter-spacing:0!important;text-transform:none!important;font-weight:500}
+.page-frame main:not(.nw) legend{font-size:17px!important;font-weight:600}
+.page-frame main:not(.nw) input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),.page-frame main:not(.nw) select,.page-frame main:not(.nw) textarea{min-height:52px!important;padding:10px 14px!important;font-size:17px!important;line-height:28px!important;font-weight:400!important;background-color:#fffefb!important;border:1px solid #7d877b!important;border-radius:2px!important}
+.page-frame main:not(.nw) ::placeholder{font-size:16px!important;font-weight:400!important}
+.page-frame main:not(.nw) input[type=file]{font-size:16px!important}
+.page-frame main:not(.nw) input[type=checkbox],.page-frame main:not(.nw) input[type=radio]{width:24px!important;height:24px!important;flex:none;accent-color:var(--dark)}
+.page-frame main:not(.nw) label.check{display:grid!important;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:8px 0}
+.page-frame main:not(.nw) .pill,.page-frame main:not(.nw) #place_order,.page-frame main:not(.nw) .button{display:flex;align-items:center;justify-content:center;width:100%!important;min-height:52px!important;padding:12px 16px!important;font-size:18px!important;line-height:24px!important;letter-spacing:0;text-transform:none}
+.page-frame main:not(.nw) .pill[hidden]{display:none!important}
+
+/* Consultation payment */
+.minimal-consultation-payment{min-height:0!important;padding:20px var(--gutter)!important}
+.minimal-consultation-payment .payment-card{min-height:0!important;width:100%!important;margin:0!important;padding:36px 20px 24px!important;border-radius:2px!important}
+.page-frame .payment-amount strong{font-size:52px!important;line-height:60px!important}
+.minimal-consultation-payment .payment-content-slot{width:100%!important;max-width:none!important;display:flex!important;flex-direction:column;gap:8px}
+.page-frame .payment-edit-link{display:block!important;width:auto!important;min-height:44px;padding:10px!important;border:0!important;font-size:16px!important;line-height:24px!important;text-align:center;text-decoration:underline!important;text-underline-offset:5px}
+
+/* Checkout */
+.commerce-checkout{padding:20px var(--gutter)!important;gap:14px!important}
+.commerce-checkout .checkout-head{padding:0!important;border:0!important;background:none!important}
+.commerce-checkout .checkout-head h1{margin:2px 0 8px!important}
+.commerce-checkout .checkout-panel,.commerce-checkout .summary-card{padding:20px 16px!important;border-radius:2px!important}
+.commerce-checkout .panel-title{justify-content:flex-start!important}
+.commerce-checkout .panel-title span,.commerce-checkout .summary-card>span{display:none!important}
+.commerce-checkout table th,.commerce-checkout table td,.commerce-checkout table th *,.commerce-checkout table td *{font-size:16px!important;line-height:24px!important;letter-spacing:0!important;text-transform:none!important}
+.commerce-checkout .order-total th,.commerce-checkout .order-total td,.commerce-checkout .order-total td *{font-size:20px!important;line-height:28px!important;font-weight:600!important}
+.commerce-checkout .wc_payment_method label{font-size:17px!important}
+.commerce-checkout .woocommerce-privacy-policy-text p{font-size:14px!important;line-height:21px!important}
+
+/* Calendar and details form */
+.page-frame .page-hero.slim{min-height:0!important;padding:24px var(--gutter)!important}
+.page-frame .page-hero.slim h1{margin:4px 0 8px!important}
+.real-calendar-shell{padding:16px var(--gutter)!important;gap:14px!important}
+.real-calendar-shell .calendar-embed-slot:has(>.calendar-placeholder),.real-calendar-shell .calendar-placeholder{min-height:0!important}
+.real-calendar-shell .calendar-placeholder{padding:28px 18px!important;border-radius:2px!important}
+.real-calendar-shell .calendar-placeholder span{display:none}
+.real-calendar-shell aside{padding:20px 18px!important;border-radius:2px!important}
+.page-frame .consultation-form-wrap{padding:32px var(--gutter)!important}
+.page-frame .step-progress span{font-size:15px!important;line-height:22px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600}
+.page-frame .consultation-details-form fieldset{padding:18px 16px!important;border-radius:2px!important}
+.page-frame .step-actions{display:flex!important;flex-direction:column-reverse;gap:10px!important}
+
+/* Policies, articles, account */
+.page-frame .legal-split{padding:28px var(--gutter) 12px!important}
+.page-frame .accordion-section{padding:12px var(--gutter) 40px!important}
+.page-frame .accordion-section details{padding:0 16px!important;border-radius:2px!important}
+.page-frame .accordion-section summary{padding:14px 34px 14px 0!important;font-size:19px!important;line-height:26px!important}
+.page-frame .accordion-section summary::after{top:14px!important}
+.page-frame main:not(.nw) figcaption,.page-frame main:not(.nw) small,.page-frame main:not(.nw) figcaption *{font-size:14px!important;line-height:21px!important}
+.page-frame article ol li,.page-frame article ul li{line-height:26px}
+.page-frame .woocommerce-account .show-password-input,.page-frame button.show-password-input{display:none!important}
+.page-frame .commerce-checkout table th,.page-frame .commerce-checkout table td,.page-frame .commerce-checkout table td *{font-size:16px!important;line-height:24px!important}
+.page-frame .commerce-checkout .order-total th,.page-frame .commerce-checkout .order-total td,.page-frame .commerce-checkout .order-total td *{font-size:20px!important;line-height:28px!important}
+.page-frame .nb-article-body li,.page-frame .nb-article-body li *{font-size:16px}
+.page-frame .nb-article-section{padding-left:var(--gutter)!important;padding-right:var(--gutter)!important}
+.page-frame .account-portal{padding:0!important;border:0!important;background:none!important;gap:20px!important}
+.page-frame .account-sidebar,.page-frame .account-main{padding:0!important;border:0!important;background:none!important;min-height:0!important}
+.page-frame .account-login-card{padding:20px 16px!important;border-radius:2px!important}
+.page-frame main:not(.nw) .lost_password a{display:inline-block;padding:9px 0;font-size:16px!important}
+.page-frame [data-step-form]{scroll-margin-top:72px}
+.nw-header__logo{padding:10px 0}

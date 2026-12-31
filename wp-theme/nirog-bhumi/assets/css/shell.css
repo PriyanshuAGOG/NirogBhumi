@@ -181,7 +181,14 @@ body{margin:0;background:var(--paper)}
 .nw-menu summary::-webkit-details-marker{display:none}
 .nw-menu__panel{position:absolute;z-index:9;left:0;right:0;top:100%;background:var(--paper);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 24px 20px}
 .nw-menu__panel a{display:block;font-size:20px;padding:11px 0}
-@media (max-width:900px){.nw-nav__links{display:none}.nw-menu{display:block}}
+.nw-menu__word--close,.nw-menu[open] .nw-menu__word{display:none}
+.nw-menu[open] .nw-menu__word--close{display:inline}
+.nw-menu__more{display:flex;flex-direction:column;gap:12px;padding-top:20px}
+.nw-header .nw-menu__more a.nw-btn{color:var(--paper);font-size:18px;padding:14px 20px}
+.nw-header .nw-menu__more a.nw-btn--ghost{color:var(--ink)}
+.nw-menu__more a.nw-menu__ask{text-align:center;font-size:17px;text-decoration:underline;text-underline-offset:5px}
+.ph-only{display:none}
+@media (max-width:1040px){.nw-nav__links{display:none}.nw-menu{display:block}}
 
 /* Five colours of the lotus */
 .nw-strip{display:grid;grid-template-columns:repeat(5,1fr);height:5px}

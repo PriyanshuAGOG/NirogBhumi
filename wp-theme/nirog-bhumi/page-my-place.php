@@ -20,7 +20,7 @@ if ($confirming) {
 }
 add_action('wp_head', function () { echo '<meta name="referrer" content="no-referrer">'; });
 get_header(); ?>
-<main class="nw">
+<main class="nw nw-p-place">
 <?php if (!$id) : ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-split">
 <div class="nw-stack"><h1 class="nw-h1">Open your WoW page</h1><p class="nw-lead">See your start date, your lessons, your Circle and your money-back guarantee.</p></div>
@@ -74,20 +74,20 @@ get_header(); ?>
 <section class="nw-sec nw-sec--soft" style="padding-top: clamp(36px, 4.5vw, 60px); padding-bottom: clamp(44px, 5vw, 64px)"><div class="nw-wrap nw-split">
 <div class="nw-stack" style="gap: 22px">
 <?php if ('refund_requested' === $status) : ?>
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.4vw, 54px)">We have your refund request.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">We have your refund request.</h1>
 <p class="nw-lead"><?php echo esc_html(nirog_wow_rupees((float) nirog_wow_get((int) nirog_wow_get($id, 'refund_by') ?: $id, 'refund_amount'))); ?> will go back to the way it was paid, usually within 7 to 14 working days. We will email you when it is sent.</p>
 <form method="post"><?php $form('keep'); ?><button class="nw-btn nw-btn--ghost">I have changed my mind, keep my place</button></form>
 <?php elseif ($owes) : ?>
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle is smaller than planned. You choose.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle is smaller than planned. You choose.</h1>
 <p class="nw-lead">You planned to be <?php echo (int) nirog_wow_get($circle, 'size'); ?>, and there are <?php echo (int) nirog_wow_circle_count($circle); ?> of you now. <?php echo 'paused' === $status ? 'Your lessons are resting until you choose.' : 'Please choose by ' . esc_html(nirog_wow_date(nirog_wow_get($circle, 'decide_by'))) . '.'; ?></p>
 <?php elseif ($new && $circle && !$is_lead) : ?>
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.4vw, 54px)">You are in <?php echo esc_html(nirog_wow_first_name((int) nirog_wow_get($circle, 'lead'))); ?>’s Circle.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">You are in <?php echo esc_html(nirog_wow_first_name((int) nirog_wow_get($circle, 'lead'))); ?>’s Circle.</h1>
 <?php elseif ($new && $circle) : ?>
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle has begun. Now bring them in.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle has begun. Now bring them in.</h1>
 <?php elseif ($new) : ?>
 <img src="<?php echo nb_img('wow-mark.svg'); ?>" width="1558" height="466" alt="WoW" style="width: 220px; height: auto"><h1 class="nw-h1">You are in. Welcome to WoW.</h1>
 <?php else : ?>
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Namaste, <?php echo esc_html(nirog_wow_first_name($id)); ?>.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Namaste, <?php echo esc_html(nirog_wow_first_name($id)); ?>.</h1>
 <?php endif; ?>
 <?php if ('difference' === $done && !$owes) : ?><p class="nw-alert nw-alert--good" role="status">Thank you. Your place is settled.</p><?php endif; ?>
 <?php if ('refund' === $done && 'refund_requested' !== $status && nirog_wow_waiting_seats($id)) : ?><p class="nw-alert nw-alert--good" role="status">We have your refund request for <?php echo esc_html(nirog_wow_rupees((float) nirog_wow_get($id, 'refund_amount'))); ?>. It will go back to the way it was paid, usually within 7 to 14 working days. Your own place stays open.</p><?php endif; ?>
@@ -136,7 +136,7 @@ get_header(); ?>
 <h2 class="nw-h3">Would you like company?</h2>
 <p class="nw-text">New habits are easier together. Invite family or friends, and they join at the Circle price. When everyone stays past the first week, we return your difference too.</p>
 <form method="post" class="nw-form nw-full"><?php $form('start_circle'); ?>
-<div class="nw-list">
+<div class="nw-list ph-choices">
 <label class="nw-choice"><input type="radio" name="people" value="3" checked class="nw-check__box"><span>Two friends join me</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($each3)); ?> each</span></label>
 <label class="nw-choice"><input type="radio" name="people" value="5" class="nw-check__box"><span>Four friends join me</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($each5)); ?> each</span></label>
 </div>

@@ -10,16 +10,16 @@ if (!empty($_GET['consultation_error'])) {
   $notice = 'Please finish your payment first. You can then choose your time.';
 }
 get_header(); ?>
-<main class="nw">
+<main class="nw nw-p-cons">
 <section class="nw-sec nw-sec--soft" style="padding-top: clamp(36px, 4.5vw, 60px)">
 <div class="nw-wrap nw-split">
-<div class="nw-stack" style="gap: 24px">
-<h1 class="nw-h1" style="font-size: clamp(42px, 4.8vw, 62px)">If You Have Diabetes or Prediabetes, Talk to Gautam.</h1>
+<div class="nw-stack ph-photo-first" style="gap: 24px">
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(42px, 4.8vw, 62px)">If You Have Diabetes or Prediabetes, Talk to Gautam.</h1>
 <p class="nw-lead">A 30-minute session, one on one and online. Leave with practical steps you can start the same day.</p>
 <p class="nw-p"><strong class="nw-strong" style="font-size: 34px; line-height: 40px">₹590</strong> for 30 minutes<br><span class="nw-muted">GST included</span></p>
-<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal, who takes the consultations" style="display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 45%; border-radius: 2px" fetchpriority="high" decoding="async">
+<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal, who takes the consultations" class="ph-hero__photo" style="display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 45%; border-radius: 2px" fetchpriority="high" decoding="async">
 </div>
-<div id="consultation-form" style="background: #f8f6ef; padding: clamp(24px, 3.4vw, 44px); border-radius: 2px">
+<div id="consultation-form" data-bar-hide class="ph-card" style="background: #f8f6ef; padding: clamp(24px, 3.4vw, 44px); border-radius: 2px">
 <form class="nw-form" data-step-form data-wp-form="true" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 <input type="hidden" name="action" value="nirog_consultation_submit"><input type="hidden" name="nb_form_stage" value="contact"><input type="hidden" name="consultation_entry_id" value=""><?php wp_nonce_field('nirog_consultation_submit', 'nirog_consultation_nonce'); ?>
 <div><h2 class="nw-h3 nw-h3--big">Book your session</h2><p class="nw-p">Pay first, then choose your time.</p></div>
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <section class="nw-sec">
 <div class="nw-wrap nw-split">
 <div class="nw-stack"><h2 class="nw-h2">Is a consultation right for you?</h2></div>
-<div class="nw-list" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: 25px; line-height: 36px">
+<div class="nw-list ph-says" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: 25px; line-height: 36px">
 <p class="nw-row">You have type 2 diabetes or prediabetes.</p><p class="nw-row">You want to know how to put diabetes into remission, naturally.</p><p class="nw-row">You want to know about the lifestyle changes that can help.</p>
 <p class="nw-row">Your reports are worrying you, and you want to talk to someone who understands the condition.</p>
 <p class="nw-row">You are unsure where to begin.</p>
@@ -93,9 +93,10 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 <section class="nw-sec nw-sec--soft">
 <div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Before you book</h2><a href="#consultation-form" class="nw-btn">Book a consultation, ₹590</a></div>
+<div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you book</h2><a href="#consultation-form" class="nw-btn">Book a consultation, ₹590</a></div>
 <div class="nw-list"><?php nirog_faqs(['consultation', 'safety', 'remission'], true); ?><p class="nw-row"><a href="<?php echo esc_url(home_url('/faqs/')); ?>">See all questions</a></p></div>
 </div>
 </section>
+<div class="ph-only nw-sticky is-away" data-bar><div class="nw-sticky__in"><div class="nw-sticky__text"><strong class="ph-bar-price">₹590</strong>30 minutes with Gautam</div><a href="#consultation-form" class="nw-btn">Book</a></div></div>
 </main>
 <?php get_footer(); ?>

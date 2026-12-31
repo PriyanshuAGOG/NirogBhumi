@@ -1,7 +1,7 @@
 <?php
 /** Careers. */
 get_header(); ?>
-<main class="nw">
+<main class="nw nw-p-careers">
 <section class="nw-sec"><div class="nw-wrap nw-split">
 <div class="nw-stack" style="gap: 24px"><h1 class="nw-h1">Help people live well, naturally.</h1><p class="nw-lead">We have no open roles today. Send us your résumé, and we will keep it for when one opens.</p><p class="nw-text">We are a small team in Jaipur, working online.</p></div>
 <div style="background: #eee8dc; padding: clamp(24px, 3.4vw, 44px); border-radius: 2px">

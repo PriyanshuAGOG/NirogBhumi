@@ -1,8 +1,8 @@
 <?php
 /** Our philosophy. */
 get_header(); ?>
-<main class="nw">
-<section style="background: #f4d272; padding: clamp(48px, 5vw, 72px) clamp(24px, 5vw, 64px) 0">
+<main class="nw nw-p-phil">
+<section class="ph-kiss" style="background: #f4d272; padding: clamp(48px, 5vw, 72px) clamp(24px, 5vw, 64px) 0">
 <div class="nw-wrap">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 56px"><h1 class="nw-h1" style="flex: 1 1 560px; max-width: 13em">Our philosophy of health? One big KISS.</h1><div style="flex: 0 1 auto"><p style="margin: 0 0 4px; font-size: 21px; line-height: 32px">No, mango. Not that kind.</p><p class="nw-p" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.25"><span style="color: #a8391f">K</span>eep <span style="color: #a8391f">I</span>t <span style="color: #a8391f">S</span>imple, <span style="color: #a8391f">S</span>illy.</p></div></div>
 <img src="<?php echo nb_img('kiss-parade.webp'); ?>" width="2160" height="720" alt="A cheerful parade: the sun in red shoes, a startled man hiding behind his yoga mat, a mango blowing him kisses, a woman with a potted plant, a man in a red turban and a tortoise" class="nw-img" style="margin-top: clamp(8px, 2vw, 24px)" fetchpriority="high" decoding="async">
@@ -33,7 +33,7 @@ get_header(); ?>
 </div>
 </section>
 <section class="nw-sec nw-sec--mid">
-<div class="nw-wrap nw-split nw-split--middle">
+<div class="nw-wrap nw-split nw-split--middle ph-flip">
 <div><img src="<?php echo nb_img('mango-packet.webp'); ?>" width="1350" height="750" alt="A worried mango looks at a pink packet labelled mango flavour, 0% mango. The packet looks away." class="nw-img" loading="lazy" decoding="async"><p class="nw-caption">“Have we met?”</p></div>
 <div class="nw-stack"><h2 class="nw-h2">Eat food that nature would recognise.</h2><p class="nw-lead">The closer your food is to the way it grew, the better. Food that comes with a long list of ingredients can be a guest - a once in a month visitor. It should not be family.</p></div>
 </div>
@@ -47,12 +47,12 @@ get_header(); ?>
 <section style="background: #f8f6ef; padding: clamp(56px, 6vw, 76px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 32px 56px">
 <div style="flex: 3 1 min(100%, 520px); min-width: 0"><img src="<?php echo nb_img('lonely-chair.webp'); ?>" width="1800" height="855" alt="A sad office chair reaches out as people leave it behind: one walks, one dances, one carries a basket of vegetables and a grandmother climbs the stairs." class="nw-img" loading="lazy" decoding="async"><p class="nw-caption">The chair will miss you. Go anyway.</p></div>
-<div style="flex: 2 1 min(100%, 320px); min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2 class="nw-h2">Move. Move. Just move.</h2><p class="nw-p" style="font-size: 20px; line-height: 32px">You do not need a gym, heavy dumbbells or a marathon. Walk to the market. Take the stairs. Carry the vegetables home. Dance in the kitchen.</p><p class="nw-p" style="font-size: 20px; line-height: 32px">Whatever you do, do not sit all day.</p><p class="nw-small">If you have pain, a heart condition or trouble with balance, ask your doctor what is safe for you.</p></div>
+<div style="flex: 2 1 min(100%, 320px); min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2 class="nw-h2">Move. Move. Just move.</h2><p class="nw-p ph-lead" style="font-size: 20px; line-height: 32px">You do not need a gym, heavy dumbbells or a marathon. Walk to the market. Take the stairs. Carry the vegetables home. Dance in the kitchen.</p><p class="nw-p ph-lead" style="font-size: 20px; line-height: 32px">Whatever you do, do not sit all day.</p><p class="nw-small">If you have pain, a heart condition or trouble with balance, ask your doctor what is safe for you.</p></div>
 </div>
 </section>
 <section style="background: #dfe0f0; padding: clamp(56px, 6vw, 76px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px 56px">
-<div style="flex: 2 1 min(100%, 320px); min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2 class="nw-h2">Good sleep needs no gadget.</h2><p class="nw-p" style="font-size: 20px; line-height: 32px">Move through the day, and you will be ready for bed at night. Eat an early, light dinner. Put the phone away and switch off the TV one hour before bed.</p><p class="nw-p" style="font-size: 20px; line-height: 32px">Then sleep, and wake up with the sun.</p><p class="nw-small">If you take insulin or other diabetes medicine, ask your doctor before changing your dinner. See them too if you snore loudly or sleep badly for weeks.</p></div>
+<div style="flex: 2 1 min(100%, 320px); min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2 class="nw-h2">Good sleep needs no gadget.</h2><p class="nw-p ph-lead" style="font-size: 20px; line-height: 32px">Move through the day, and you will be ready for bed at night. Eat an early, light dinner. Put the phone away and switch off the TV one hour before bed.</p><p class="nw-p ph-lead" style="font-size: 20px; line-height: 32px">Then sleep, and wake up with the sun.</p><p class="nw-small">If you take insulin or other diabetes medicine, ask your doctor before changing your dinner. See them too if you snore loudly or sleep badly for weeks.</p></div>
 <div style="flex: 3 1 min(100%, 520px); min-width: 0"><img src="<?php echo nb_img('gadgets-asleep.webp'); ?>" width="1800" height="840" alt="A man sleeps soundly under a moonlit window. In the next room, a phone, a television and a smart watch sleep in a bed of their own." class="nw-img" loading="lazy" decoding="async"><p class="nw-caption">The gadgets have their own room.</p></div>
 </div>
 </section>

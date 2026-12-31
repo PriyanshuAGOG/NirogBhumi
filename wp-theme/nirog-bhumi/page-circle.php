@@ -12,15 +12,15 @@ if (!$accepts) {
   status_header($circle ? 200 : 404);
 }
 get_header(); ?>
-<main class="nw">
+<main class="nw nw-p-circle">
 <?php if (!$accepts) : ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-stack" style="min-height: 380px; justify-content: center"><h1 class="nw-h1"><?php echo esc_html($circle ? $name . '’s Circle is complete.' : 'We could not find this Circle.'); ?></h1><p class="nw-lead"><?php echo $circle ? 'You can still join WoW by yourself, or begin a Circle of your own.' : 'Please check the link with the person who sent it. You can also join WoW by yourself.'; ?></p><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div></section>
 <?php else : ?>
 <section class="nw-sec nw-sec--soft" style="padding-top: clamp(40px, 5vw, 64px)">
 <div class="nw-wrap nw-split nw-split--middle">
 <div class="nw-stack" style="gap: 22px">
-<img src="<?php echo nb_img('wow-logo.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo" style="margin-left: -8px">
-<h1 class="nw-h1" style="font-size: clamp(40px, 4.6vw, 58px)"><?php echo esc_html($name); ?> has saved you a place in a WoW Circle.</h1>
+<img src="<?php echo nb_img('wow-logo.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo ph-logo" style="margin-left: -8px">
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.6vw, 58px)"><?php echo esc_html($name); ?> has saved you a place in a WoW Circle.</h1>
 <p class="nw-lead">Eight weeks online to make friends with food again. No forbidden foods, no calorie counting, and good company.<?php echo $start && $start > time() ? ' We begin on ' . esc_html(nirog_wow_date($start)) . '.' : ''; ?></p>
 <div class="nw-list nw-full">
 <?php
