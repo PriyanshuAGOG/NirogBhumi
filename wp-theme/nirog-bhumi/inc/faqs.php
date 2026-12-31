@@ -61,8 +61,6 @@ function nirog_faq_list() {
         'ready' => ['What should I keep ready before the consultation?', ['Please keep recent HbA1c, fasting sugar, post-meal sugar readings, current medicines, weight history, food routine, sleep pattern, activity level, stress levels and any relevant medical reports ready.', 'You will see a short form on our website right after you pay for the consultation, which will ask for all the information required.']],
         'reschedule' => ['Can I cancel or reschedule the consultation?', ['Yes, you can cancel or reschedule at least 24 hours before your session.']],
         'consultation-3' => ['Which Nirog Bhumi program should I start with?', ['If you are unsure, start with a consultation. Based on your current condition, goals, readiness and lifestyle patterns, the team can guide you toward the most suitable next step.']],
-        'six-month' => ['What is the 6-Month Diabetes Reversal Program?', ['It is an integrated lifestyle program combining food regulation, yoga, naturopathy, Ayurveda, acupressure, meditation, sleep correction, habit tracking and community support. It is designed to work on the underlying conditions that contribute to Type 2 diabetes.']],
-        'yoga-diabetes' => ['What is Yoga for Diabetes?', ['Yoga for Diabetes is a structured yoga program using asanas, pranayama, meditation and relaxation practices to support diabetes reversal through movement, breath, stress reduction and core strength.']],
       ],
     ],
     'lifestyle' => [
@@ -78,7 +76,7 @@ function nirog_faq_list() {
       'title' => 'Results, Tracking & Commitment',
       'questions' => [
         'results-1' => ['How soon can I see results?', ['Some people may notice early changes in energy, digestion, sleep, cravings or glucose readings within days or weeks. Deeper metabolic change takes time. The goal is sustainable improvement, not a temporary drop in sugar.']],
-        'progress' => ['How will progress be tracked?', ['Progress may be tracked through blood sugar readings, HbA1c, weight, waist, habits, food discipline, sleep, movement, stress, digestion and energy. The 6-month program also tracks habit adherence.']],
+        'progress' => ['How will progress be tracked?', ['Progress may be tracked through blood sugar readings, HbA1c, weight, waist, habits, food discipline, sleep, movement, stress, digestion and energy.']],
         'results-3' => ['What if I cannot follow everything perfectly?', ['You do not need to be perfect. You need to be consistent. The program focuses on small daily changes repeated long enough to become part of your life.']],
         'results-4' => ['Will I be judged if I fail?', ['No. Nirog Bhumi is built around support, not shame. Community groups are designed to create encouragement, accountability and shared progress.']],
       ],
@@ -91,12 +89,6 @@ function nirog_faq_list() {
       ],
     ],
   ];
-  // The six-month and yoga programmes are put away for now, so their questions
-  // wait too. Showing programmes again in WoW > Settings brings them back.
-  if (nirog_site_hides('programmes')) {
-    unset($list['consultation']['questions']['six-month'], $list['consultation']['questions']['yoga-diabetes']);
-    $list['results']['questions']['progress'][1] = [str_replace(' The 6-month program also tracks habit adherence.', '', $list['results']['questions']['progress'][1][0])];
-  }
   return $list;
 }
 
