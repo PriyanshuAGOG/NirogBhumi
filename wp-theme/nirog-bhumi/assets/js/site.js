@@ -112,6 +112,7 @@
       } else {
         player = document.createElement('video');
         player.src = url; player.controls = true; player.autoplay = true; player.playsInline = true;
+        player.poster = $('img', video).currentSrc;
       }
       player.title = 'What WoW is';
       frame.appendChild(player);

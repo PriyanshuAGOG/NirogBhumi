@@ -63,6 +63,15 @@ function nirog_wow_setting($key) {
   return $settings[$key] ?? '';
 }
 
+/** The video on the WoW page: a link from Settings, or the one that comes with the theme. */
+function nirog_wow_video_url() {
+  $url = nirog_wow_setting('video_url');
+  if (!$url && is_file(get_template_directory() . '/assets/video/wow.mp4')) {
+    $url = get_template_directory_uri() . '/assets/video/wow.mp4';
+  }
+  return $url;
+}
+
 function nirog_wow_sanitize_settings($input) {
   $input = is_array($input) ? $input : [];
   $clean = nirog_wow_defaults();

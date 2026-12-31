@@ -6,10 +6,11 @@ get_header(); ?>
 <section class="ph-wowhero" style="background: #eee8dc; padding: clamp(28px, 3.4vw, 44px) clamp(24px, 5vw, 64px) clamp(44px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
 <div style="flex: 999 1 560px; min-width: 0">
-<?php if (nirog_wow_setting('video_url')) : ?>
-<button type="button" class="nw-video" data-wow-video="<?php echo esc_url(nirog_wow_setting('video_url')); ?>" aria-label="Play the WoW video"><img src="<?php echo nb_img('wow-video-cover.jpg'); ?>" width="1600" height="1000" alt="Gautam smiling, beside the WoW logo" fetchpriority="high" decoding="async"><span class="nw-video__label"><svg aria-hidden="true" width="24" height="26" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg>Watch: what WoW is</span></button>
+<?php $cover = '<img src="' . nb_img('wow-video-cover-2.jpg') . '" srcset="' . nb_img('wow-video-cover-2-800.jpg') . ' 800w, ' . nb_img('wow-video-cover-2.jpg') . ' 1600w" sizes="(max-width: 767px) 100vw, 760px" width="1600" height="900" alt="WoW. Let us make friends with food again. Gautam smiles beside a plate of vegetables, paneer and roti." fetchpriority="high" decoding="async"'; ?>
+<?php if (nirog_wow_video_url()) : ?>
+<button type="button" class="nw-video" data-wow-video="<?php echo esc_url(nirog_wow_video_url()); ?>" aria-label="Play the WoW video, two minutes"><?php echo $cover; // phpcs:ignore WordPress.Security.EscapeOutput ?>><span class="nw-video__label"><svg aria-hidden="true" width="24" height="26" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg>Watch: what WoW is</span></button>
 <?php else : ?>
-<img src="<?php echo nb_img('wow-video-cover.jpg'); ?>" width="1600" height="1000" alt="Gautam smiling, beside the WoW logo" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 2px" fetchpriority="high" decoding="async">
+<?php echo $cover; // phpcs:ignore WordPress.Security.EscapeOutput ?> style="display: block; width: 100%; height: auto; border-radius: 2px">
 <?php endif; ?>
 </div>
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 26px">

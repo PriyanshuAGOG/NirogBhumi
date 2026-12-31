@@ -1,6 +1,6 @@
 # Nirog Bhumi WordPress Setup Guide
 
-> **Theme 1.2.1 (new website and WoW):** start with [`WOW-GUIDE.md`](WOW-GUIDE.md). The header and footer links are now part of the theme, so section 5 (menu) is no longer needed. The store and older programme pages are hidden for now. The consultation sections below still apply.
+> **Theme 1.3.0 (new website and WoW):** start with [`WOW-GUIDE.md`](WOW-GUIDE.md). The header and footer links are now part of the theme, so section 5 (menu) is no longer needed. The store and older programme pages are hidden for now. The consultation sections below still apply.
 
 This package contains the Nirog Bhumi WordPress theme and the consultation workflow needed for:
 
@@ -41,7 +41,7 @@ Create these pages in `Pages > Add New`. The title can be readable, but the slug
 |---|---|
 | Home | `home` |
 | About | `about` |
-| Approach | `approach` |
+| Our philosophy | `our-philosophy` (the old `approach` address opens this page) |
 | Mission | `mission` |
 | Founder's Story | `founder-story` |
 | Brand Kit | `branding` |

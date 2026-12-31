@@ -294,7 +294,7 @@ function nirog_wow_admin_missing() {
   if (!nirog_wow_programmes()) {
     $missing[] = 'No programme in Courses is linked to the product "WoW programme", so lessons are not opened automatically.';
   }
-  if (!$settings['video_url']) {
+  if (!nirog_wow_video_url()) {
     $missing[] = 'There is no WoW video link, so the WoW page shows Gautam’s photo without a play button.';
   }
   return $missing;
@@ -548,7 +548,7 @@ function nirog_wow_admin_settings_tab() {
       'auto_refund' => ['Send refunds by itself, without approval', 'check', 'We suggest leaving this off until a few refunds have gone well.'],
     ],
     'On the website' => [
-      'video_url' => ['WoW video link', 'url', 'YouTube, Vimeo or an mp4 file.'],
+      'video_url' => ['WoW video link', 'url', 'Leave empty to show the video that comes with the theme. To use another one, paste a YouTube, Vimeo or mp4 link.'],
       'taster_at' => ['Free session with Gautam', 'datetime-local', 'India time. The band hides itself afterwards. Empty it to hide the band.'],
       'taster_link' => ['Sign-up link for the free session', 'url', 'If this is empty, the button opens WhatsApp.'],
       'qualifications' => ['Gautam’s qualifications', 'textarea', 'Shown on the Founder’s story page once you add them.'],

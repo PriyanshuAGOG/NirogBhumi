@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.2.1';
+const NIROG_SITE_VERSION = '1.3.0';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -29,7 +29,7 @@ function nb_img_size($file) {
 
 /** Pages drawn in the new design, which use none of the older styles. */
 function nirog_site_is_new_page() {
-  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'our-philosophy', 'approach', 'founder-story', 'education', 'faqs', 'cancellation-refund-policy', 'careers']);
+  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'our-philosophy', 'founder-story', 'education', 'faqs', 'cancellation-refund-policy', 'careers']);
 }
 
 function nirog_site_assets() {
@@ -76,7 +76,7 @@ function nirog_site_set_up_pages() {
   $wanted = [
     'wow' => 'WoW programme', 'wow/join' => 'Join WoW', 'wow/circle' => 'WoW Circle', 'wow/my-place' => 'My WoW page',
     'our-philosophy' => 'Our philosophy', 'consultation' => 'Consultation', 'founder-story' => 'Founder’s story',
-    'education' => 'Learn', 'faqs' => 'Questions', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers', 'approach' => 'Our approach',
+    'education' => 'Learn', 'faqs' => 'Questions', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
   ];
   foreach ($wanted as $path => $title) {
     if (get_page_by_path($path)) {
@@ -119,7 +119,7 @@ function nirog_site_hides($what) {
 
 /** Where each page that is put away sends its visitors for now. */
 function nirog_site_redirects() {
-  $to = ['about' => '/founder-story/', 'mission' => '/our-philosophy/'];
+  $to = ['about' => '/founder-story/', 'mission' => '/our-philosophy/', 'approach' => '/our-philosophy/'];
   if (nirog_site_hides('store')) {
     $to += ['store' => '/', 'shop' => '/', 'return-policy' => '/cancellation-refund-policy/'];
   }
@@ -165,7 +165,7 @@ function nirog_site_redirect() {
     $path = trim((string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '', PHP_URL_PATH), '/');
     $home = trim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
     $path = $home && 0 === strpos($path, $home . '/') ? substr($path, strlen($home) + 1) : $path;
-    $friendly = ['learn' => '/education/', 'join' => '/wow/join/', 'philosophy' => '/our-philosophy/', 'refunds' => '/cancellation-refund-policy/', 'expedition' => '/'];
+    $friendly = ['learn' => '/education/', 'join' => '/wow/join/', 'philosophy' => '/our-philosophy/', 'approach' => '/our-philosophy/', 'our-approach' => '/our-philosophy/', 'refunds' => '/cancellation-refund-policy/', 'expedition' => '/'];
     if (isset($friendly[$path])) {
       wp_safe_redirect(home_url($friendly[$path]), 'expedition' === $path ? 302 : 301);
       exit;
@@ -186,7 +186,7 @@ add_filter('wp_robots', 'nirog_site_robots');
 
 /** The same for Rank Math, which prints its own robots tag. */
 add_filter('rank_math/frontend/robots', function ($robots) {
-  if (is_page(['circle', 'my-place', 'approach', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback'])) {
+  if (is_page(['circle', 'my-place', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback'])) {
     return ['index' => 'noindex', 'follow' => 'nofollow'];
   }
   return $robots;
@@ -201,7 +201,7 @@ add_filter('rank_math/sitemap/entry', function ($entry, $type, $object) {
   if ('product' === $kind) {
     return nirog_site_hides('store') ? false : $entry;
   }
-  $private = ['circle', 'my-place', 'approach', 'cart', 'checkout', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback', 'consultation-intake'];
+  $private = ['circle', 'my-place', 'cart', 'checkout', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback', 'consultation-intake'];
   return 'page' === $kind && (isset(nirog_site_redirects()[$slug]) || in_array($slug, $private, true) || in_array($slug, nirog_bhumi_hidden_pages(), true)) ? false : $entry;
 }, 10, 3);
 
