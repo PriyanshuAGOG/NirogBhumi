@@ -1,6 +1,6 @@
 # Nirog Bhumi new website: launch steps and WoW guide
 
-Theme version 1.2.0. File to upload: `nirog-bhumi-theme-upload.zip` (about 27 MB; 20 MB of that is the booklet PDF already used on the site).
+Theme version 1.2.1. File to upload: `nirog-bhumi-theme-upload.zip` (about 27 MB; 20 MB of that is the booklet PDF already used on the site).
 
 ## 1. Put it live
 
