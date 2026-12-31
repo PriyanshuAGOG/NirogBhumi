@@ -173,10 +173,13 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .nw .ph-article>span:first-child{font-size:21px!important;line-height:28px!important}
 .nw .ph-article>span+span{margin-top:4px;font-size:16px;line-height:24px}
 .nw .nw-li{padding:9px 0;line-height:25px}
-.nw>.ph-kiss{padding:32px var(--gutter) 0!important}
-.nw .ph-kiss .nw-wrap>div{gap:14px!important}
-.nw .ph-kiss .nw-h1{flex:1 1 100%!important}
-.nw .ph-kiss .nw-img{width:calc(100% + 24px);max-width:none;margin:10px -12px 0!important}
+.nw>.ph-kiss{padding:28px var(--gutter) 20px!important}
+.nw .ph-kiss .nw-wrap{gap:12px!important}
+.nw .ph-kiss__text{flex:1 1 100%!important;gap:12px!important}
+.nw .ph-kiss .nw-h1{font-size:38px!important;line-height:1.1!important}
+.nw .ph-kiss__text p{font-size:18px!important;line-height:28px!important}
+.nw .ph-kiss__text p:last-child{font-size:28px!important;line-height:36px!important}
+.nw .ph-kiss__art{flex:1 1 100%!important}
 .nw .ph-flip>.nw-stack{order:-1}
 .nw .nw-day__sky{height:300px}
 .nw .nw-day [aria-live]{margin-top:16px!important;min-height:92px!important}

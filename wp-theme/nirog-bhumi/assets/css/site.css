@@ -32,7 +32,7 @@
 .nw-link{display:inline-block;font-weight:500;padding:8px 0}
 
 .nw-sec{padding:clamp(60px,7vw,92px) var(--gutter)}
-.nw-sec--mid{padding:clamp(56px,6vw,76px) var(--gutter)}
+.nw-sec--mid{padding:clamp(54px,5.4vw,68px) var(--gutter)}
 .nw-sec--short{padding:clamp(52px,5vw,66px) var(--gutter)}
 .nw-sec--tight-top{padding:0 var(--gutter) clamp(60px,7vw,92px)}
 .nw-sec--soft{background:var(--soft)}
