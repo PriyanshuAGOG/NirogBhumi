@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.4.6';
+const NIROG_SITE_VERSION = '1.4.7';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -27,7 +27,7 @@ function nb_img_size($file) {
   return $sizes[$file];
 }
 
-/** The newest articles, for the short list on the homepage. */
+/** The newest articles, for the cards on the homepage. */
 function nirog_site_articles($count) {
   $say = [
     'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health' => 'Caring for yourself without the harsh inner voice.',
@@ -40,7 +40,10 @@ function nirog_site_articles($count) {
   foreach (get_posts(['post_type' => 'nb_education_post', 'post_status' => 'publish', 'numberposts' => $count + 5]) as $post) {
     $title = get_the_title($post);
     if (!isset($articles[$title]) && count($articles) < $count) {
-      $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
+      $topics = wp_get_post_terms($post->ID, 'nb_education_topic', ['fields' => 'names']);
+      $topic = !is_wp_error($topics) && $topics ? html_entity_decode($topics[0], ENT_QUOTES, 'UTF-8') : '';
+      $topic = 'Miscellaneous' === $topic ? 'Good health' : $topic;
+      $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => $topic, 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
     }
   }
   return array_values($articles);

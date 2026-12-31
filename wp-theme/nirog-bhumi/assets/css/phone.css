@@ -270,3 +270,7 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .nw-header__logo{padding:10px 0}
 .nw .nw-faq-all .nw-btn{display:block}
 .nw .ph-cover>span{left:10px!important;bottom:10px!important;width:48px!important;height:48px!important}
+.nw .nw-cards__nav{display:none}
+.nw .nw-cards__row{gap:12px;margin-top:22px}
+.nw-cards__row li{flex-basis:min(78vw,310px)}
+.nw .nw-card{min-height:250px;padding:20px 18px}

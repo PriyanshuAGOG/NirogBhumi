@@ -40,6 +40,37 @@
     $$('[data-bar-show],[data-bar-hide],.nw-footer').forEach(function (el) { watch.observe(el); });
   }
 
+  // Article cards: arrows, swiping, and a slow slide that stops at the first touch.
+  $$('[data-cards]').forEach(function (cards) {
+    var row = $('[data-cards-row]', cards), back = $('[data-cards-back]', cards), next = $('[data-cards-next]', cards);
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, timer = 0, held = false;
+    var atEnd = function () { return row.scrollLeft >= row.scrollWidth - row.clientWidth - 4; };
+    var paint = function () {
+      back.parentNode.hidden = row.scrollWidth <= row.clientWidth + 4;
+      back.disabled = row.scrollLeft < 4;
+      next.disabled = atEnd();
+    };
+    var move = function (way) {
+      var step = row.children[1].offsetLeft - row.children[0].offsetLeft;
+      row.scrollBy({ left: way * step, behavior: calm ? 'auto' : 'smooth' });
+    };
+    var hold = function () { held = true; clearInterval(timer); };
+    back.addEventListener('click', function () { move(-1); });
+    next.addEventListener('click', function () { move(1); });
+    row.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    ['pointerdown', 'pointerenter', 'touchstart', 'wheel', 'focusin'].forEach(function (name) { cards.addEventListener(name, hold, { passive: true }); });
+    if (!calm && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        clearInterval(timer);
+        if (entries[entries.length - 1].isIntersecting && !held) {
+          timer = setInterval(function () { if (atEnd()) { hold(); } else { move(1); } }, 3500);
+        }
+      }, { threshold: 0.6 }).observe(row);
+    }
+    paint();
+  });
+
   // Join: keep every price on the page in step with the choices.
   var join = $('[data-join]');
   if (join) {

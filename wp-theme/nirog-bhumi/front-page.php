@@ -50,16 +50,16 @@ get_header(); ?>
 <details class="nw-faq"><summary class="nw-faq__q">What if WoW is not for me?</summary><p class="nw-faq__a">Tell us within seven days of the beginning of the programme and we return your full fee.</p></details><?php nirog_faqs_all_link(); ?></div>
 </div>
 </section>
-<?php $nb_articles = nirog_site_articles(3); if ($nb_articles) : ?>
-<section class="nw-sec nw-sec--soft">
-<div class="nw-wrap nw-split">
-<div class="nw-stack ph-split-head"><h2 class="nw-h2">Learn more</h2><p class="nw-lead">Short reading on food, sleep and movement, in plain words.</p></div>
-<div class="nw-list">
+<?php $nb_articles = nirog_site_articles(8); if ($nb_articles) : ?>
+<section class="nw-sec nw-sec--soft nw-cards" data-cards aria-labelledby="nw-learn-more">
+<div class="nw-wrap">
+<div class="nw-cards__head"><div class="nw-stack" style="gap: 14px"><h2 class="nw-h2" id="nw-learn-more">Learn more</h2><p class="nw-lead">Short reading on food, sleep and movement, in plain words.</p></div><div class="nw-cards__nav" hidden><button type="button" data-cards-back aria-label="Earlier articles"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 11H4M10 5l-6 6 6 6"/></svg></button><button type="button" data-cards-next aria-label="More articles"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button></div></div>
+<ul class="nw-cards__row" data-cards-row>
 <?php foreach ($nb_articles as $nb_article) : ?>
-<a class="nw-article" href="<?php echo esc_url($nb_article['url']); ?>"><span class="nw-h3"><?php echo esc_html($nb_article['title']); ?></span><span class="nw-article__say"><?php echo esc_html($nb_article['say']); ?></span></a>
+<li><a class="nw-card" href="<?php echo esc_url($nb_article['url']); ?>"><span class="nw-card__topic"><?php echo esc_html($nb_article['topic']); ?></span><span class="nw-h3"><?php echo esc_html($nb_article['title']); ?></span><span class="nw-card__say"><?php echo esc_html($nb_article['say']); ?></span><span class="nw-card__go">Read article</span></a></li>
 <?php endforeach; ?>
-<p class="nw-faq-all"><a class="nw-btn nw-btn--ghost" href="<?php echo esc_url(home_url('/education/')); ?>">Read all articles</a></p>
-</div>
+<li><a class="nw-card nw-card--all" href="<?php echo esc_url(home_url('/education/')); ?>"><span class="nw-h3">There is more to read</span><span class="nw-card__say">Every article, with good reading from other places too.</span><span class="nw-card__go">Read all articles</span></a></li>
+</ul>
 </div>
 </section>
 <?php endif; ?>

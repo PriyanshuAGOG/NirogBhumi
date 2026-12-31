@@ -131,12 +131,28 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 @media (max-width:480px){.nw-video__label{left:12px;bottom:12px;padding:10px 16px 10px 12px;font-size:17px}.nw-sticky .nw-btn{padding:12px 20px!important}}
 .nw [hidden]{display:none!important}
 
-/* "Read all" under a list, and the short list of articles on the homepage */
+/* "Read all" under a list */
 .nw .nw-faq-all{margin:0;padding-top:28px}
-.nw .nw-article{display:block;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.nw-article .nw-h3{display:block}
-.nw-article__say{display:block;margin-top:6px;color:var(--muted)}
-.nw-article:hover .nw-h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 
 /* Two columns that change sides on wide screens. Once stacked, the order stays as written. */
 @media (min-width:1040px){.nw-flip>:first-child{order:2}}
+
+/* Article cards on the homepage: one row that slides to the left */
+.nw-cards{overflow:hidden}
+.nw-cards__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.nw-cards__nav{display:flex;gap:10px}
+.nw-cards__nav[hidden]{display:none}
+.nw-cards__nav button{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
+.nw-cards__nav button:hover:not(:disabled){background:var(--dark);color:var(--paper)}
+.nw-cards__nav button:disabled{opacity:.35;cursor:default}
+.nw .nw-cards__row{display:flex;gap:20px;--edge:max(var(--gutter),calc((100vw - 1152px)/2));margin:36px calc(-1*var(--edge)) 0 calc(-1*var(--gutter));padding:0 var(--edge) 4px var(--gutter);list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gutter);scrollbar-width:none}
+.nw-cards__row::-webkit-scrollbar{display:none}
+.nw-cards__row li{flex:0 0 340px;margin:0;scroll-snap-align:start;display:flex}
+.nw .nw-card{flex:1;display:flex;flex-direction:column;gap:12px;min-height:290px;box-sizing:border-box;padding:26px 26px 24px;background:var(--paper);border:1px solid var(--line);border-radius:2px;color:var(--ink);text-decoration:none;transition:border-color .2s}
+.nw .nw-card:hover{border-color:var(--ink)}
+.nw .nw-card:focus-visible{outline-offset:-4px}
+.nw-card__topic{color:var(--muted);font-size:16px;line-height:24px}
+.nw-card__say{color:var(--muted);font-size:17px;line-height:27px}
+.nw-card__go{margin-top:auto;padding-top:14px;font-weight:500;text-decoration:underline;text-underline-offset:5px}
+.nw .nw-card--all{justify-content:flex-end;background:transparent;border-color:#bdb39d}
+.nw-card--all .nw-card__go{margin-top:0}
