@@ -165,7 +165,7 @@ get_header(); ?>
   delete_transient('nirog_wow_told_' . $id);
   $invites = nirog_wow_invites($circle); ?>
 <section class="nw-sec nw-sec--short" id="invite" style="border-bottom: 1px solid #d8d0c0"><div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Invite people to your Circle</h2><p class="nw-text">Write their name and email, and we will send them a kind invitation from you. We write once, and you can send one reminder. We do not use their email for anything else.</p><p class="nw-text">Anyone in your Circle can invite others too.</p></div>
+<div class="nw-stack"><h2 class="nw-h2">Invite people to your Circle</h2><p class="nw-text">Write their name and email, and we will send them a kind invitation from you. We write once, and you can send one reminder. We do not use their email for anything else.</p><p class="nw-text">Prefer WhatsApp? <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share your link there</a>. Anyone in your Circle can invite others too.</p></div>
 <div class="nw-stack">
 <?php if ($told) : ?><p class="nw-alert<?php echo 'good' === $told[0] ? ' nw-alert--good' : ''; ?>" role="status"><?php echo esc_html($told[1]); ?></p><?php endif; ?>
 <form method="post" class="nw-form nw-full" data-once><?php $form('invite'); ?>
