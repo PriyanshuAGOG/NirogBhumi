@@ -149,7 +149,7 @@ get_header(); ?>
 <?php elseif ('active' === $status && nirog_wow_can_start_circle($id)) :
   $base = (int) nirog_wow_get($id, 'base'); $each3 = nirog_wow_each($base, 3); $each5 = nirog_wow_each($base, 5); ?>
 <h2 class="nw-h3">Would you like company?</h2>
-<p class="nw-text">New habits are easier together. Invite family or friends. From three people, everyone gets the Circle price, and we return your difference after the first week.</p>
+<p class="nw-text">Habits are easier to change as a group. Invite family or friends. From three people, everyone gets the reduced Circle price, and we return your difference after the first week.</p>
 <form method="post" class="nw-form nw-full"><?php $form('start_circle'); ?>
 <div><label for="c-people" class="nw-label">How many of you, counting yourself?</label><input id="c-people" name="people" type="number" inputmode="numeric" min="2" max="<?php echo (int) nirog_wow_setting('circle_max'); ?>" value="3" class="nw-input"></div>
 <p class="nw-text">Your friends pay <?php echo esc_html(nirog_wow_rupees($each3)); ?> each when you are three or four, and <?php echo esc_html(nirog_wow_rupees($each5)); ?> each when you are five or more.</p>
