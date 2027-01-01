@@ -166,8 +166,7 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 .nw-card__topic{color:var(--muted);font-size:16px;line-height:24px}
 .nw-card__say{color:var(--muted);font-size:17px;line-height:27px}
 .nw-card__go{margin-top:auto;padding-top:14px;font-weight:500;text-decoration:underline;text-underline-offset:5px}
-.nw .nw-card--all{justify-content:flex-end;background:transparent;border-color:#bdb39d}
-.nw-card--all .nw-card__go{margin-top:0}
+.nw .nw-card--all{background:transparent;border-color:#bdb39d}
 
 /* Circles of any size: the counter, the price steps, and invitations */
 .nw-count{display:grid;gap:14px;padding:20px 0 4px}

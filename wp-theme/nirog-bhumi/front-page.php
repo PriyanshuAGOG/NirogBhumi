@@ -42,7 +42,7 @@ get_header(); ?>
 <?php foreach ($nb_articles as $nb_article) : ?>
 <li><a class="nw-card" href="<?php echo esc_url($nb_article['url']); ?>"<?php echo $nb_article['away'] ? ' target="_blank" rel="noopener"' : ''; ?>><span class="nw-card__topic"><?php echo esc_html($nb_article['topic']); ?></span><span class="nw-h3"><?php echo esc_html($nb_article['title']); ?></span><span class="nw-card__say"><?php echo esc_html($nb_article['say']); ?></span><span class="nw-card__go">Read article<?php if ($nb_article['away']) : ?><span class="nw-sr"> (opens in a new tab)</span><?php endif; ?></span></a></li>
 <?php endforeach; ?>
-<li><a class="nw-card nw-card--all" href="<?php echo esc_url(home_url('/education/')); ?>"><span class="nw-h3">There is more to read</span><span class="nw-card__say">Every article, with good reading from other places too.</span><span class="nw-card__go">Read all articles</span></a></li>
+<li><a class="nw-card nw-card--all" href="<?php echo esc_url(home_url('/education/')); ?>"><span class="nw-card__topic" aria-hidden="true">&nbsp;</span><span class="nw-h3">There is more to read</span><span class="nw-card__say">Read more articles related to food, lifestyle, movement, exercise and yoga.</span><span class="nw-card__go">Read all articles</span></a></li>
 </ul>
 </div>
 </section>
