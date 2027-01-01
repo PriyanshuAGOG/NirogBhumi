@@ -3,16 +3,20 @@
 $p = nirog_wow_prices();
 get_header(); ?>
 <main class="nw nw-p-home">
-<section class="ph-hero" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); background: #eee8dc">
-<div class="ph-hero__text" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; padding: clamp(44px, 6vw, 84px) clamp(24px, 5vw, 64px)">
-<h1 class="nw-h1" style="font-size: clamp(46px, 5.8vw, 76px); text-align: start">Eat Well. Enjoy It Too.</h1>
+<section class="ph-hero nw-hero-wow">
+<div class="ph-hero__text">
+<h1 class="nw-h1">Eat Well.<br> Enjoy It Too.</h1>
 <p class="nw-lead">Learn how to eat well without any restrictive diets, with the help of yoga, meditation and journalling, in our eight-week WoW programme.</p>
 <div class="nw-actions">
 <a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a>
 </div>
 <p class="nw-note nw-note--16">WoW comes with a 7-day money-back guarantee.</p>
 </div>
-<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal smiling in a garden, arms folded" class="ph-hero__photo" style="display: block; width: 100%; height: 100%; min-height: 380px; max-height: 780px; object-fit: cover; object-position: 50% 62%" fetchpriority="high" decoding="async">
+<div class="nw-hero-art">
+<img class="nw-hero-art__mark" src="<?php echo nb_img('wow-mark.svg'); ?>" width="1558" height="466" alt="WoW" decoding="async">
+<p class="nw-hero-art__name">What we Eat, <span>Our Way<svg aria-hidden="true" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M4 11C50 3 130 2 196 8" fill="none" stroke="#f2ac33" stroke-width="5" stroke-linecap="round"/></svg></span></p>
+<img class="nw-hero-art__plate" src="<?php echo nb_img('wow-plate.webp'); ?>" width="630" height="352" alt="A plate of vegetables, paneer and roti" fetchpriority="high" decoding="async">
+</div>
 </section>
 <section class="nw-sec">
 <div class="nw-wrap nw-split">

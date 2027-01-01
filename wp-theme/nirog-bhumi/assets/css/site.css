@@ -184,3 +184,21 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 .nw-choice__price small{font-weight:400;font-size:16px;color:var(--muted)}
 .nw-invites{display:grid;gap:18px}
 .nw-invite{display:grid;grid-template-columns:1fr 1.4fr;gap:16px 20px}
+
+/* Homepage opening: the words, then WoW and what it stands for */
+.nw .nw-hero-wow{display:grid;grid-template-columns:minmax(0,540fr) minmax(0,740fr);min-height:min(780px,calc(100svh - 72px));background:var(--soft)}
+.nw-hero-wow .ph-hero__text{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;padding:clamp(44px,6vw,84px) clamp(24px,5vw,64px)}
+.nw .nw-hero-wow .nw-h1{font-size:clamp(46px,5.6vw,72px);text-align:start}
+.nw-hero-art{display:flex;flex-direction:column;align-items:center;overflow:hidden;min-width:0;background:radial-gradient(120% 90% at 50% 20%,#fdf7ea 0%,#f6e9cf 100%)}
+.nw-hero-art__mark{display:block;width:min(74%,500px,64svh);height:auto;margin-top:clamp(28px,5vh,52px)}
+.nw .nw-hero-art__name{margin:16px 12px 24px;font:400 clamp(24px,3.4vw,44px)/1.2 var(--serif);text-align:center;color:var(--ink)}
+.nw-hero-art__name span{position:relative;display:inline-block;white-space:nowrap;font-style:italic;font-size:1.44em;line-height:1.15;color:#b94a1e}
+.nw-hero-art__name svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px}
+.nw-hero-art__plate{display:block;width:min(88%,600px,84svh);height:auto;margin-top:auto;filter:drop-shadow(0 -6px 18px rgba(87,62,20,.18))}
+@media (max-width:879px){
+.nw .nw-hero-wow{grid-template-columns:minmax(0,1fr);min-height:0}
+.nw-hero-wow .nw-hero-art{order:-1}
+.nw-hero-wow .ph-hero__text{align-items:center;text-align:center}
+.nw .nw-hero-wow .nw-h1{text-align:center}
+.nw .nw-hero-art__name{font-size:clamp(28px,5vw,44px)}
+}
