@@ -12,7 +12,7 @@
 $nb_links = [
   'wow' => ['/wow/', 'WoW'],
   'about' => ['', 'About', ['our-philosophy' => ['/our-philosophy/', 'Our philosophy'], 'founder-story' => ['/founder-story/', 'Founder’s story']]],
-  'education' => ['/education/', 'Learn'],
+  'education' => ['/education/', 'Articles'],
   'coming-next' => ['/coming-next/', 'Coming next'],
   'faqs' => ['/faqs/', 'FAQs'],
 ];

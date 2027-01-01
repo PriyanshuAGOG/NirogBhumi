@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.8.1';
+const NIROG_SITE_VERSION = '1.8.2';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -127,7 +127,7 @@ function nirog_site_set_up_pages() {
   $wanted = [
     'wow' => 'WoW programme', 'wow/join' => 'Join WoW', 'wow/circle' => 'WoW Circle', 'wow/my-place' => 'My WoW page',
     'our-philosophy' => 'Our philosophy', 'consultation' => 'Consultation', 'coming-next' => 'Coming next', 'founder-story' => 'Founder’s story',
-    'education' => 'Learn', 'faqs' => 'FAQs', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
+    'education' => 'Articles', 'faqs' => 'FAQs', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
   ];
   foreach ($wanted as $path => $title) {
     if (get_page_by_path($path)) {
@@ -138,8 +138,8 @@ function nirog_site_set_up_pages() {
     wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => $title, 'post_name' => end($parts), 'post_parent' => $parent ? $parent->ID : 0, 'comment_status' => 'closed']);
   }
   $learn = get_page_by_path('education');
-  if ($learn && 'education' === strtolower($learn->post_title)) {
-    wp_update_post(['ID' => $learn->ID, 'post_title' => 'Learn']);
+  if ($learn && in_array(strtolower($learn->post_title), ['education', 'learn'], true)) {
+    wp_update_post(['ID' => $learn->ID, 'post_title' => 'Articles']);
   }
   update_option('nirog_site_version', NIROG_SITE_VERSION);
   flush_rewrite_rules(false);
