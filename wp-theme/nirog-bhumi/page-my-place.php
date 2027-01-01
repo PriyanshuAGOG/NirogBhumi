@@ -138,7 +138,6 @@ get_header(); ?>
 <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>" class="nw-btn">Share on WhatsApp</a>
 <p class="nw-p nw-full" style="box-sizing: border-box; border: 1px solid #7d877b; padding: 12px 18px; border-radius: 2px; overflow-wrap: anywhere" data-copy-text><?php echo esc_html(nirog_wow_circle_url($circle)); ?></p>
 <button type="button" class="nw-plain-button" data-copy>Copy the link</button>
-<?php if ('gathering' === nirog_wow_get($circle, 'state')) : ?><p class="nw-note">If it is smaller than planned after the first week of lessons, you can invite someone else, pay the small difference, or take a full refund. We ask only once.</p><?php endif; ?>
 <?php endif; ?>
 <?php if ($can_pay_more = nirog_wow_more_places($id)) : ?>
 <details class="nw-faq nw-full"><summary class="nw-faq__q">Pay for more places</summary><form method="post" class="nw-form" data-once style="padding-bottom: 20px"><?php $form('more'); ?>
