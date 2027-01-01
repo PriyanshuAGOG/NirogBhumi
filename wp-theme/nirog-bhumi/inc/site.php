@@ -276,7 +276,7 @@ function nirog_site_seo() {
     'founder-story' => ['Gautam Khandelwal’s story | Nirog Bhumi', 'He grew up loving food, and overeating it. How his own health led Gautam Khandelwal to begin Nirog Bhumi.'],
     'education' => ['Learn about food, sleep and movement | Nirog Bhumi', 'Short readings on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
     'faqs' => ['FAQs about WoW | Nirog Bhumi', 'Answers about the WoW programme: time, yoga, food, Circles and the 7-day money-back guarantee.'],
-    'cancellation-refund-policy' => ['Refunds, in plain words | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
+    'cancellation-refund-policy' => ['Refunds | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
     'careers' => ['Careers | Nirog Bhumi', 'Send us your résumé. We are a small team in Jaipur, working online.'],
   ];
   return is_page() ? $pages[(string) get_post_field('post_name', get_queried_object_id())] ?? null : null;
