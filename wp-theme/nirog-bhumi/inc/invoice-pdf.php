@@ -459,6 +459,13 @@ function nirog_bhumi_order_invoice_data($order_id) {
 
   $paid_date = $order->get_date_paid();
   $invoice_timestamp = $paid_date ? $paid_date->getTimestamp() : time();
+  // A buyer outside India has no Indian state, so the country is named instead.
+  if (!in_array(strtoupper($country), ['IN', 'INDIA'], true)) {
+    $countries = function_exists('WC') && WC()->countries ? WC()->countries->get_countries() : [];
+    $state_name = $countries[$country] ?? $country;
+    $state_code = '';
+  }
+
   $delivery_timestamp = nirog_bhumi_add_business_days($invoice_timestamp, 14);
 
   $address_lines = array_values(array_filter([$order->get_billing_address_1(), $order->get_billing_address_2()]));
@@ -480,7 +487,7 @@ function nirog_bhumi_order_invoice_data($order_id) {
     'address' => implode(', ', $address_lines),
     'city' => $order->get_billing_city(),
     'state' => $state_name ?: ($settings['invoice_state'] ?? 'Rajasthan'),
-    'state_code' => str_pad($state_code, 2, '0', STR_PAD_LEFT),
+    'state_code' => '' === $state_code ? '' : str_pad($state_code, 2, '0', STR_PAD_LEFT),
     'postcode' => $order->get_billing_postcode(),
     'country' => $country,
     'customer_gstin' => (string) $order->get_meta('_nb_customer_gstin'),
@@ -541,22 +548,24 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
   $ops .= nirog_bhumi_pdf_text(462, 164, 8.5, $data['business_state'] . ' (' . $data['business_state_code'] . ')', 'F1', $ink);
 
   $location_lines = [];
-  foreach (nirog_bhumi_pdf_wrap($data['address'], 49) as $line) {
+  // Wrapped wide enough for the longest address the form takes, so the state
+  // and PIN code below it are never cut off.
+  foreach (array_slice(nirog_bhumi_pdf_wrap($data['address'], 62), 0, 3) as $line) {
     if ($line !== '') $location_lines[] = $line;
   }
   $city_line = trim(trim($data['city'] . ', ' . $data['state'] . ' - ' . $data['postcode']), ', -');
-  foreach (nirog_bhumi_pdf_wrap($city_line, 49) as $line) {
+  foreach (nirog_bhumi_pdf_wrap($city_line, 62) as $line) {
     if ($line !== '') $location_lines[] = $line;
   }
-  $location_lines = array_slice($location_lines, 0, 2);
+  $location_lines = array_slice($location_lines, 0, 4);
   $bill_detail = $location_lines;
   if ($data['phone'] !== '') $bill_detail[] = 'Phone: ' . $data['phone'];
   if ($data['email'] !== '') $bill_detail[] = 'Email: ' . $data['email'];
   if ($data['customer_gstin'] !== '') $bill_detail[] = 'GSTIN: ' . $data['customer_gstin'];
 
   $bill_box_top = 194;
-  $bill_rows_top = 248;
-  $bill_step = 12;
+  $bill_rows_top = 245;
+  $bill_step = 11;
   $bill_box_height = ($bill_rows_top - $bill_box_top) + (count($bill_detail) * $bill_step) + 8;
   $ops .= nirog_bhumi_pdf_rect(38, $bill_box_top, 326, $bill_box_height, $paper);
   $ops .= nirog_bhumi_pdf_text(52, 214, 7.5, 'BILLED TO', 'F2', $muted);
@@ -567,7 +576,7 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
     $bill_top += $bill_step;
   }
   $ops .= nirog_bhumi_pdf_text(190, 214, 7.5, 'PLACE OF SUPPLY', 'F2', $muted);
-  $ops .= nirog_bhumi_pdf_text(190, 232, 9, $data['state'] . ' (' . $data['state_code'] . ')', 'F2', $ink);
+  $ops .= nirog_bhumi_pdf_text(190, 232, 9, $data['state'] . ($data['state_code'] !== '' ? ' (' . $data['state_code'] . ')' : ''), 'F2', $ink);
 
   $ops .= nirog_bhumi_pdf_text(390, 200, 8, 'Invoice No.', 'F1', $muted);
   $ops .= nirog_bhumi_pdf_text(470, 200, 9, $data['invoice_number'], 'F2', $ink);
@@ -654,7 +663,10 @@ function nirog_bhumi_render_order_invoice_pdf($data) {
     $ops .= nirog_bhumi_pdf_text(150, $delivery_top, 9, 'Within 14 working days of payment - by ' . $data['delivery_estimate'], 'F2', $ink);
   }
 
-  $footer_divider_top = max(650, $delivery_top + 22);
+  // CGST Rule 46(p): every tax invoice says whether reverse charge applies.
+  $ops .= nirog_bhumi_pdf_text(40, $delivery_top + (empty($data['service']) ? 18 : 0), 8.5, 'Tax payable on reverse charge basis: No', 'F1', $ink);
+
+  $footer_divider_top = max(650, $delivery_top + 40);
   $ops .= nirog_bhumi_pdf_line(38, $footer_divider_top, 557, $footer_divider_top, .6, '0.82 0.79 0.72');
   $declaration_top = $footer_divider_top + 24;
   $ops .= nirog_bhumi_pdf_text(40, $declaration_top, 8, 'DECLARATION', 'F2', $muted);
