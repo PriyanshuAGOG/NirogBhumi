@@ -4,19 +4,19 @@ get_header(); ?>
 <main class="nw nw-p-phil">
 <section class="ph-kiss" style="background: #f4d272; padding: clamp(36px, 4vw, 52px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px 48px">
-<div class="ph-kiss__text" style="flex: 2 1 min(100%, 340px); min-width: 0; display: flex; flex-direction: column; gap: 20px"><h1 class="nw-h1" style="font-size: clamp(44px, 5.2vw, 66px); line-height: 1.08">Good health is not rocket science.</h1><p class="nw-p" style="font-size: 21px; line-height: 34px">Stick to the basics, and you will get most of it right. We call it KISS:</p><p class="nw-p" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: clamp(28px, 2.9vw, 36px); line-height: 1.25"><span style="color: #a8391f">K</span>eep <span style="color: #a8391f">I</span>t <span style="color: #a8391f">S</span>imple, <span style="color: #a8391f">S</span>illy.</p></div>
+<div class="ph-kiss__text" style="flex: 2 1 min(100%, 340px); min-width: 0; display: flex; flex-direction: column; gap: 20px"><h1 class="nw-h1" style="font-size: clamp(44px, 5.2vw, 66px); line-height: 1.08">Good health is not rocket science.</h1><p class="nw-p" style="font-size: 21px; line-height: 34px">Stick to the basics, and you will get most of it right. All you have to do is KISS :)</p><p class="nw-p" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: clamp(28px, 2.9vw, 36px); line-height: 1.25"><span style="color: #a8391f">K</span>eep <span style="color: #a8391f">I</span>t <span style="color: #a8391f">S</span>imple, <span style="color: #a8391f">S</span>uperhero.</p></div>
 <div class="ph-kiss__art" style="flex: 3 1 min(100%, 520px); min-width: 0"><img src="<?php echo nb_img('kiss-dance.webp'); ?>" width="1650" height="1080" alt="A grandmother dances happily under a smiling sun, arms in the air. A rocket stands to one side, unused." class="nw-img" fetchpriority="high" decoding="async"></div>
 </div>
 </section>
 <section class="nw-sec nw-sec--mid">
 <div class="nw-wrap" style="display: flex; flex-direction: column; align-items: flex-start; gap: 40px">
 <div class="nw-wrap nw-split" style="width: 100%; align-items: end"><h2 class="nw-h2">Keeping good health is simple but not easy.</h2><div class="nw-stack" style="gap: 10px"><p class="nw-lead">Eat real food. Move. Sleep on time. Rest. You do not need a degree to understand it. Doing it every day is the hard part, and that is where we help.</p></div></div>
-<div class="nw-full"><img src="<?php echo nb_img('bed-to-mat.webp'); ?>" width="1800" height="795" alt="A man in bed looks across a mountain range at a yoga mat. The sign beside the mat says 2 steps." class="nw-img" style="aspect-ratio: 1200 / 440; object-fit: cover; object-position: bottom" loading="lazy" decoding="async"><p class="nw-caption">The longest journey in the world: from bed to yoga mat.</p></div>
+<div class="nw-full"><img src="<?php echo nb_img('bed-to-mat.webp'); ?>" width="1800" height="795" alt="A man in bed looks across a mountain range at a yoga mat. The sign beside the mat says 2 steps." class="nw-img" style="aspect-ratio: 1200 / 440; object-fit: cover; object-position: bottom" loading="lazy" decoding="async"><p class="nw-caption">The longest journey in the world: from the bed to the yoga mat.</p></div>
 </div>
 </section>
 <section class="nw-sec nw-sec--mid nw-sec--soft">
 <div class="nw-wrap" style="display: flex; flex-direction: column; align-items: flex-start; gap: 32px">
-<div class="nw-stack" style="gap: 14px"><h2 class="nw-h2">Nature has already made the timetable.</h2><p class="nw-lead">Your body has its own clock, called the circadian rhythm. It keeps time with the sun. Morning light wakes it up, and darkness tells it to rest.</p></div>
+<div class="nw-stack" style="gap: 14px"><h2 class="nw-h2">Nature has already made the timetable. Simply follow it.</h2><p class="nw-lead">Your body has its own clock, called the circadian rhythm. It keeps time with the sun. Morning light wakes it up, and darkness tells it to rest.</p></div>
 <div class="nw-full nw-day" data-day-slider>
 <div class="nw-day__sky" data-sky>
 <div class="nw-day__hill" data-hill></div>
@@ -28,7 +28,7 @@ get_header(); ?>
 <div class="nw-day__steps">
 <button type="button" data-day="9" aria-pressed="true">Sunrise</button><button type="button" data-day="38" aria-pressed="false">Midday</button><button type="button" data-day="68" aria-pressed="false">Evening</button><button type="button" data-day="92" aria-pressed="false">Night</button>
 </div>
-<div aria-live="polite" style="margin-top: 24px; min-height: 104px"><h3 class="nw-h3" style="font-size: clamp(26px, 2.8vw, 36px); line-height: 1.3" data-day-head>Wake up with the sun.</h3><p style="margin: 6px 0 0; font-size: 20px; line-height: 32px" data-day-say>It has never once pressed snooze.</p></div>
+<div aria-live="polite" style="margin-top: 24px; min-height: 104px"><h3 class="nw-h3" style="font-size: clamp(26px, 2.8vw, 36px); line-height: 1.3" data-day-head>Wake up with the sun.</h3><p style="margin: 6px 0 0; font-size: 20px; line-height: 32px" data-day-say>Step outside for a few minutes of morning light.</p></div>
 </div>
 </div>
 </section>
@@ -74,7 +74,7 @@ get_header(); ?>
 <section style="background: #f4d272; padding: clamp(54px, 5.4vw, 68px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap nw-split nw-split--middle">
 <div><img src="<?php echo nb_img('tortoise.webp'); ?>" width="630" height="390" alt="A smiling tortoise carries a rolled yoga mat on its shell" class="nw-img" style="max-width: 460px; margin: 0 auto" loading="lazy" decoding="async"></div>
-<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2" style="font-size: clamp(38px, 4.4vw, 56px)">Start small. Stay consistent. Easy does it.</h2><div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a><a href="<?php echo esc_url(home_url('/consultation/')); ?>" class="nw-btn nw-btn--ghost">Book a consultation</a></div><p class="nw-small">We work alongside your doctor. Please do not stop or change a medicine without asking them.</p></div>
+<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2" style="font-size: clamp(38px, 4.4vw, 56px)">Start small. Stay consistent. Easy does it.</h2><div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a></div><p class="nw-small">We work alongside your doctor. Please do not stop or change a medicine without asking them.</p></div>
 </div>
 </section>
 </main>

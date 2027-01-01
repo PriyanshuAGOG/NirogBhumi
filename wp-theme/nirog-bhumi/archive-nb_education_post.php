@@ -6,7 +6,7 @@ get_header();
     <div>
       <p class="eyebrow">Education Articles</p>
       <h1>All Nirog Bhumi education articles.</h1>
-      <p>Evidence-informed writing focused on diabetes reversal, metabolic health, routines and long-term behaviour change.</p>
+      <p>Evidence-informed writing focused on metabolic health, food, routines and long-term behaviour change.</p>
     </div>
   </section>
 

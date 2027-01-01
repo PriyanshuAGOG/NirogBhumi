@@ -5,7 +5,7 @@
     <h2><?php printf(esc_html__('Hello %s', 'nirog-bhumi'), esc_html(wp_get_current_user()->display_name ?: wp_get_current_user()->user_login)); ?></h2>
     <p><?php esc_html_e('From your account dashboard you can view recent orders, manage addresses and payment methods, and return to your Nirog Bhumi resources.', 'nirog-bhumi'); ?></p>
   </div>
-  <a class="pill primary" href="<?php echo esc_url(home_url('/consultation/')); ?>"><?php esc_html_e('Book Consultation', 'nirog-bhumi'); ?></a>
+  <a class="pill primary" href="<?php echo esc_url(home_url('/wow/')); ?>"><?php esc_html_e('See WoW', 'nirog-bhumi'); ?></a>
 </section>
 <section class="account-stats">
   <article><span><?php esc_html_e('Orders', 'nirog-bhumi'); ?></span><strong><?php echo esc_html(wc_get_customer_order_count(get_current_user_id())); ?></strong><p><?php esc_html_e('Completed orders linked to this account.', 'nirog-bhumi'); ?></p></article>

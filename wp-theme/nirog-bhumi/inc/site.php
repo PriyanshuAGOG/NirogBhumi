@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.5.0';
+const NIROG_SITE_VERSION = '1.6.0';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -46,12 +46,14 @@ function nirog_site_articles($count) {
       $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => $topic, 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
     }
   }
-  return array_values($articles);
+  // Articles about food and good health come before the ones about diabetes.
+  usort($articles, function ($a, $b) { return (false !== stripos($a['title'], 'diabetes')) <=> (false !== stripos($b['title'], 'diabetes')); });
+  return $articles;
 }
 
 /** Pages drawn in the new design, which use none of the older styles. */
 function nirog_site_is_new_page() {
-  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'our-philosophy', 'founder-story', 'faqs', 'cancellation-refund-policy', 'careers']);
+  return is_front_page() || is_404() || is_page(['wow', 'join', 'circle', 'my-place', 'consultation', 'coming-next', 'our-philosophy', 'founder-story', 'faqs', 'cancellation-refund-policy', 'careers']);
 }
 
 function nirog_site_assets() {
@@ -100,7 +102,7 @@ function nirog_site_set_up_pages() {
   }
   $wanted = [
     'wow' => 'WoW programme', 'wow/join' => 'Join WoW', 'wow/circle' => 'WoW Circle', 'wow/my-place' => 'My WoW page',
-    'our-philosophy' => 'Our philosophy', 'consultation' => 'Consultation', 'founder-story' => 'Founder’s story',
+    'our-philosophy' => 'Our philosophy', 'consultation' => 'Consultation', 'coming-next' => 'Coming next', 'founder-story' => 'Founder’s story',
     'education' => 'Learn', 'faqs' => 'FAQs', 'cancellation-refund-policy' => 'Refunds', 'careers' => 'Careers',
   ];
   foreach ($wanted as $path => $title) {
@@ -150,7 +152,7 @@ function nirog_site_redirects() {
   }
   if (nirog_site_hides('programmes')) {
     foreach (['programmes', '6-month-healing', '6-month-diabetes-reversal', 'yoga-programme', 'interest', 'interest-form', 'diabetes-interest-form', 'yoga-interest-form'] as $slug) {
-      $to[$slug] = '/consultation/';
+      $to[$slug] = '/coming-next/';
     }
   }
   return apply_filters('nirog_site_redirects', $to);
@@ -190,7 +192,7 @@ function nirog_site_redirect() {
     $path = trim((string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '', PHP_URL_PATH), '/');
     $home = trim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
     $path = $home && 0 === strpos($path, $home . '/') ? substr($path, strlen($home) + 1) : $path;
-    $friendly = ['learn' => '/education/', 'join' => '/wow/join/', 'philosophy' => '/our-philosophy/', 'approach' => '/our-philosophy/', 'our-approach' => '/our-philosophy/', 'refunds' => '/cancellation-refund-policy/', 'expedition' => '/'];
+    $friendly = ['upcoming' => '/coming-next/', 'upcoming-programmes' => '/coming-next/', 'learn' => '/education/', 'join' => '/wow/join/', 'philosophy' => '/our-philosophy/', 'approach' => '/our-philosophy/', 'our-approach' => '/our-philosophy/', 'refunds' => '/cancellation-refund-policy/', 'expedition' => '/'];
     if (isset($friendly[$path])) {
       wp_safe_redirect(home_url($friendly[$path]), 'expedition' === $path ? 302 : 301);
       exit;
@@ -205,13 +207,16 @@ function nirog_site_robots($robots) {
     $robots['noindex'] = true;
     $robots['nofollow'] = true;
   }
+  if (is_page('consultation')) { // Reached only from Coming next for now.
+    $robots['noindex'] = true;
+  }
   return $robots;
 }
 add_filter('wp_robots', 'nirog_site_robots');
 
 /** The same for Rank Math, which prints its own robots tag. */
 add_filter('rank_math/frontend/robots', function ($robots) {
-  if (is_page(['circle', 'my-place', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback'])) {
+  if (is_page(['circle', 'my-place', 'consultation', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback'])) {
     return ['index' => 'noindex', 'follow' => 'nofollow'];
   }
   return $robots;
@@ -226,7 +231,7 @@ add_filter('rank_math/sitemap/entry', function ($entry, $type, $object) {
   if ('product' === $kind) {
     return nirog_site_hides('store') ? false : $entry;
   }
-  $private = ['circle', 'my-place', 'cart', 'checkout', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback', 'consultation-intake'];
+  $private = ['circle', 'my-place', 'consultation', 'cart', 'checkout', 'consultation-payment', 'consultation-status', 'consultation-invoice', 'consultation-calendar', 'consultation-feedback', 'consultation-intake'];
   return 'page' === $kind && (isset(nirog_site_redirects()[$slug]) || in_array($slug, $private, true) || in_array($slug, nirog_bhumi_hidden_pages(), true)) ? false : $entry;
 }, 10, 3);
 
@@ -236,16 +241,17 @@ add_filter('rank_math/sitemap/entry', function ($entry, $type, $object) {
 
 function nirog_site_seo() {
   if (is_front_page()) {
-    return ['Nirog Bhumi: eat well and manage diabetes, the natural way', 'Quiet your cravings in WoW, our eight-week online programme, or talk to Gautam Khandelwal one to one about diabetes or prediabetes.'];
+    return ['Nirog Bhumi: good metabolic health begins with food', 'We help you care for your metabolic health, naturally. Begin with food in WoW, our eight-week online programme with no forbidden foods.'];
   }
   $pages = [
     'wow' => ['WoW: an eight-week online programme to make friends with food', 'No forbidden foods and no calorie counting. Meditation, yoga and journalling for eight weeks, with a 7-day money-back guarantee.'],
     'join' => ['Join WoW | Nirog Bhumi', 'Join WoW alone, or bring family and friends as a Circle and everyone pays less. 7-day money-back guarantee.'],
     'consultation' => ['Diabetes consultation with Gautam Khandelwal, online | Nirog Bhumi', 'A 30-minute online session about your reports, food, sleep and routine, alongside your doctor. ₹590 including GST.'],
+    'coming-next' => ['Coming next | Nirog Bhumi', 'The programmes we are preparing for people living with diabetes, and how to book a consultation today.'],
     'our-philosophy' => ['Our philosophy: keep it simple | Nirog Bhumi', 'Eat real food. Move. Sleep on time. Rest. Good health is simple but not easy, and that is where we help.'],
     'founder-story' => ['Gautam Khandelwal’s story | Nirog Bhumi', 'He grew up loving food, and overeating it. How his own health led Gautam Khandelwal to begin Nirog Bhumi.'],
-    'education' => ['Learn about food, sleep, movement and diabetes | Nirog Bhumi', 'Short reading on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
-    'faqs' => ['FAQs about WoW, consultations and diabetes | Nirog Bhumi', 'Honest answers about the WoW programme, consultations, diabetes remission, medicines and safety.'],
+    'education' => ['Learn about food, sleep and movement | Nirog Bhumi', 'Short reading on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
+    'faqs' => ['FAQs about WoW and metabolic health | Nirog Bhumi', 'Honest answers about the WoW programme, food, medicines and safety.'],
     'cancellation-refund-policy' => ['Refunds, in plain words | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
     'careers' => ['Careers | Nirog Bhumi', 'Send us your résumé. We are a small team in Jaipur, working online.'],
   ];

@@ -1,6 +1,6 @@
 # Nirog Bhumi new website: launch steps and WoW guide
 
-Theme version 1.5.0. File to upload: `nirog-bhumi-theme-upload.zip` (about 45 MB; 17 MB is the WoW video and 20 MB is the booklet PDF already used on the site).
+Theme version 1.6.0. File to upload: `nirog-bhumi-theme-upload.zip` (about 45 MB; 17 MB is the WoW video and 20 MB is the booklet PDF already used on the site).
 
 ## 1. Put it live
 
@@ -93,5 +93,7 @@ You can always be kinder than the rule: on a Circle or person you can give 7 mor
 Reminders rely on WordPress's timer, which only runs when someone visits. In Hostinger, add a cron job that opens `https://nirogbhumi.com/wp-cron.php` every 15 minutes.
 
 ## 7. What is hidden
+
+**Consultation** is linked only from the "Coming next" page. Its own page, payment, calendar and emails work as before at `/consultation/`, and search engines are asked to leave it out. The diabetes reversal and yoga programmes are described on "Coming next", and their old addresses lead there. Questions about them are kept in `inc/faqs.php`, marked `later`.
 
 The store and the older programme pages send visitors to a current page. (You still see the store while logged in as an administrator, so check in a private window.) All links to the expedition are gone, but `expedition.nirogbhumi.com` is a separate site and stays online until you switch it off in Hostinger. Nothing is deleted. Bring the store or programme pages back with the two boxes in `WoW > Settings > On the website`.

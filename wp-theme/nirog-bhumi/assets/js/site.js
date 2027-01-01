@@ -190,10 +190,10 @@
   var day = $('[data-day-slider]');
   if (day) {
     var texts = [
-      ['Sunrise', 'Wake up with the sun.', 'It has never once pressed snooze.', '#f8d9bd', '#bccb8c'],
-      ['Midday', 'Eat food the way nature makes it.', 'A mango needs no list of ingredients.', '#cfe7f0', '#a9c46c'],
+      ['Sunrise', 'Wake up with the sun.', 'Step outside for a few minutes of morning light.', '#f8d9bd', '#bccb8c'],
+      ['Midday', 'Eat your main meal while the sun is high.', 'Keep it fresh, local and close to the way it grew.', '#cfe7f0', '#a9c46c'],
       ['Evening', 'Go out into the light and move.', 'Fresh air is free, and the dog agrees.', '#f5c596', '#a8b56c'],
-      ['Night', 'When the day ends, let it end.', 'The moon can manage the night shift.', '#8391c4', '#7f9474']
+      ['Night', 'When the day ends, let it end, and sleep.', 'An early night makes an early morning easy.', '#8391c4', '#7f9474']
     ];
     var range = $('[data-day-range]', day), sun = $('[data-sun]', day), scenes = $$('[data-scene]', day), buttons = $$('[data-day]', day), last = 0;
     var move = function () {

@@ -94,59 +94,15 @@ get_header(); ?>
 <?php if (!empty($nb_education_schema)) : ?>
 <script type="application/ld+json"><?php echo wp_json_encode(['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => 'Nirog Bhumi Education Articles', 'blogPost' => $nb_education_schema], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?></script>
 <?php endif; ?>
-<section class="education-guide first" data-read-more-root><p class="eyebrow">How to make the best use of this library</p><h1>Use these articles as learning resources, not personalised medical advice.</h1><p>The articles linked on this page have been carefully selected and curated by Nirog Bhumi to help readers understand how lifestyle, nutrition, movement, sleep, stress reduction, weight management, and other health changes may support better metabolic health and, in turn, lead to Type 2 diabetes reversal.</p><p>Each category below separates our own written articles from third-party articles we have curated. External articles are shared for educational and reference purposes only. Nirog Bhumi does not claim ownership over any third-party articles, images, videos, graphics, or media content. All rights belong to the respective publishers, authors, and media organisations. Nirog Bhumi is not responsible for their content, accuracy, policies, advertisements, future changes, or availability. Some articles may be behind a paywall.</p><p>While Nirog Bhumi generally agrees with the broad viewpoint expressed in these curated articles, especially where they support lifestyle-based improvement in Type 2 diabetes, we may not agree with every recommendation, statement, interpretation, or dietary suggestion made in them. For example, an article may mention eggs or other animal-based foods as part of a healthy diet, whereas Nirog Bhumi promotes a whole-food, plant-based dietary approach for diabetes reversal.</p><div class="read-more-content" data-read-more-content><p>Readers are encouraged to use these articles as learning resources, not as personalised medical advice. Please consult your physician, diabetologist, or qualified healthcare practitioner before acting upon anything mentioned in these articles, especially before making changes to your diet, medicines, supplements, herbs, fasting routine, exercise, or diabetes management plan.</p><p>Nirog Bhumi shall not be held responsible for any action taken by readers based on the content contained in these articles. Any reliance on such content is entirely at the reader discretion and risk.</p></div><button class="read-more-toggle" type="button" data-read-more-toggle>More...</button></section>
+<section class="education-guide first"><p class="eyebrow">How to make the best use of this library</p><h1>Use these articles as learning resources, not personalised medical advice.</h1><p>The articles linked on this page have been carefully selected and curated by Nirog Bhumi to help readers understand how lifestyle, nutrition, movement, sleep, stress reduction, weight management, and other health changes may support better metabolic health.</p><p>Each category below separates our own written articles from third-party articles we have curated. External articles are shared for educational and reference purposes only. Nirog Bhumi does not claim ownership over any third-party articles, images, videos, graphics, or media content. All rights belong to the respective publishers, authors, and media organisations. Nirog Bhumi is not responsible for their content, accuracy, policies, advertisements, future changes, or availability. Some articles may be behind a paywall.</p><p>While Nirog Bhumi generally agrees with the broad viewpoint expressed in these curated articles, especially where they support lifestyle-based improvement in metabolic health, we may not agree with every recommendation, statement, interpretation, or dietary suggestion made in them. For example, an article may mention eggs or other animal-based foods as part of a healthy diet, whereas Nirog Bhumi promotes a whole-food, plant-based dietary approach.</p><p>Readers are encouraged to use these articles as learning resources, not as personalised medical advice. Please consult your physician, diabetologist, or qualified healthcare practitioner before acting upon anything mentioned in these articles, especially before making changes to your diet, medicines, supplements, herbs, fasting routine, exercise, or diabetes management plan.</p><p>Nirog Bhumi shall not be held responsible for any action taken by readers based on the content contained in these articles. Any reliance on such content is entirely at the reader discretion and risk.</p></section>
 <section class="education-search">
   <label>Search education<input data-education-search type="search" placeholder="Search fibre, yoga, sleep, chewing, food order..."></label>
   <p data-education-count><?php echo esc_html($nb_reference_count); ?> references available</p>
 </section>
-<section class="vertical-map"><a href="#vertical-1"><span>01</span><strong>Movement, Exercise &amp; Yoga</strong><small>Walking, yoga, daily movement</small></a><a href="#vertical-2"><span>02</span><strong>Lifestyle</strong><small>Sleep, stress, digestion</small></a><a href="#vertical-3"><span>03</span><strong>Food</strong><small>What, how much &amp; when to eat</small></a><a href="#vertical-4"><span>04</span><strong>Miscellaneous</strong><small>General health context</small></a></section>
+<section class="vertical-map"><a href="#vertical-1"><span>01</span><strong>Food</strong><small>What, how much &amp; when to eat</small></a><a href="#vertical-2"><span>02</span><strong>Movement, Exercise &amp; Yoga</strong><small>Walking, yoga, daily movement</small></a><a href="#vertical-3"><span>03</span><strong>Lifestyle</strong><small>Sleep, stress, digestion</small></a><a href="#vertical-4"><span>04</span><strong>Miscellaneous</strong><small>General health context</small></a></section>
 
 <section class="education-vertical" id="vertical-1" data-edu-section>
-  <div class="vertical-intro"><span>01</span><h2>Movement, Exercise &amp; Yoga</h2><p>Walking, yoga, simple seated movements and post-meal activity that can be easily practised in daily life.</p><small>Why frequent, less intensive movement often matters more than occasional intense exercise.</small></div>
-  <div class="edu-group">
-  <?php $nb_own_1 = $nb_education_groups[nirog_bhumi_education_topic_key('Movement, Exercise & Yoga')] ?? []; if ($nb_own_1) : ?>
-    <p class="edu-source-label nb">From Nirog Bhumi</p>
-    <div class="edu-grid"><?php echo nirog_bhumi_education_cards_html($nb_own_1, 0); ?></div>
-  <?php endif; ?>
-    <p class="edu-source-label other">From other sources</p>
-    <div class="edu-grid"><article class="edu-card" data-edu-card data-search="movement, exercise & yoga walking, yoga, daily movement researcher discovers a muscle that can promote glucose and fat burning while sitting medical xpress introduces the idea of soleus push-ups and why light muscular activity can be metabolically meaningful.">
-    <div><span>01</span><small>Medical Xpress</small></div>
-    <h3>Researcher discovers a muscle that can promote glucose and fat burning while sitting</h3>
-    <p>Introduces the idea of soleus push-ups and why light muscular activity can be metabolically meaningful.</p>
-    <a href="https://medicalxpress.com/news/2022-09-muscle-glucose-fat-fuel-metabolism.html" target="_blank" rel="noopener">Read article</a>
-  </article><article class="edu-card" data-edu-card data-search="movement, exercise & yoga walking, yoga, daily movement just move your heels: a 3-min trick may reduce post-meal sugar spike times of india a simple entry point for readers who need a low-friction post-meal movement habit.">
-    <div><span>02</span><small>Times of India</small></div>
-    <h3>Just move your heels: a 3-min trick may reduce post-meal sugar spike</h3>
-    <p>A simple entry point for readers who need a low-friction post-meal movement habit.</p>
-    <a href="https://timesofindia.indiatimes.com/india/just-move-your-heels-a-3-min-trick-may-reduce-post-meal-sugar-spike/articleshow/128284378.cms" target="_blank" rel="noopener">Read article</a>
-  </article></div>
-  </div>
-</section>
-
-<section class="education-vertical" id="vertical-2" data-edu-section>
-  <div class="vertical-intro"><span>02</span><h2>Lifestyle</h2><p>Blood sugar is also shaped by sleep, stress, digestion, emotional eating and whether progress is being tracked. This vertical connects meditation, sleep rhythm and daily tracking.</p><small>Learn how sleep rhythm, stress management, digestion, and calm tracking can improve metabolic progress.</small></div>
-  <div class="edu-group">
-  <?php $nb_own_2 = $nb_education_groups[nirog_bhumi_education_topic_key('Lifestyle')] ?? []; if ($nb_own_2) : ?>
-    <p class="edu-source-label nb">From Nirog Bhumi</p>
-    <div class="edu-grid"><?php echo nirog_bhumi_education_cards_html($nb_own_2, 0); ?></div>
-  <?php endif; ?>
-    <p class="edu-source-label other">From other sources</p>
-    <div class="edu-grid"><article class="edu-card" data-edu-card data-search="lifestyle sleep, stress, digestion sleep is more important for longevity than diet, exercise, social ties, study says medical news today a readable reference for why sleep rhythm deserves serious attention in metabolic recovery.">
-    <div><span>01</span><small>Medical News Today</small></div>
-    <h3>Sleep is more important for longevity than diet, exercise, social ties, study says</h3>
-    <p>A readable reference for why sleep rhythm deserves serious attention in metabolic recovery.</p>
-    <a href="https://www.medicalnewstoday.com/articles/sleep-is-more-important-for-longevity-than-diet-exercise-social-ties" target="_blank" rel="noopener">Read article</a>
-  </article><article class="edu-card" data-edu-card data-search="lifestyle sleep, stress, digestion mindfulness may be as effective as antidepressant for anxiety symptoms medical news today a useful article for understanding mindfulness as a serious stress-regulation practice.">
-    <div><span>02</span><small>Medical News Today</small></div>
-    <h3>Mindfulness may be as effective as antidepressant for anxiety symptoms</h3>
-    <p>A useful article for understanding mindfulness as a serious stress-regulation practice.</p>
-    <a href="https://www.medicalnewstoday.com/articles/mindfulness-may-be-as-effective-as-antidepressant-relieving-anxiety-symptoms" target="_blank" rel="noopener">Read article</a>
-  </article></div>
-  </div>
-</section>
-
-<section class="education-vertical" id="vertical-3" data-edu-section>
-  <div class="vertical-intro"><span>03</span><h2>Food</h2><p>What and how you eat shapes inflammation, satiety, gut rhythm and glucose stability. This vertical covers fibre, whole foods, meal sequencing, timing, and what to avoid.</p><small>Use this when building grocery lists, meal plans and daily eating habits.</small></div>
+  <div class="vertical-intro"><span>01</span><h2>Food</h2><p>What and how you eat shapes inflammation, satiety, gut rhythm and glucose stability. This vertical covers fibre, whole foods, meal sequencing, timing, and what to avoid.</p><small>Use this when building grocery lists, meal plans and daily eating habits.</small></div>
   <div class="edu-group">
   <?php $nb_own_3 = $nb_education_groups[nirog_bhumi_education_topic_key('Food')] ?? []; if ($nb_own_3) : ?>
     <p class="edu-source-label nb">From Nirog Bhumi</p>
@@ -208,6 +164,50 @@ get_header(); ?>
     <h3>Are sugar substitutes healthier than the real thing?</h3>
     <p>The bitter truth of sugar substitutes.</p>
     <a href="https://www.economist.com/science-and-technology/2026/04/10/are-sugar-substitutes-healthier-than-the-real-thing" target="_blank" rel="noopener">Read article</a>
+  </article></div>
+  </div>
+</section>
+
+<section class="education-vertical" id="vertical-2" data-edu-section>
+  <div class="vertical-intro"><span>02</span><h2>Movement, Exercise &amp; Yoga</h2><p>Walking, yoga, simple seated movements and post-meal activity that can be easily practised in daily life.</p><small>Why frequent, less intensive movement often matters more than occasional intense exercise.</small></div>
+  <div class="edu-group">
+  <?php $nb_own_1 = $nb_education_groups[nirog_bhumi_education_topic_key('Movement, Exercise & Yoga')] ?? []; if ($nb_own_1) : ?>
+    <p class="edu-source-label nb">From Nirog Bhumi</p>
+    <div class="edu-grid"><?php echo nirog_bhumi_education_cards_html($nb_own_1, 0); ?></div>
+  <?php endif; ?>
+    <p class="edu-source-label other">From other sources</p>
+    <div class="edu-grid"><article class="edu-card" data-edu-card data-search="movement, exercise & yoga walking, yoga, daily movement researcher discovers a muscle that can promote glucose and fat burning while sitting medical xpress introduces the idea of soleus push-ups and why light muscular activity can be metabolically meaningful.">
+    <div><span>01</span><small>Medical Xpress</small></div>
+    <h3>Researcher discovers a muscle that can promote glucose and fat burning while sitting</h3>
+    <p>Introduces the idea of soleus push-ups and why light muscular activity can be metabolically meaningful.</p>
+    <a href="https://medicalxpress.com/news/2022-09-muscle-glucose-fat-fuel-metabolism.html" target="_blank" rel="noopener">Read article</a>
+  </article><article class="edu-card" data-edu-card data-search="movement, exercise & yoga walking, yoga, daily movement just move your heels: a 3-min trick may reduce post-meal sugar spike times of india a simple entry point for readers who need a low-friction post-meal movement habit.">
+    <div><span>02</span><small>Times of India</small></div>
+    <h3>Just move your heels: a 3-min trick may reduce post-meal sugar spike</h3>
+    <p>A simple entry point for readers who need a low-friction post-meal movement habit.</p>
+    <a href="https://timesofindia.indiatimes.com/india/just-move-your-heels-a-3-min-trick-may-reduce-post-meal-sugar-spike/articleshow/128284378.cms" target="_blank" rel="noopener">Read article</a>
+  </article></div>
+  </div>
+</section>
+
+<section class="education-vertical" id="vertical-3" data-edu-section>
+  <div class="vertical-intro"><span>03</span><h2>Lifestyle</h2><p>Blood sugar is also shaped by sleep, stress, digestion, emotional eating and whether progress is being tracked. This vertical connects meditation, sleep rhythm and daily tracking.</p><small>Learn how sleep rhythm, stress management, digestion, and calm tracking can improve metabolic progress.</small></div>
+  <div class="edu-group">
+  <?php $nb_own_2 = $nb_education_groups[nirog_bhumi_education_topic_key('Lifestyle')] ?? []; if ($nb_own_2) : ?>
+    <p class="edu-source-label nb">From Nirog Bhumi</p>
+    <div class="edu-grid"><?php echo nirog_bhumi_education_cards_html($nb_own_2, 0); ?></div>
+  <?php endif; ?>
+    <p class="edu-source-label other">From other sources</p>
+    <div class="edu-grid"><article class="edu-card" data-edu-card data-search="lifestyle sleep, stress, digestion sleep is more important for longevity than diet, exercise, social ties, study says medical news today a readable reference for why sleep rhythm deserves serious attention in metabolic recovery.">
+    <div><span>01</span><small>Medical News Today</small></div>
+    <h3>Sleep is more important for longevity than diet, exercise, social ties, study says</h3>
+    <p>A readable reference for why sleep rhythm deserves serious attention in metabolic recovery.</p>
+    <a href="https://www.medicalnewstoday.com/articles/sleep-is-more-important-for-longevity-than-diet-exercise-social-ties" target="_blank" rel="noopener">Read article</a>
+  </article><article class="edu-card" data-edu-card data-search="lifestyle sleep, stress, digestion mindfulness may be as effective as antidepressant for anxiety symptoms medical news today a useful article for understanding mindfulness as a serious stress-regulation practice.">
+    <div><span>02</span><small>Medical News Today</small></div>
+    <h3>Mindfulness may be as effective as antidepressant for anxiety symptoms</h3>
+    <p>A useful article for understanding mindfulness as a serious stress-regulation practice.</p>
+    <a href="https://www.medicalnewstoday.com/articles/mindfulness-may-be-as-effective-as-antidepressant-relieving-anxiety-symptoms" target="_blank" rel="noopener">Read article</a>
   </article></div>
   </div>
 </section>

@@ -1,7 +1,8 @@
 <?php
 /**
  * Questions and answers, kept in one place. The FAQs page shows all of them.
- * The WoW and Consultation pages each show five, chosen in nirog_faq_top().
+ * Other pages show a few, chosen in nirog_faq_top(). Anything marked 'later' is
+ * left out of the FAQs page for now, and comes back when the mark is removed.
  */
 
 if (!defined('ABSPATH')) {
@@ -15,11 +16,18 @@ function nirog_faq_list() {
     $begins .= ' The first ' . (int) $p['total_places'] . ' people join at the founding price of ' . nirog_wow_rupees($p['base']) . '.';
   }
   $list = [
+    'metabolic' => [
+      'title' => 'Metabolic health and food',
+      'questions' => [
+        'metabolic' => ['What is metabolic health?', ['It is how well your body turns food into energy. Doctors usually look at blood sugar, blood pressure, cholesterol and other blood fats, and the size of your waist.']],
+        'food-first' => ['Why do you begin with food?', ['Food is the first thing that affects your metabolic health, and you meet it several times a day. Sleep, movement and rest matter too, and they become easier when food is no longer a struggle.']],
+      ],
+    ],
     'wow' => [
       'title' => 'WoW',
       'questions' => [
         'what' => ['What is WoW?', ['WoW is an eight-week online programme that helps you make the food choices that are right for you, without the restrictions of a diet. It does this very gently, through meditation, yoga and journalling.']],
-        'diet' => ['Is it a diet?', ['No. WoW does not prescribe any diet, nor are there any forbidden foods. Instead, WoW provides you with the tools to help you make intelligent choices.']],
+        'diet' => ['Is WoW a diet?', ['No. WoW does not prescribe any diet, nor are there any forbidden foods. Instead, WoW provides you with the tools to help you make intelligent choices.']],
         'time' => ['How much time does it take?', ['About an hour each morning. Plus you get one short video to watch every evening.']],
         'yoga' => ['I have never done yoga. Can I join?', ['Yes. The practice begins gently. Start small, stay consistent, easy does it.']],
         'failed' => ['I have failed at every diet. Why would this work?', ['WoW does not ask for more willpower. Meditation helps you observe your hunger and cravings, and that awareness helps you choose well. If it is still not for you, cancel within 7 days of the beginning of the programme for a full refund.']],
@@ -36,6 +44,7 @@ function nirog_faq_list() {
     ],
     'remission' => [
       'title' => 'Diabetes Reversal & Remission',
+      'later' => true,
       'questions' => [
         'remission-1' => ['Can Type 2 diabetes really go into remission?', ['For many people, yes. Research shows that Type 2 diabetes can go into remission when the body’s metabolic environment improves deeply enough, especially through weight reduction where needed, improved insulin sensitivity, reduced organ fat, better food habits, movement, sleep and stress regulation.', 'Remission is not guaranteed for everyone, but it is a real and measurable possibility.']],
         'remission-2' => ['What does diabetes remission mean?', ['The American Diabetes Association-led international consensus defines remission as HbA1c below 6.5%, measured at least three months after stopping glucose-lowering medication.', 'This does not mean a permanent cure. It means that blood sugar is no longer in the diabetic range at that point in time without diabetes medication.']],
@@ -47,14 +56,15 @@ function nirog_faq_list() {
     'safety' => [
       'title' => 'Safety, Medicine & Medical Supervision',
       'questions' => [
-        'safety-1' => ['Can I stop my diabetes medicines after joining?', ['No. Please do not stop or change diabetes medicines or insulin suddenly. If your blood sugar improves, medication changes must be discussed with and prescribed by your treating doctor.']],
+        'safety-1' => ['Can I stop my medicines after joining?', ['No. Please do not stop or change any medicine suddenly, including diabetes medicines and insulin. If your health improves, medication changes must be discussed with and prescribed by your treating doctor.']],
         'safety-2' => ['Is Nirog Bhumi a replacement for my doctor?', ['No. Nirog Bhumi does not replace your doctor, diabetologist, diagnosis, emergency care or medical treatment. We provide education, lifestyle guidance, structured programs, habit support and natural health practices.']],
-        'insulin' => ['What if I am already on insulin?', ['You may still begin with a consultation, but insulin users need extra caution and close medical supervision. Any medication or insulin adjustment must be handled by your treating doctor.']],
+        'insulin' => ['What if I am already on insulin?', ['You may still begin with a consultation, but insulin users need extra caution and close medical supervision. Any medication or insulin adjustment must be handled by your treating doctor.'], 'later'],
         'safety-4' => ['Is the program safe for everyone?', ['Not every practice is suitable for every person. People with heart disease, uncontrolled blood pressure, advanced complications, kidney disease, recent surgery, pregnancy, severe weakness or other medical concerns may need modifications and medical clearance.']],
       ],
     ],
     'consultation' => [
       'title' => 'Consultation & Programs',
+      'later' => true,
       'questions' => [
         'session' => ['What happens in the 30-minute consultation?', ['The consultation helps us understand your diabetes history, lifestyle rhythm, food habits, sleep, stress, medication context and current challenges. You will also receive simple, practical actions that you can begin immediately.']],
         'ready' => ['What should I keep ready before the consultation?', ['Please keep recent HbA1c, fasting sugar, post-meal sugar readings, current medicines, weight history, food routine, sleep pattern, activity level, stress levels and any relevant medical reports ready.', 'You will see a short form on our website right after you pay for the consultation, which will ask for all the information required.']],
@@ -74,8 +84,8 @@ function nirog_faq_list() {
     'results' => [
       'title' => 'Results, Tracking & Commitment',
       'questions' => [
-        'results-1' => ['How soon can I see results?', ['Some people may notice early changes in energy, digestion, sleep, cravings or glucose readings within days or weeks. Deeper metabolic change takes time. The goal is sustainable improvement, not a temporary drop in sugar.']],
-        'progress' => ['How will progress be tracked?', ['Progress may be tracked through blood sugar readings, HbA1c, weight, waist, habits, food discipline, sleep, movement, stress, digestion and energy.']],
+        'results-1' => ['How soon can I see results?', ['Some people may notice early changes in energy, digestion, sleep or cravings within days or weeks. Deeper metabolic change takes time. The goal is sustainable improvement.']],
+        'progress' => ['How will progress be tracked?', ['Progress may be tracked through blood sugar readings, HbA1c, weight, waist, habits, food discipline, sleep, movement, stress, digestion and energy.'], 'later'],
         'results-3' => ['What if I cannot follow everything perfectly?', ['You do not need to be perfect. You need to be consistent. The program focuses on small daily changes repeated long enough to become part of your life.']],
         'results-4' => ['Will I be judged if I fail?', ['No. Nirog Bhumi is built around support, not shame. Community groups are designed to create encouragement, accountability and shared progress.']],
       ],
@@ -83,7 +93,7 @@ function nirog_faq_list() {
     'unsure' => [
       'title' => 'Still unsure?',
       'questions' => [
-        'unsure-1' => ['I am interested but confused. What should I do first?', ['Start with a 30-minute consultation. We will help you understand your current health picture, what may be affecting your diabetes and which first steps are most suitable.']],
+        'unsure-1' => ['I am interested but confused. What should I do first?', ['Watch the short video on the WoW page. If you are still unsure, send us a message on WhatsApp and a person from our team will reply.']],
         'unsure-2' => ['Is this emergency care?', ['No. If you have very high or very low blood sugar, chest pain, breathlessness, fainting, severe weakness, confusion, infection or urgent symptoms, contact your doctor or emergency medical services immediately.']],
       ],
     ],
@@ -91,9 +101,19 @@ function nirog_faq_list() {
   return $list;
 }
 
-/** The five questions shown on a page before "Read all FAQs". */
+/** Everything for the FAQs page, without what we are keeping for later. */
+function nirog_faq_groups() {
+  $groups = array_filter(nirog_faq_list(), function ($group) { return empty($group['later']); });
+  foreach ($groups as $key => $group) {
+    $groups[$key]['questions'] = array_filter($group['questions'], function ($question) { return empty($question[2]); });
+  }
+  return $groups;
+}
+
+/** The questions shown on a page before "Read all FAQs". */
 function nirog_faq_top($page) {
   $top = [
+    'home' => [['metabolic', 'metabolic'], ['wow', 'diet'], ['wow', 'ailment'], ['wow', 'guarantee']],
     'wow' => [['wow', 'time'], ['wow', 'yoga'], ['wow', 'failed'], ['wow', 'ailment'], ['wow', 'guarantee']],
     'consultation' => [['consultation', 'session'], ['consultation', 'ready'], ['remission', 'promise'], ['safety', 'insulin'], ['consultation', 'reschedule']],
   ];

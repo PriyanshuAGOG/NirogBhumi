@@ -23,7 +23,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--short">
 <div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Is it your stomach that is hungry, or your mind creating food noise?</h2><p class="nw-lead">Learn to tell them apart, and food can be your friend again.</p><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div>
+<div class="nw-stack"><h2 class="nw-h2">Is it your stomach that is hungry, or your mind creating food noise?</h2><p class="nw-lead">Learn to tell them apart, and food can be your friend again. That is where better metabolic health begins.</p><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div>
 <div class="nw-list ph-says" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: 25px; line-height: 36px">
 <p class="nw-row">You have tried diet after diet, and each one has failed you.</p>
 <p class="nw-row">You eat well all day, then snack your way through the evening.</p>
