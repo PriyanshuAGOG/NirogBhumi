@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.6.5';
+const NIROG_SITE_VERSION = '1.6.6';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -27,31 +27,25 @@ function nb_img_size($file) {
   return $sizes[$file];
 }
 
-/** Articles for the cards on the homepage: these three first, then the newest. The plate article stays on Learn only. */
-function nirog_site_articles($count) {
-  $say = [
-    'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health' => 'Caring for yourself without the harsh inner voice.',
+/** The cards on the homepage, in this order: three of our articles, then two from other places, as on Learn. */
+function nirog_site_articles() {
+  $ours = [
     'can-meditation-help-us-eat-real-food' => 'What ultra-processed food does, and how awareness helps.',
-    'the-most-ignored-medicine-for-diabetes-sleep' => 'Why sleep matters as much as food and movement.',
+    'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health' => 'Caring for yourself without the harsh inner voice.',
     'is-fibre-the-superfood-for-reversing-type-2-diabetes' => 'How whole plant foods help you reach enough fibre.',
   ];
-  $first = ['can-meditation-help-us-eat-real-food', 'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health', 'is-fibre-the-superfood-for-reversing-type-2-diabetes'];
-  $place = function ($post) use ($first) {
-    $at = array_search($post->post_name, $first, true);
-    return false === $at ? count($first) : $at;
-  };
-  $posts = array_filter(get_posts(['post_type' => 'nb_education_post', 'post_status' => 'publish', 'numberposts' => 50]), function ($post) { return 0 !== strpos($post->post_name, 'the-indian-diabetes-reversal-plate'); });
-  usort($posts, function ($a, $b) use ($place) { return $place($a) <=> $place($b); });
   $articles = [];
-  foreach ($posts as $post) {
-    $title = get_the_title($post);
-    if (!isset($articles[$title]) && count($articles) < $count) {
-      $topics = wp_get_post_terms($post->ID, 'nb_education_topic', ['fields' => 'names']);
-      $topic = !is_wp_error($topics) && $topics ? html_entity_decode($topics[0], ENT_QUOTES, 'UTF-8') : '';
-      $topic = 'Miscellaneous' === $topic ? 'Good health' : $topic;
-      $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => $topic, 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
+  foreach ($ours as $slug => $say) {
+    $post = get_page_by_path($slug, OBJECT, 'nb_education_post');
+    if (!$post || 'publish' !== $post->post_status) {
+      continue;
     }
+    $topics = wp_get_post_terms($post->ID, 'nb_education_topic', ['fields' => 'names']);
+    $topic = !is_wp_error($topics) && $topics ? html_entity_decode($topics[0], ENT_QUOTES, 'UTF-8') : '';
+    $articles[] = ['title' => html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => 'Miscellaneous' === $topic ? 'Good health' : $topic, 'say' => $say, 'away' => false];
   }
+  $articles[] = ['title' => 'How slow chewing can help prevent diabetes and other health issues', 'url' => 'https://timesofindia.indiatimes.com/life-style/health-fitness/health-news/how-slow-chewing-can-help-prevent-diabetes-and-other-health-issues/articleshow/112176800.cms', 'topic' => 'Food, from Times of India', 'say' => 'Why eating slowly helps you feel full sooner.', 'away' => true];
+  $articles[] = ['title' => 'Vegetables before carbs and food sequence', 'url' => 'https://www.nytimes.com/2024/04/02/well/eat/vegetables-carbs-food-sequence.html', 'topic' => 'Food, from The New York Times', 'say' => 'How eating vegetables first can slow glucose spikes.', 'away' => true];
   return $articles;
 }
 

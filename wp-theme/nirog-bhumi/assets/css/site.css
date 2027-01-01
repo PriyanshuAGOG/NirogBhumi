@@ -160,7 +160,7 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 .nw .nw-cards__row{display:flex;gap:20px;--edge:max(var(--gutter),calc((100vw - 1152px)/2));margin:36px calc(-1*var(--edge)) 0 calc(-1*var(--gutter));padding:0 var(--edge) 4px var(--gutter);list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gutter);scrollbar-width:none}
 .nw-cards__row::-webkit-scrollbar{display:none}
 .nw-cards__row li{flex:0 0 340px;margin:0;scroll-snap-align:start;display:flex}
-.nw .nw-card{flex:1;display:flex;flex-direction:column;gap:12px;min-height:290px;box-sizing:border-box;padding:26px 26px 24px;background:var(--paper);border:1px solid var(--line);border-radius:2px;color:var(--ink);text-decoration:none;transition:border-color .2s}
+.nw .nw-card{position:relative;flex:1;display:flex;flex-direction:column;gap:12px;min-height:290px;box-sizing:border-box;padding:26px 26px 24px;background:var(--paper);border:1px solid var(--line);border-radius:2px;color:var(--ink);text-decoration:none;transition:border-color .2s}
 .nw .nw-card:hover{border-color:var(--ink)}
 .nw .nw-card:focus-visible{outline-offset:-4px}
 .nw-card__topic{color:var(--muted);font-size:16px;line-height:24px}
