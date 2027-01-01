@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.6.12';
+const NIROG_SITE_VERSION = '1.6.13';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -264,7 +264,7 @@ function nirog_site_seo() {
     'coming-next' => ['Coming next | Nirog Bhumi', 'The programmes we are preparing for people living with diabetes, and how to book a consultation today.'],
     'our-philosophy' => ['Our philosophy: keep it simple | Nirog Bhumi', 'Eat real food. Move. Sleep on time. Rest. Good health is simple but not easy, and that is where we help.'],
     'founder-story' => ['Gautam Khandelwal’s story | Nirog Bhumi', 'He grew up loving food, and overeating it. How his own health led Gautam Khandelwal to begin Nirog Bhumi.'],
-    'education' => ['Learn about food, sleep and movement | Nirog Bhumi', 'Short reading on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
+    'education' => ['Learn about food, sleep and movement | Nirog Bhumi', 'Short readings on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
     'faqs' => ['FAQs about WoW | Nirog Bhumi', 'Answers about the WoW programme: time, yoga, food, Circles and the 7-day money-back guarantee.'],
     'cancellation-refund-policy' => ['Refunds, in plain words | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
     'careers' => ['Careers | Nirog Bhumi', 'Send us your résumé. We are a small team in Jaipur, working online.'],
