@@ -134,7 +134,7 @@ get_header(); ?>
 </div>
 <?php if ($back = nirog_wow_coming_back($id)) : ?><p class="nw-alert nw-alert--good">Your Circle has brought your price down. If all of you stay, we return <?php echo esc_html(nirog_wow_rupees($back)); ?> to you after the first week of lessons.</p><?php endif; ?>
 <?php if ($accepts && 'refund_requested' !== $status) : ?>
-<p class="nw-text"><?php echo $gift ? 'Share this link so that the others can add their details. They pay nothing.' : 'Each person pays ' . esc_html(nirog_wow_rupees(nirog_wow_circle_join_price($circle))) . ' with this link.' . ('gathering' === nirog_wow_get($circle, 'state') ? ' Your Circle stays open until ' . esc_html(nirog_wow_circle_closes($circle) ? nirog_wow_date(nirog_wow_circle_closes($circle)) : 'lessons begin') . '.' : ''); ?></p>
+<?php if ($gift) : ?><p class="nw-text">Share this link so that the others can add their details. They pay nothing.</p><?php endif; ?>
 <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>" class="nw-btn">Share on WhatsApp</a>
 <p class="nw-p nw-full" style="box-sizing: border-box; border: 1px solid #7d877b; padding: 12px 18px; border-radius: 2px; overflow-wrap: anywhere" data-copy-text><?php echo esc_html(nirog_wow_circle_url($circle)); ?></p>
 <button type="button" class="nw-plain-button" data-copy>Copy the link</button>
