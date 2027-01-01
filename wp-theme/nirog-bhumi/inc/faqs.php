@@ -117,7 +117,7 @@ function nirog_faq_groups() {
 /** The questions shown on a page before "Read all FAQs". */
 function nirog_faq_top($page) {
   $top = [
-    'wow' => [['wow', 'time'], ['wow', 'yoga'], ['wow', 'failed'], ['wow', 'ailment'], ['wow', 'guarantee']],
+    'wow' => [['wow', 'time'], ['wow', 'yoga'], ['wow', 'failed'], ['wow', 'ailment']],
     'consultation' => [['consultation', 'session'], ['consultation', 'ready'], ['remission', 'promise'], ['safety', 'insulin'], ['consultation', 'reschedule']],
   ];
   $list = nirog_faq_list();
