@@ -144,7 +144,7 @@
     boxes.forEach(function (box) {
       box.addEventListener('change', function () {
         var n = boxes.filter(function (b) { return b.checked; }).length;
-        steps.textContent = n ? 'You get back ' + amounts[n] + (n < boxes.length ? '. The places that stay keep the Circle price for their number.' : ', which is all you paid.') : first;
+        steps.textContent = n ? 'You get back ' + amounts[n] + (n < boxes.length ? '. The places that stay keep the Circle price for their number.' : ', which is what you paid.') : first;
       });
     });
     steps.closest('form').addEventListener('submit', function (event) {

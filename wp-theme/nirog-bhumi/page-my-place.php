@@ -197,7 +197,7 @@ else { echo 'Your first week is over, so the fee can no longer be returned. If s
 <?php $steps = []; for ($n = 1; $n <= count($seats); $n++) { $steps[$n] = nirog_wow_rupees(nirog_wow_refund_adds($id, array_slice($seats, 0, $n))); } ?>
 <p class="nw-text" style="padding-top: 8px" data-refund-steps="<?php echo esc_attr(wp_json_encode($steps)); ?>" aria-live="polite">You get back what you paid, less the Circle price of the places that stay. All of them together: <?php echo esc_html(end($steps)); ?>.</p></fieldset>
 <?php else : ?>
-<p class="nw-text"><?php echo $gift && !$is_lead ? 'Your place will close, and ' . esc_html(nirog_wow_first_name($payer)) . ' will get the money for it back.' : 'You will get back ' . esc_html(nirog_wow_rupees(nirog_wow_refund_adds($id, $seats))) . (nirog_wow_waiting_seats($id) ? ' more, so that all your money is returned.' : ', which is all you paid.'); ?></p>
+<p class="nw-text"><?php echo $gift && !$is_lead ? 'Your place will close, and ' . esc_html(nirog_wow_first_name($payer)) . ' will get the money for it back.' : 'You will get back ' . esc_html(nirog_wow_rupees(nirog_wow_refund_adds($id, $seats))) . (nirog_wow_waiting_seats($id) ? ' more, so that all your money is returned.' : ', which is what you paid.'); ?></p>
 <?php endif; ?>
 <div><label for="r-why" class="nw-label">Is there anything we could do better? You can leave this empty.</label><textarea id="r-why" name="reason" rows="3" class="nw-input"></textarea></div>
 <div><button class="nw-btn nw-btn--ghost">Ask for my refund</button></div>
