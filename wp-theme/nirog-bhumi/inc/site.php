@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.8.14';
+const NIROG_SITE_VERSION = '1.8.15';
 
 /* -------------------------------------------------------------------------
  * Helpers
