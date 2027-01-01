@@ -178,10 +178,10 @@
     });
   }
 
-  // A link to one question, such as /faqs/#circle, opens it.
+  // A link to one question, such as /faqs/#circle, or one part of a policy, opens it.
   var openAsked = function () {
     var asked = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-    if (asked && asked.classList.contains('nw-faq')) { asked.open = true; asked.scrollIntoView(); }
+    if (asked && asked.tagName === 'DETAILS') { asked.open = true; asked.scrollIntoView(); }
   };
   openAsked();
   window.addEventListener('hashchange', openAsked);

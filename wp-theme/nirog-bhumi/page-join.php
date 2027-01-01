@@ -43,7 +43,7 @@ get_header(); ?>
 <p class="nw-note nw-note--16" style="margin-top: 16px">The Circle price is for people who go through WoW together. If your Circle is smaller after the first week, due to a Circle mate withdrawing from WoW, you can invite another friend, pay the small difference, or take a full <a href="<?php echo esc_url(home_url('/cancellation-refund-policy/')); ?>">refund</a>. <a href="<?php echo esc_url(home_url('/faqs/#circle')); ?>">How does the Circle work?</a></p>
 </fieldset>
 <div class="nw-form"><h2 class="nw-h3">Your details</h2><?php nirog_wow_detail_fields(); ?></div>
-<div style="display: flex; flex-direction: column; gap: 16px"><?php nirog_wow_declaration_fields(); nirog_privacy_notice('wow'); ?></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><?php nirog_wow_declaration_fields(); ?></div>
 <div class="ph-only ph-total"><p><span>To pay now</span><strong data-now><?php echo esc_html(nirog_wow_rupees($now)); ?></strong></p><p data-save-row<?php echo $full > $now ? '' : ' hidden'; ?>><span>You save</span><span data-save><?php echo esc_html(nirog_wow_rupees($full - $now)); ?></span></p></div>
 <button type="submit" class="nw-btn nw-btn--big">Pay <span data-now><?php echo esc_html(nirog_wow_rupees($now)); ?></span> and join</button>
 </form>

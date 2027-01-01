@@ -55,7 +55,7 @@ get_header(); ?>
 <p class="nw-price__now nw-p"><?php echo esc_html(nirog_wow_rupees($price)); ?></p>
 <p class="nw-note nw-note--16">GST included. 7-day money-back guarantee.</p>
 <form method="post" data-once><?php $form('pay'); ?><button class="nw-btn nw-btn--big">Pay <?php echo esc_html(nirog_wow_rupees($price)); ?> and join</button></form>
-<?php nirog_wow_places_html(); nirog_privacy_notice('wow'); ?>
+<?php nirog_wow_places_html(); nirog_privacy_line(); ?>
 <?php else : ?>
 <h2 class="nw-h3">This is no longer open.</h2><p class="nw-text">You can still join WoW by yourself.</p><a class="nw-btn" href="<?php echo esc_url(home_url('/wow/join/')); ?>">Join WoW</a>
 <?php endif; ?>
@@ -102,7 +102,7 @@ get_header(); ?>
 <?php if ($owes && 'refund_requested' !== $status) : ?>
 <div class="nw-list nw-full">
 <div class="nw-row nw-soft-row"><h2 class="nw-h4">Invite someone else</h2><p class="nw-p">If the place fills, nobody pays anything more.</p><?php if ($accepts) : ?><p class="nw-p" style="padding-top: 12px"><a class="nw-btn" href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share on WhatsApp</a></p><?php endif; ?></div>
-<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. We will not ask again.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form><?php nirog_privacy_notice('short'); ?></div>
+<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. We will not ask again.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form><?php nirog_privacy_line(); ?></div>
 <?php if ($can_refund) : ?><div class="nw-row nw-soft-row"><h2 class="nw-h4">Take a full refund</h2><p class="nw-p">We will not ask why. <a href="#refund">Ask for my refund</a></p></div><?php endif; ?>
 </div>
 <?php endif; ?>
@@ -143,7 +143,7 @@ get_header(); ?>
 <details class="nw-faq nw-full"><summary class="nw-faq__q">Pay for more places</summary><form method="post" class="nw-form" data-once style="padding-bottom: 20px"><?php $form('more'); ?>
 <div><label for="c-more" class="nw-label">How many more?</label><select id="c-more" name="more" class="nw-input"><?php for ($n = 1; $n <= $can_pay_more; $n++) : ?><option value="<?php echo $n; ?>"><?php echo esc_html((1 === $n ? 'One more place' : $n . ' more places') . ', ' . nirog_wow_rupees(nirog_wow_more_price($circle, $n))); ?></option><?php endfor; ?></select></div>
 <p class="nw-text">From three places the price is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 3))); ?> each, and from five it is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 5))); ?> each, for every place. What you have paid is already taken off.</p>
-<button class="nw-btn nw-btn--ghost">Pay and add them</button><?php nirog_privacy_notice('short'); ?></form></details>
+<button class="nw-btn nw-btn--ghost">Pay and add them</button><?php nirog_privacy_line(); ?></form></details>
 <?php endif; ?>
 <?php elseif ('active' === $status && nirog_wow_can_start_circle($id)) :
   $base = (int) nirog_wow_get($id, 'base'); $each3 = nirog_wow_each($base, 3); $each5 = nirog_wow_each($base, 5); ?>

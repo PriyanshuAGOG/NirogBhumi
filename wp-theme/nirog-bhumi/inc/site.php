@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.6.2';
+const NIROG_SITE_VERSION = '1.6.3';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -55,35 +55,20 @@ function nirog_site_articles($count) {
   return $articles;
 }
 
-/**
- * The notice the Digital Personal Data Protection Act, 2023 asks for, shown
- * beside every payment: what we take, why, and what the person can do about it.
- * 'short' is for people who have already joined and read the whole of it.
- */
-function nirog_privacy_notice($for) {
-  $link = function ($url, $text) { return '<a href="' . esc_url($url) . '">' . esc_html($text) . '</a>'; };
-  $policy = home_url('/privacy-policy/');
-  if ('short' === $for) {
-    echo '<p class="nb-privacy">We use your details only as our ' . $link($policy, 'privacy notice') . ' says, under the Digital Personal Data Protection Act, 2023.</p>';
-    return;
-  }
-  $what = 'consultation' === $for
-    ? 'We take your name, contact and billing details, and the health details you chose to share. We use them to hold your session, prepare for it, send your receipt and messages about it, and keep the records the law asks for.'
-    : 'We take your name, WhatsApp number, email and health declaration. We use them to give you your place and lessons, send ' . ('gift' === $for ? '' : 'your receipt and ') . 'programme messages, support you, and keep the records the law asks for.';
-  $pay = 'gift' === $for ? '' : ' Your payment is taken by our payment partner. We never store your card number or UPI PIN.';
-  $mail = 'priyanshu@nirogbhumi.com';
-  echo '<div class="nb-privacy"><p><strong>Your details and your privacy.</strong> ' . esc_html($what . $pay) . '</p>'
-    . '<p>Under the Digital Personal Data Protection Act, 2023, you can ask to see, correct or delete your details, or withdraw your consent, at any time. Write to our Grievance Officer, Priyanshu Agarwal, at ' . $link('mailto:' . $mail, $mail) . ' or ' . $link('tel:+919588810249', '+91 95888 10249') . '. If you withdraw it, we may not be able to continue the ' . ('consultation' === $for ? 'consultation' : 'programme') . ' for you. If our answer does not settle the matter, you can complain to the Data Protection Board of India. Read our full ' . $link($policy, 'privacy policy') . '.</p></div>';
+/** The full notice under the Digital Personal Data Protection Act, 2023 is the first part of the privacy policy. */
+function nirog_data_notice_url() {
+  return home_url('/privacy-policy/#data-notice');
+}
+
+/** One line beside a payment that has no tick boxes of its own. */
+function nirog_privacy_line() {
+  echo '<p class="nb-privacy">We use your details only as our <a href="' . esc_url(nirog_data_notice_url()) . '">data protection notice</a> says.</p>';
 }
 
 /** WooCommerce's own checkout and payment page, used by consultations. */
 add_action('init', function () {
   remove_action('woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text', 20);
-  add_action('woocommerce_checkout_terms_and_conditions', function () {
-    $order = is_wc_endpoint_url('order-pay') ? wc_get_order(absint(get_query_var('order-pay'))) : null;
-    $consultation = $order ? nirog_bhumi_order_has_consultation_product($order) : nirog_bhumi_cart_is_consultation_only();
-    nirog_privacy_notice($order && $order->get_meta('_nb_wow') ? 'wow' : ($consultation ? 'consultation' : 'short'));
-  }, 20);
+  add_action('woocommerce_checkout_terms_and_conditions', 'nirog_privacy_line', 20);
 });
 
 /** Pages drawn in the new design, which use none of the older styles. */
