@@ -75,7 +75,7 @@ get_header(); ?>
 <section style="background: #f4d272; padding: clamp(54px, 5.4vw, 68px) clamp(24px, 5vw, 64px)">
 <div class="nw-wrap nw-split nw-split--middle">
 <div><img src="<?php echo nb_img('tortoise.webp'); ?>" width="630" height="390" alt="A smiling tortoise carries a rolled yoga mat on its shell" class="nw-img" style="max-width: 460px; margin: 0 auto" loading="lazy" decoding="async"></div>
-<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2" style="font-size: clamp(38px, 4.4vw, 56px)">Start small. Stay consistent. Easy does it.</h2><div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a></div><p class="nw-small">We work alongside your doctor. Please do not stop or change a medicine without asking them.</p></div>
+<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2" style="font-size: clamp(38px, 4.4vw, 56px)">Start small. Stay consistent. Easy does it.</h2><div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a></div></div>
 </div>
 </section>
 </main>
