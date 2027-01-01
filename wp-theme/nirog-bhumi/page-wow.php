@@ -94,7 +94,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--short">
 <div class="nw-wrap nw-split nw-split--one">
-<div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you join</h2><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a><a href="<?php echo esc_url(nb_whatsapp_url()); ?>" class="nw-link">Ask us on WhatsApp</a></div>
+<div class="nw-stack ph-split-head"><h2 class="nw-h2">FAQs</h2></div>
 <div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('wow'), true); nirog_faqs_all_link(); ?></div>
 </div>
 </section>
