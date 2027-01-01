@@ -43,7 +43,7 @@ $tell = function ($key, $type, $name) {
 </div>
 </section>
 <section class="nw-sec">
-<div class="nw-wrap nw-split nw-split--middle"><h2 class="nw-h2">Until then, begin with food.</h2><div class="nw-stack" style="gap: 24px"><p class="nw-lead">WoW is eight weeks online to understand your hunger and cravings. No forbidden foods and no calorie counting.</p><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a></div></div>
+<div class="nw-wrap nw-split nw-split--middle"><h2 class="nw-h2">Until then, begin with food.</h2><div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div></div>
 </section>
 </main>
 <?php get_footer(); ?>
