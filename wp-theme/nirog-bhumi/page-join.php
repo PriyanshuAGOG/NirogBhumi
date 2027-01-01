@@ -26,7 +26,7 @@ get_header(); ?>
 <fieldset class="nw-fieldset"><legend class="nw-h3" style="padding: 0 0 10px">Who is joining?</legend>
 <div class="nw-list ph-choices">
 <label class="nw-choice"><input type="radio" name="who" value="me"<?php checked(1 === $people); ?> class="nw-check__box"><span><span class="nw-h4">Just me</span><br>One place</span><span class="nw-choice__price"><?php if ($p['base'] < $p['regular']) : ?><s><span class="nw-sr">Regular price </span><?php echo esc_html(nirog_wow_rupees($p['regular'])); ?></s> <?php endif; ?><?php echo esc_html(nirog_wow_rupees($p['base'])); ?></span></label>
-<label class="nw-choice"><input type="radio" name="who" value="circle"<?php checked($people > 1); ?> class="nw-check__box"><span><span class="nw-h4">A Circle</span><br>You with family or friends, as many as you like</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($p['each5']) . '–' . nirog_wow_rupees($p['base'])); ?></span></label>
+<label class="nw-choice"><input type="radio" name="who" value="circle"<?php checked($people > 1); ?> class="nw-check__box"><span><span class="nw-h4">A Circle</span><br>You with family or friends, as many as you like</span><span class="nw-choice__price"><?php echo esc_html(nirog_wow_rupees($p['each5']) . ' – ' . nirog_wow_rupees($p['base'])); ?></span></label>
 </div>
 <div class="nw-count" data-count<?php echo 1 === $people ? ' hidden' : ''; ?>>
 <label for="w-people" class="nw-h4">How many of you, counting yourself?</label>
