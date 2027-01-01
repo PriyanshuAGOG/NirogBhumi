@@ -20,13 +20,5 @@ get_header(); ?>
 <div class="ph-line" style="display: flex; flex-wrap: wrap; gap: 8px 64px; padding: 30px 0; border-bottom: 1px solid #d8d0c0"><p class="nw-p" style="flex: 1 1 220px; color: #5d6b5f">Today</p><div class="nw-f3-480"><h2 class="nw-h3" style="margin-bottom: 8px">Why he started <img src="<?php echo nb_img('wow-mark.svg'); ?>" width="1558" height="466" alt="WoW" style="display: inline-block; width: auto; height: 1.15em; vertical-align: -0.11em; margin: 0 0.06em" loading="lazy" decoding="async"></h2><p class="nw-text">He sees so many people struggling with food, and believes that hunger and cravings are simpler to understand than they appear. WoW is his gentler answer.</p></div></div>
 </div>
 </section>
-<section class="nw-sec nw-sec--soft">
-<div class="nw-wrap nw-split nw-split--middle">
-<img src="<?php echo nb_img('gautam-garden.jpg'); ?>" width="1280" height="1280" alt="Gautam Khandelwal" class="ph-wide" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 60%; border-radius: 2px" loading="lazy" decoding="async">
-<div class="nw-stack" style="gap: 24px"><h2 class="nw-h2">Learn from someone who has lived it</h2><?php if (nirog_wow_setting('qualifications')) : ?><p class="nw-text"><?php echo nl2br(esc_html(nirog_wow_setting('qualifications'))); ?></p><?php endif; ?><p class="nw-text">In WoW, Gautam leads the morning practice and speaks in every daily video.</p>
-<div class="nw-actions"><a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Practise with Gautam in WoW</a></div>
-<p class="nw-note">This is a personal story. It is not medical advice or a promise of results.</p></div>
-</div>
-</section>
 </main>
 <?php get_footer(); ?>

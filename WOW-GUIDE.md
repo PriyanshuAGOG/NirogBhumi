@@ -1,6 +1,6 @@
 # Nirog Bhumi new website: launch steps and WoW guide
 
-Theme version 1.7.4. File to upload: `nirog-bhumi-theme-upload.zip` (about 45 MB; 17 MB is the WoW video and 20 MB is the booklet PDF already used on the site).
+Theme version 1.7.5. File to upload: `nirog-bhumi-theme-upload.zip` (about 45 MB; 17 MB is the WoW video and 20 MB is the booklet PDF already used on the site).
 
 ## 1. Put it live
 
@@ -21,7 +21,7 @@ To go back, upload the earlier theme zip in the same way. Consultation entries a
 | WhatsApp group link | Appears on each person's page after they pay. A batch can also have its own. |
 | Places already taken outside the website | Only real people. The site shows "18 people have joined" style counts once 10 have joined. |
 | WoW video link | Leave it empty: your WoW video now comes with the theme. Fill it only to show a different one (YouTube, Vimeo or mp4). |
-| Gautam's qualifications | The space on the WoW and Founder pages appears once this is filled. |
+| Gautam's qualifications | The space on the WoW page appears once this is filled. |
 | GST % and SAC code | 18% and 999293 are our starting values. Please confirm both with your accountant. |
 
 ### The programme and its batches: `WoW > Programme and batches`

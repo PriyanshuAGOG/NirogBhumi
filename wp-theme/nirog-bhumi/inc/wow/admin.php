@@ -603,7 +603,7 @@ function nirog_wow_admin_settings_tab() {
     ],
     'On the website' => [
       'video_url' => ['WoW video link', 'url', 'Leave empty to show the video that comes with the theme. To use another one, paste a YouTube, Vimeo or mp4 link.'],
-      'qualifications' => ['Gautam’s qualifications', 'textarea', 'Shown on the Founder’s story page once you add them.'],
+      'qualifications' => ['Gautam’s qualifications', 'textarea', 'Shown on the WoW page once you add them.'],
       'hide_store' => ['Hide the store', 'check', ''],
       'hide_programmes' => ['Hide the older programme pages', 'check', ''],
     ],
