@@ -237,3 +237,10 @@ body{margin:0;background:var(--paper)}
 .nb-privacy a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
 form+.nb-privacy,.summary-card .nb-privacy{margin:14px 0 18px}
 .minimal-consultation-payment .nb-privacy{width:min(100%,560px);margin:24px auto 0}
+
+/* The data protection notice and its tick box, on every form */
+.nb-consent{display:block;width:100%;margin:6px 0;text-align:left;grid-column:1/-1}
+.nb-consent p{margin:0 0 10px!important;font:400 14px/22px var(--sans)!important;color:var(--muted)}
+.nb-consent a{color:var(--ink);text-decoration:underline;overflow-wrap:anywhere}
+.nb-consent label{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px;margin:0;font:400 15px/23px var(--sans)!important;color:var(--ink);text-transform:none;letter-spacing:0}
+.nb-consent input[type=checkbox]{flex:none;width:20px!important;height:20px;min-height:0;margin:2px 0 0;accent-color:#314936}

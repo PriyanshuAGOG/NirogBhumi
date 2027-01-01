@@ -20,6 +20,7 @@
       <?php do_action('woocommerce_register_form_start'); ?>
       <label><?php esc_html_e('Email address', 'woocommerce'); ?><input type="email" class="woocommerce-Input input-text" name="email" autocomplete="email" required></label>
       <?php do_action('woocommerce_register_form'); ?>
+      <?php nirog_consent_html('your email address', 'to create and run your account'); ?>
       <?php wp_nonce_field('woocommerce-register', 'woocommerce-register-nonce'); ?>
       <button type="submit" class="pill ghost" name="register" value="<?php esc_attr_e('Register', 'woocommerce'); ?>"><?php esc_html_e('Register', 'woocommerce'); ?></button>
       <?php do_action('woocommerce_register_form_end'); ?>

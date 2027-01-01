@@ -370,7 +370,7 @@ function nirog_bhumi_handle_waitlist() {
 
   $redirect = $product ? get_permalink($product_id) : home_url('/store/');
 
-  if (!is_email($email)) {
+  if (!is_email($email) || empty($_POST['data_consent'])) {
     wp_safe_redirect(add_query_arg('nb_waitlist', 'invalid', $redirect));
     exit;
   }
@@ -391,6 +391,8 @@ function nirog_bhumi_handle_waitlist() {
   update_post_meta($entry_id, 'product_id', $product_id);
   update_post_meta($entry_id, 'name', $name);
   update_post_meta($entry_id, 'email', $email);
+  update_post_meta($entry_id, 'consent_at', current_time('mysql'));
+  update_post_meta($entry_id, 'consent_version', NIROG_CONSENT_VERSION);
 
   $admin_email = get_option('admin_email');
   if ($admin_email) {
@@ -459,12 +461,13 @@ function nirog_bhumi_render_launch_action($product, $context = 'single') {
       <input id="nb-waitlist-name-<?php echo esc_attr($product->get_id()); ?>" type="text" name="name" placeholder="<?php esc_attr_e('Your name', 'nirog-bhumi'); ?>">
       <label class="screen-reader-text" for="nb-waitlist-email-<?php echo esc_attr($product->get_id()); ?>"><?php esc_html_e('Email', 'nirog-bhumi'); ?></label>
       <input id="nb-waitlist-email-<?php echo esc_attr($product->get_id()); ?>" type="email" name="email" required placeholder="<?php esc_attr_e('Email address', 'nirog-bhumi'); ?>">
+      <?php nirog_consent_html('your name and email', 'to tell you when this product goes on sale'); ?>
       <button class="pill primary" type="submit"><?php esc_html_e('Notify me', 'nirog-bhumi'); ?></button>
     </div>
     <?php if ('saved' === $state) : ?>
       <p class="nb-waitlist-status is-good"><?php esc_html_e('Saved. We will let you know when this is on sale.', 'nirog-bhumi'); ?></p>
     <?php elseif ('invalid' === $state) : ?>
-      <p class="nb-waitlist-status is-bad"><?php esc_html_e('That email address did not look right. Please try again.', 'nirog-bhumi'); ?></p>
+      <p class="nb-waitlist-status is-bad"><?php esc_html_e('Please check your email address and tick the consent box.', 'nirog-bhumi'); ?></p>
     <?php elseif ('error' === $state) : ?>
       <p class="nb-waitlist-status is-bad"><?php esc_html_e('We could not save that. Please try again in a moment.', 'nirog-bhumi'); ?></p>
     <?php endif; ?>

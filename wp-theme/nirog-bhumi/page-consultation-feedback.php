@@ -69,7 +69,8 @@ $order_ref = isset($_GET['o']) ? absint($_GET['o']) : '';
     </div>
 
     <div class="nb-feedback-submit">
-      <button class="pill primary" type="submit">Submit feedback</button>
+      <?php nirog_consent_html('your name, email and feedback', 'to improve our consultations and reply to you. We will ask you separately before we publish anything you write'); ?>
+    <button class="pill primary" type="submit">Submit feedback</button>
       <p data-form-status></p>
     </div>
   </form>

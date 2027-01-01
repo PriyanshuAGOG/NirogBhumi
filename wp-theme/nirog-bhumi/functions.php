@@ -2005,6 +2005,10 @@ function nirog_bhumi_handle_form_entry() {
     wp_die(esc_html__('Security check failed. Please go back and submit the form again.', 'nirog-bhumi'));
   }
 
+  if (nirog_bhumi_clean_field('data_consent') !== 'yes') {
+    wp_die(esc_html__('Please go back and tick the data protection box, so that we may keep your details.', 'nirog-bhumi'), '', ['response' => 400, 'back_link' => true]);
+  }
+
   $form_type = nirog_bhumi_clean_field('form_type') ?: 'Website form';
   $name = nirog_bhumi_clean_field('name');
   $email = sanitize_email(nirog_bhumi_clean_field('email'));
@@ -2024,6 +2028,8 @@ function nirog_bhumi_handle_form_entry() {
   }
 
   update_post_meta($post_id, 'form_type', $form_type);
+  update_post_meta($post_id, 'consent_at', current_time('mysql'));
+  update_post_meta($post_id, 'consent_version', NIROG_CONSENT_VERSION);
   foreach ($_POST as $key => $value) {
     if (in_array($key, ['action', 'nirog_form_entry_nonce', '_wp_http_referer'], true)) {
       continue;
@@ -2082,6 +2088,11 @@ Phone: %s %s
 View in WordPress dashboard: %s", $form_type, $name, $email, $country_code, $phone, admin_url('post.php?post=' . $post_id . '&action=edit')));
   }
 
+  $back = sanitize_key(nirog_bhumi_clean_field('back'));
+  if (in_array($back, ['diabetes', 'yoga'], true)) {
+    wp_safe_redirect(add_query_arg('form_saved', $back, home_url('/coming-next/')) . '#tell-' . $back);
+    exit;
+  }
   wp_safe_redirect(add_query_arg('form_saved', '1', wp_get_referer() ?: home_url('/')));
   exit;
 }
@@ -2504,3 +2515,11 @@ function nirog_bhumi_education_comment_callback($comment, $args, $depth) {
     </div>
   <?php
 }
+
+/** An account is only made on our own form when the data protection box is ticked. */
+add_filter('woocommerce_registration_errors', function ($errors) {
+  if (isset($_POST['register']) && empty($_POST['data_consent'])) {
+    $errors->add('data_consent', __('Please tick the data protection box to create an account.', 'nirog-bhumi'));
+  }
+  return $errors;
+});

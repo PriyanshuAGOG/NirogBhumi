@@ -36,6 +36,7 @@ $submitted = isset($_GET['form_saved']) && $_GET['form_saved'] === '1';
           <input required name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9 ()+-]{6,20}">
         </label>
       </div>
+      <?php nirog_consent_html('your name and phone number', 'to contact you about Yoga for Diabetes'); ?>
       <button class="pill primary" type="submit"><?php esc_html_e('Register Interest', 'nirog-bhumi'); ?></button>
     </form>
   <?php endif; ?>

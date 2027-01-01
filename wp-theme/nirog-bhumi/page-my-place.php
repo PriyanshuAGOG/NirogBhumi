@@ -31,6 +31,7 @@ get_header(); ?>
 <form method="post" class="nw-form"><input type="hidden" name="nb_wow_do" value="find"><?php wp_nonce_field('nb_wow_find', 'nb_wow_nonce', false); ?>
 <p class="nw-text">Write the email you joined with, and we will send you the link.</p>
 <div><label for="f-email" class="nw-label">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required class="nw-input"></div>
+<p class="nb-privacy">We use this email only to send you your link, as our <a href="<?php echo esc_url(nirog_data_notice_url()); ?>">data protection notice</a> says.</p>
 <button class="nw-btn">Send me the link</button></form>
 <?php endif; ?>
 </div></div></section>
@@ -172,6 +173,7 @@ get_header(); ?>
 <form method="post" class="nw-form nw-full" data-once><?php $form('invite'); ?>
 <div class="nw-invites" data-invites><div class="nw-invite"><label><span class="nw-label">Their name</span><input name="iname[]" type="text" maxlength="60" required autocomplete="off" class="nw-input"></label><label><span class="nw-label">Their email</span><input name="iemail[]" type="email" required autocomplete="off" class="nw-input"></label></div></div>
 <button type="button" class="nw-plain-button" data-invite-add hidden>Add another person</button>
+<div class="nb-consent"><label><input type="checkbox" name="invite_permission" value="yes" required><span>I have their permission to give Nirog Bhumi their name and email for this invitation. See our <a target="_blank" rel="noopener" href="<?php echo esc_url(nirog_data_notice_url()); ?>">data protection notice</a>.</span></label></div>
 <div><button class="nw-btn">Send the invitation</button></div></form>
 <?php if ($invites) : ?><div class="nw-list nw-full">
 <?php foreach ($invites as $key => $invite) : $mine = (int) $invite['by'] === $id; ?>

@@ -43,6 +43,9 @@ function nirog_wow_create_member($data) {
   if (is_wp_error($id)) {
     return 0;
   }
+  if (!empty($_POST['data_consent']) && !empty($data['name'])) {
+    $data += ['consent_at' => current_time('mysql'), 'consent_version' => NIROG_CONSENT_VERSION];
+  }
   nirog_wow_set($id, $data + [
     'status' => 'pending', 'role' => 'solo', 'circle' => 0, 'order' => 0, 'paid' => 0,
     'token' => wp_generate_password(32, false), 'batch' => nirog_wow_joining_batch() ?: nirog_wow_setting('batch'), 'created' => time(),

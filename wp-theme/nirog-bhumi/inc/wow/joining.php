@@ -39,6 +39,7 @@ function nirog_wow_read_form() {
     'email' => strtolower(sanitize_email($text('email'))),
     'health' => !empty($_POST['health']),
     'terms' => !empty($_POST['terms']),
+    'consent' => !empty($_POST['data_consent']),
   ];
   // One box for the number. Someone outside India starts it with + and their country code.
   if (preg_match('/^(\+|00)(?!\s*91)/', $values['typed_phone'])) {
@@ -66,6 +67,9 @@ function nirog_wow_read_form() {
   }
   if (!$values['terms']) {
     $errors['terms'] = 'Please agree to this before you join.';
+  }
+  if (!$values['consent']) {
+    $errors['consent'] = 'Please tick this so that we may use your details.';
   }
   return [$values, $errors];
 }
@@ -301,6 +305,11 @@ function nirog_wow_submit_place($do) {
   }
 
   if ('invite' === $do) {
+    if (empty($_POST['invite_permission'])) {
+      set_transient('nirog_wow_told_' . $member, ['bad', 'Please tick the box to say that you have their permission.'], 300);
+      wp_safe_redirect(nirog_wow_place_url($member) . '#invite');
+      exit;
+    }
     $list = function ($key) { return isset($_POST[$key]) && is_array($_POST[$key]) ? array_filter(wp_unslash($_POST[$key]), 'is_string') : []; };
     $result = nirog_wow_invite_people($member, $list('iname'), $list('iemail'));
     set_transient('nirog_wow_told_' . $member, is_wp_error($result) ? ['bad', $result->get_error_message()] : ['good', 1 === $result ? 'Your invitation is on its way.' : 'Your ' . $result . ' invitations are on their way.'], 300);

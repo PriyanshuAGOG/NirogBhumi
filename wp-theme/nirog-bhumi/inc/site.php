@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.7.13';
+const NIROG_SITE_VERSION = '1.8.0';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -50,6 +50,18 @@ function nirog_site_articles() {
 /** The full notice under the Digital Personal Data Protection Act, 2023 is the first part of the privacy policy. */
 function nirog_data_notice_url() {
   return home_url('/privacy-policy/#data-notice');
+}
+
+/** Bump this whenever the wording below changes, so each saved consent says which words were agreed to. */
+const NIROG_CONSENT_VERSION = '2027-01';
+
+/**
+ * The notice and the unticked box shown wherever a form asks for personal details
+ * (Digital Personal Data Protection Act, 2023). $what and $why are plain text.
+ */
+function nirog_consent_html($what, $why, $field = 'data_consent') {
+  echo '<div class="nb-consent"><p><strong>Data protection notice.</strong> We collect ' . esc_html($what) . '. We use these only ' . esc_html($why) . ', and keep them only as long as needed for that or as the law requires. You can see, correct or delete your details, withdraw your consent or raise a complaint with us at <a href="mailto:priyanshu@nirogbhumi.com">priyanshu@nirogbhumi.com</a>. If we do not settle it, you can complain to the Data Protection Board of India. <a target="_blank" rel="noopener" href="' . esc_url(nirog_data_notice_url()) . '">Read the full notice</a>.</p>';
+  echo '<label><input type="checkbox" name="' . esc_attr($field) . '" value="yes" required><span>I am 18 or older, and I consent to Nirog Bhumi using my details as described above.</span></label></div>';
 }
 
 /** One line beside a payment that has no tick boxes of its own. */
