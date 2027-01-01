@@ -284,17 +284,17 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 /* Homepage opening on a phone: the picture and the words fill the first screen */
 .nw>.ph-hero.nw-hero-wow{min-height:calc(100svh - 64px)}
 .nw .nw-hero-wow .nw-hero-art{order:0;flex:1 0 auto}
-.nw .nw-hero-wow .ph-hero__text{padding:24px 24px 24px!important;gap:16px!important;align-items:stretch!important;text-align:center;background:var(--paper)}
-.nw.nw-p-home .ph-hero.nw-hero-wow .nw-h1{font-size:clamp(32px,9.8vw,38px)!important;line-height:1.18!important}
+.nw .nw-hero-wow .ph-hero__text{padding:24px!important;gap:16px!important;align-items:stretch!important;text-align:center;background:var(--paper)}
+.nw.nw-p-home .ph-hero.nw-hero-wow .nw-h1{font-size:clamp(32px,9.8vw,40px)!important;line-height:1.18!important}
 .nw.nw-p-home .ph-hero.nw-hero-wow .nw-h1 br{display:inline}
 .nw .nw-hero-wow .nw-lead{font-size:16px;line-height:1.65;text-wrap:balance}
-.nw-hero-art__mark{width:min(72%,280px,34svh);margin-top:20px}
-.nw .nw-hero-art__name{font-size:clamp(21px,7.2vw,28px);margin:14px 8px 22px}
-.nw-hero-art__plate{width:min(82%,320px,40svh)}
+.nw-hero-art__mark{width:min(82%,360px,40svh)}
+.nw .nw-hero-art__name{font-size:clamp(21px,7.2vw,30px);margin:12px 8px 16px}
+.nw-hero-art__plate{width:min(96%,440px,50svh)}
 @media (max-height:700px){
-.nw-hero-art__mark{margin-top:12px}
-.nw .nw-hero-art__name{margin-bottom:16px}
-.nw-hero-art__plate{width:min(70%,260px,30svh)}
+.nw-hero-art__mark{width:min(76%,300px,36svh);padding-top:12px}
+.nw .nw-hero-art__name{margin:8px 8px 14px}
+.nw-hero-art__plate{width:min(80%,300px,34svh)}
 .nw .nw-hero-wow .ph-hero__text{padding:14px 24px 18px!important;gap:10px!important}
 .nw .nw-hero-wow .nw-lead{line-height:1.5}
 }
