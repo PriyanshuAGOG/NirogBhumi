@@ -3,7 +3,7 @@
 $p = nirog_wow_prices();
 get_header(); ?>
 <main class="nw nw-p-wow">
-<section class="ph-wowhero" style="background: #eee8dc; padding: clamp(28px, 3.4vw, 44px) clamp(24px, 5vw, 64px) clamp(44px, 5vw, 64px)">
+<section id="watch" class="ph-wowhero" style="background: #eee8dc; padding: clamp(28px, 3.4vw, 44px) clamp(24px, 5vw, 64px) clamp(44px, 5vw, 64px)">
 <div class="nw-wrap" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
 <div style="flex: 999 1 560px; min-width: 0">
 <?php $cover = '<img src="' . nb_img('wow-video-cover-2.jpg') . '" srcset="' . nb_img('wow-video-cover-2-800.jpg') . ' 800w, ' . nb_img('wow-video-cover-2.jpg') . ' 1600w" sizes="(max-width: 767px) 100vw, 760px" width="1600" height="900" alt="WoW. Let us make friends with food again. Gautam smiles beside a plate of vegetables, paneer and roti." fetchpriority="high" decoding="async"'; ?>
