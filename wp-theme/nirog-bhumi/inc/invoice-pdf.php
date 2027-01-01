@@ -251,7 +251,7 @@ function nirog_bhumi_render_invoice_pdf($data) {
   $bill_detail = $location_lines;
   if ($data['phone'] !== '') $bill_detail[] = 'Phone: ' . $data['phone'];
   if ($data['email'] !== '') $bill_detail[] = 'Email: ' . $data['email'];
-  $bill_detail[] = 'GSTIN: ' . $data['customer_gstin'];
+  if ((string) $data['customer_gstin'] !== '') $bill_detail[] = 'GSTIN: ' . $data['customer_gstin'];
 
   $bill_box_top = 194;
   $bill_rows_top = 245;
