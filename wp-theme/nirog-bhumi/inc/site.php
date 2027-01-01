@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.6.13';
+const NIROG_SITE_VERSION = '1.6.14';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -40,12 +40,10 @@ function nirog_site_articles() {
     if (!$post || 'publish' !== $post->post_status) {
       continue;
     }
-    $topics = wp_get_post_terms($post->ID, 'nb_education_topic', ['fields' => 'names']);
-    $topic = !is_wp_error($topics) && $topics ? html_entity_decode($topics[0], ENT_QUOTES, 'UTF-8') : '';
-    $articles[] = ['title' => html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => 'Miscellaneous' === $topic ? 'Good health' : $topic, 'say' => $say, 'away' => false];
+    $articles[] = ['title' => html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => 'Nirog Bhumi', 'say' => $say, 'away' => false];
   }
-  $articles[] = ['title' => 'How slow chewing can help prevent diabetes and other health issues', 'url' => 'https://timesofindia.indiatimes.com/life-style/health-fitness/health-news/how-slow-chewing-can-help-prevent-diabetes-and-other-health-issues/articleshow/112176800.cms', 'topic' => 'Food, from Times of India', 'say' => 'Why eating slowly helps you feel full sooner.', 'away' => true];
-  $articles[] = ['title' => 'Vegetables before carbs and food sequence', 'url' => 'https://www.nytimes.com/2024/04/02/well/eat/vegetables-carbs-food-sequence.html', 'topic' => 'Food, from The New York Times', 'say' => 'How eating vegetables first can slow glucose spikes.', 'away' => true];
+  $articles[] = ['title' => 'How slow chewing can help prevent diabetes and other health issues', 'url' => 'https://timesofindia.indiatimes.com/life-style/health-fitness/health-news/how-slow-chewing-can-help-prevent-diabetes-and-other-health-issues/articleshow/112176800.cms', 'topic' => 'Times of India', 'say' => 'Why eating slowly helps you feel full sooner.', 'away' => true];
+  $articles[] = ['title' => 'Bollywood template of big biceps and 6-pack is not fitness', 'url' => 'https://timesofindia.indiatimes.com/life-style/health-plus/bollywood-template-of-big-biceps-6-pack-isnt-fitness-living-healthy-is/articleshow/129633763.cms', 'topic' => 'Times of India', 'say' => 'Fitness is about healthy living, more than big muscles.', 'away' => true];
   return $articles;
 }
 
