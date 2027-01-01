@@ -16,7 +16,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec">
 <div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Why you should join WoW</h2><p class="nw-lead">Your health depends, to a great extent, on the quality and quantity of the food you consume. When it is right, your blood sugar, blood pressure and cholesterol are more likely to stay in a healthy range.</p></div>
+<div class="nw-stack"><h2 class="nw-h2">Why you should join <img src="<?php echo nb_img('wow-mark.svg'); ?>" width="1558" height="466" alt="WoW" style="display: inline-block; width: auto; height: 1.15em; vertical-align: -0.11em; margin: 0 0.06em" loading="lazy" decoding="async"></h2><p class="nw-lead">Your health depends to a great extent on the quality and quantity of food you consume. When it is right, your blood sugar, blood pressure and cholesterol are more likely to stay in a healthy range.</p></div>
 <div style="border-top: 1px solid #304535">
 <div style="padding: 20px 0; border-bottom: 1px solid #d8d0c0"><h3 class="nw-h4">Knowing what to eat is the easy part</h3><p class="nw-p">The hard part is dealing with cravings, and the guilt that follows.</p></div>
 <div style="padding: 20px 0; border-bottom: 1px solid #d8d0c0"><h3 class="nw-h4">That is where WoW comes in</h3><p class="nw-p">You learn to differentiate between real hunger and cravings, so that good choices come more easily. This is done through gentle tools like meditation, yoga and journalling, rather than through restrictive diets.</p></div>
