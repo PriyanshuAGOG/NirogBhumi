@@ -281,8 +281,3 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .nw-tiers li{padding:8px 9px;font-size:14px;line-height:20px}
 .nw .nw-choice__price small{display:block;font-size:15px;line-height:20px}
 .nw .nw-invite{grid-template-columns:1fr;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-
-/* Homepage: on a phone, WoW is the opening section. The first hero follows it. */
-.nw.nw-p-home{display:flex;flex-direction:column}
-.nw.nw-p-home>.nw-home-wow{order:-1}
-.nw.nw-p-home>.ph-hero{background:var(--paper)!important}
