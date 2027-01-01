@@ -30,7 +30,7 @@ get_header(); ?>
 <div class="nw-stack" style="gap: 22px">
 <img src="<?php echo nb_img('wow-logo.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo ph-logo" style="margin-left: -8px">
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.6vw, 58px)"><?php echo esc_html($name); ?> has saved you a place in a WoW Circle.</h1>
-<p class="nw-lead">Eight weeks online to make friends with food again. No forbidden foods, no calorie counting, and good company. <?php echo esc_html(nirog_wow_begins(nirog_wow_get($circle, 'batch'))); ?></p>
+<p class="nw-lead">Welcome to WoW, an eight-week online programme to help you eat calmly and without guilt. <?php echo esc_html(nirog_wow_begins(nirog_wow_get($circle, 'batch'))); ?></p>
 <div class="nw-list nw-full">
 <?php
 $members = nirog_wow_circle_members($circle);
