@@ -240,7 +240,7 @@
   if (day) {
     var texts = [
       ['Wake up with the sun.', 'Step outside for a few minutes of morning light.', '#f8d9bd', '#bccb8c'],
-      ['Eat your main meal while the sun is high.', 'Keep it fresh, local and close to the way it grew.', '#cfe7f0', '#a9c46c'],
+      ['Eat your main meal at midday.', 'Choose fresh, seasonal food that is grown near you.', '#cfe7f0', '#a9c46c'],
       ['Go out into the light and move.', 'Fresh air is free, and the dog agrees.', '#f5c596', '#a8b56c'],
       ['When the day ends, let it end, and sleep.', 'An early night makes an early morning easy.', '#8391c4', '#7f9474']
     ];
