@@ -85,13 +85,13 @@ get_header(); ?>
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle is smaller than planned. You choose.</h1>
 <p class="nw-lead">Your price was for <?php echo (int) nirog_wow_get($circle, 'size'); ?> people, and there are <?php echo (int) nirog_wow_circle_count($circle); ?> of you now. <?php echo 'paused' === $status ? 'Your lessons are resting until you choose.' : 'Please choose by ' . esc_html(nirog_wow_date(nirog_wow_get($circle, 'decide_by'))) . '.'; ?></p>
 <?php elseif ($new && $circle && !$is_lead) : ?>
-<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">You are in <?php echo esc_html(nirog_wow_first_name((int) nirog_wow_get($circle, 'lead'))); ?>’s Circle.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">You are in <?php $lead = (int) nirog_wow_get($circle, 'lead'); echo esc_html(nirog_wow_get($lead, 'name') ? nirog_wow_first_name($lead) : 'your friend'); ?>’s Circle.</h1>
 <?php elseif ($new && $circle) : ?>
 <h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Your Circle has begun. Now bring them in.</h1>
 <?php elseif ($new) : ?>
 <img src="<?php echo nb_img('wow-mark.svg'); ?>" width="1558" height="466" alt="WoW" style="width: 220px; height: auto"><h1 class="nw-h1">You are in. Welcome to WoW.</h1>
 <?php else : ?>
-<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)">Namaste, <?php echo esc_html(nirog_wow_first_name($id)); ?>.</h1>
+<h1 class="nw-h1 ph-h1" style="font-size: clamp(40px, 4.4vw, 54px)"><?php echo esc_html(nirog_wow_get($id, 'name') ? 'Namaste, ' . nirog_wow_first_name($id) . '.' : 'Your WoW page'); ?></h1>
 <?php endif; ?>
 <?php if ('difference' === $done && !$owes) : ?><p class="nw-alert nw-alert--good" role="status">Thank you. Your place is settled.</p><?php endif; ?>
 <?php if ('more' === $done) : ?><p class="nw-alert nw-alert--good" role="status">Your new places are ready. Share your link with your people.</p><?php endif; ?>
@@ -185,7 +185,7 @@ get_header(); ?>
 if ('refund_requested' === $status) { echo 'Your request is with our team. There is nothing more to do.'; }
 elseif ($can_refund) { echo 'If WoW is not for you, we return ' . ($gift && !$is_lead ? 'the fee to the person who paid it' : 'your money') . '. You do not need to give a reason.'; }
 else { echo 'Your first week is over, so the fee can no longer be returned. If something is not working for you, please tell us. We would like to put it right.'; } ?></p>
-<a class="nw-link" href="<?php echo esc_url(nb_whatsapp_url('Namaste. I am ' . nirog_wow_get($id, 'name') . ', and I have a question about WoW.')); ?>">Talk to us on WhatsApp</a></div>
+<a class="nw-link" href="<?php echo esc_url(nb_whatsapp_url(nirog_wow_get($id, 'name') ? 'Namaste. I am ' . nirog_wow_get($id, 'name') . ', and I have a question about WoW.' : 'Namaste. I have a question about WoW.')); ?>">Talk to us on WhatsApp</a></div>
 <?php if ($can_refund && 'refund_requested' !== $status) : $seats = nirog_wow_refundable_seats($id); $payer = nirog_wow_payer($id); ?>
 <details class="nw-faq"<?php echo 'refund' === $done ? ' open' : ''; ?>><summary class="nw-faq__q">Ask for a refund</summary>
 <form method="post" class="nw-form" data-once style="padding-bottom: 24px"><?php $form('refund'); ?>

@@ -405,7 +405,7 @@ function nirog_wow_admin_refund_buttons($id) {
   nirog_wow_admin_button('refund', $id, 'Approve and send', 'button button-primary', 'Send this refund now? The place will close.');
   nirog_wow_admin_button('refund_by_hand', $id, 'I have sent it myself', 'button', 'Mark this refund as already sent? The place will close.');
   nirog_wow_admin_button('keep', $id, 'They are staying');
-  $text = 'Namaste ' . nirog_wow_first_name($id) . ', this is Nirog Bhumi. We have your refund request, and we will take care of it. Before we send it, is there anything we could have done better, or anything we can help with?';
+  $text = 'Namaste' . (nirog_wow_get($id, 'name') ? ' ' . nirog_wow_first_name($id) : '') . ', this is Nirog Bhumi. We have your refund request, and we will take care of it. Before we send it, is there anything we could have done better, or anything we can help with?';
   echo '<a class="button" style="margin:0 6px 6px 0" target="_blank" rel="noopener" href="' . nirog_wow_link('https://wa.me/' . nirog_wow_member_whatsapp($id) . '?text=' . rawurlencode($text)) . '">Write to them first</a>';
 }
 

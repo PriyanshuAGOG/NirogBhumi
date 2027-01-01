@@ -89,7 +89,7 @@ function nirog_wow_message_words($id, $extra = []) {
     $login .= "\n\nThis is our WhatsApp group: " . $group;
   }
   $words = [
-    'name' => nirog_wow_first_name($id),
+    'name' => nirog_wow_get($id, 'name') ? nirog_wow_first_name($id) : '',
     'page' => nirog_wow_place_url($id),
     'join' => nirog_wow_url('join/'),
     'paid' => $order ? nirog_wow_rupees($order->get_total()) : '',
@@ -130,6 +130,9 @@ function nirog_wow_message_words($id, $extra = []) {
 }
 
 function nirog_wow_fill($text, $words) {
+  if (isset($words['name']) && '' === $words['name']) {
+    $text = preg_replace('/Namaste \{\{name\}\}[,.]?\s*/', '', $text); // No greeting when we do not know the name.
+  }
   $pairs = [];
   foreach ($words as $key => $value) {
     $pairs['{{' . $key . '}}'] = (string) $value;
@@ -232,7 +235,7 @@ function nirog_wow_admin_url($args = []) {
 /** A WhatsApp welcome, ready to send with one tap from the team's phone. */
 function nirog_wow_whatsapp_welcome($id) {
   $words = nirog_wow_message_words($id);
-  $text = "Namaste {$words['name']}, this is Nirog Bhumi. Your place in WoW is confirmed. {$words['start_line']}\n\n{$words['login_line']}\n\nYour own WoW page: {$words['page']}";
+  $text = 'Namaste' . ('' === $words['name'] ? '' : ' ' . $words['name']) . ", this is Nirog Bhumi. Your place in WoW is confirmed. {$words['start_line']}\n\n{$words['login_line']}\n\nYour own WoW page: {$words['page']}";
   return 'https://wa.me/' . nirog_wow_member_whatsapp($id) . '?text=' . rawurlencode($text);
 }
 
