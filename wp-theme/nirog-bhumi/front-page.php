@@ -5,11 +5,10 @@ get_header(); ?>
 <main class="nw nw-p-home">
 <section class="ph-hero" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); background: #eee8dc">
 <div class="ph-hero__text" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; padding: clamp(44px, 6vw, 84px) clamp(24px, 5vw, 64px)">
-<h1 class="nw-h1" style="font-size: clamp(46px, 5.8vw, 76px); text-align: start">Good metabolic health begins with food.</h1>
-<p class="nw-lead">We help you care for your metabolic health, naturally. Food is the first thing that affects it, so that is where we begin, with our eight-week WoW programme.</p>
+<h1 class="nw-h1" style="font-size: clamp(46px, 5.8vw, 76px); text-align: start">Eat Well. Enjoy It Too.</h1>
+<p class="nw-lead">Learn how to eat well without any restrictive diets, with the help of yoga, meditation and journalling, in our eight-week WoW programme.</p>
 <div class="nw-actions">
 <a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">See the WoW programme</a>
-<a href="<?php echo esc_url(home_url('/our-philosophy/')); ?>" class="nw-btn nw-btn--ghost">Read our philosophy</a>
 </div>
 <p class="nw-note nw-note--16">WoW comes with a 7-day money-back guarantee.</p>
 </div>
@@ -31,13 +30,13 @@ get_header(); ?>
 <img src="<?php echo nb_img('wow-logo.svg'); ?>" width="1558" height="608" alt="WoW, What we Eat, Our Way" class="nw-wow-logo" loading="lazy" decoding="async">
 <h2 class="nw-h2">Come, let us make friends with food again.</h2>
 <p class="nw-lead">Eight weeks online to quiet the food noise and eat with calm.</p>
-<a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-btn">Watch the video and see what you get</a>
+<a href="<?php echo esc_url(home_url('/wow/#watch')); ?>" class="nw-btn">Watch the video and see what you get</a>
 </div>
-<a href="<?php echo esc_url(home_url('/wow/')); ?>" aria-label="Watch the WoW video" class="ph-cover" style="position: relative; display: block"><img src="<?php echo nb_img('wow-video-cover-2.jpg'); ?>" srcset="<?php echo nb_img('wow-video-cover-2-800.jpg'); ?> 800w, <?php echo nb_img('wow-video-cover-2.jpg'); ?> 1600w" sizes="(max-width: 1040px) 100vw, 560px" width="1600" height="900" alt="WoW. Let us make friends with food again. Gautam smiles beside a plate of vegetables, paneer and roti." style="display: block; width: 100%; height: auto; border-radius: 2px" loading="lazy" decoding="async"><span aria-hidden="true" style="position: absolute; left: 20px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; background: #f8f6ef; display: flex; align-items: center; justify-content: center"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg></span></a>
+<a href="<?php echo esc_url(home_url('/wow/#watch')); ?>" aria-label="Watch the WoW video" class="ph-cover" style="position: relative; display: block"><img src="<?php echo nb_img('wow-video-cover-2.jpg'); ?>" srcset="<?php echo nb_img('wow-video-cover-2-800.jpg'); ?> 800w, <?php echo nb_img('wow-video-cover-2.jpg'); ?> 1600w" sizes="(max-width: 1040px) 100vw, 560px" width="1600" height="900" alt="WoW. Let us make friends with food again. Gautam smiles beside a plate of vegetables, paneer and roti." style="display: block; width: 100%; height: auto; border-radius: 2px" loading="lazy" decoding="async"><span aria-hidden="true" style="position: absolute; left: 20px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; background: #f8f6ef; display: flex; align-items: center; justify-content: center"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg></span></a>
 </div>
 </section>
 <section class="nw-sec">
-<div class="nw-wrap nw-split">
+<div class="nw-wrap nw-split nw-split--one">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Frequently asked Questions</h2></div>
 <div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('home'), true); ?><?php nirog_faqs_all_link(); ?></div>
 </div>

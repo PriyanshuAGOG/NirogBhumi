@@ -231,3 +231,13 @@ body{margin:0;background:var(--paper)}
 .nw-btn--big{font-size:20px;padding:20px 32px}
 .nw-btn[disabled]{opacity:.65;cursor:default}
 .nw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The privacy notice beside every payment, on new and older pages alike. */
+.nb-privacy{display:block!important;margin:0;color:var(--muted);font:400 15px/24px var(--sans)!important;text-align:left}
+.nb-privacy p{margin:0!important;font:inherit!important;color:inherit;max-width:44em}
+.nb-privacy p+p{margin-top:8px!important}
+.nb-privacy strong{font-weight:600;color:var(--ink)}
+.nb-privacy a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+form+.nb-privacy,.summary-card .nb-privacy{margin:14px 0 18px}
+.summary-card .nb-privacy p{max-width:none}
+.minimal-consultation-payment .nb-privacy{width:min(100%,560px);margin:24px auto 0}

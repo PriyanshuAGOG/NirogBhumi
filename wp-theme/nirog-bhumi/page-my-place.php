@@ -39,20 +39,23 @@ get_header(); ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-stack" style="min-height: 380px; justify-content: center" role="status"><h1 class="nw-h1">We are confirming your payment.</h1><p class="nw-lead">This usually takes a few seconds. The page will refresh by itself.</p><p class="nw-text">If money has left your account, please do not pay again. We will email you as soon as it is confirmed.</p><a class="nw-link" href="<?php echo esc_url(nirog_wow_place_url($id)); ?>">I did not finish paying</a></div></section>
 
 <?php elseif (in_array($status, ['pending', 'lapsed'], true)) :
+  $known = nirog_wow_get($id, 'name') && nirog_wow_get($id, 'email'); // Nobody pays for a place that has no person in it.
   $p = nirog_wow_prices();
   $friend = 'friend' === nirog_wow_get($id, 'role');
   $places = $circle && !$friend && 'all' === nirog_wow_get($circle, 'pay') ? (int) nirog_wow_get($circle, 'size') : 1;
   $can = $friend ? nirog_wow_circle_accepts($circle) : nirog_wow_is_open();
   $price = $friend ? ($can ? nirog_wow_circle_join_price($circle) : 0) : nirog_wow_each($p['base'], $circle ? (int) nirog_wow_get($circle, 'size') : 1) * $places; ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-split">
-<div class="nw-stack"><h1 class="nw-h1">Your place is not paid for yet.</h1><p class="nw-lead">Namaste <?php echo esc_html(nirog_wow_first_name($id)); ?>. Your details are saved, so there is nothing to fill in again.</p><p class="nw-text">If money has left your account, please do not pay again. <a href="<?php echo esc_url(nb_whatsapp_url('Namaste. I paid for WoW, but my page says that it is not paid.')); ?>">Message us</a> and we will look into it.</p></div>
+<div class="nw-stack"><h1 class="nw-h1">Your place is not paid for yet.</h1><p class="nw-lead"><?php echo $known ? 'Your details are saved, so you need not fill in the details again.' : 'We do not have your name and email with this place, so please fill them in once.'; ?></p><p class="nw-text">If money has left your account, please do not pay again. <a href="<?php echo esc_url(nb_whatsapp_url('Namaste. I paid for WoW, but my page says that it is not paid.')); ?>">Message us</a> and we will look into it.</p></div>
 <div class="nw-card nw-stack">
-<?php if ($can) : ?>
+<?php if (!$known) : ?>
+<h2 class="nw-h3">Please add your details.</h2><p class="nw-text">It takes about two minutes.</p><a class="nw-btn" href="<?php echo esc_url($friend && $can ? nirog_wow_circle_url($circle) : home_url('/wow/join/')); ?>">Fill in my details</a>
+<?php elseif ($can) : ?>
 <p class="nw-p"><?php echo $circle ? esc_html($places > 1 ? 'A Circle of ' . $places . ', all places' : 'Your place in a Circle') : 'One place in WoW'; ?></p>
 <p class="nw-price__now nw-p"><?php echo esc_html(nirog_wow_rupees($price)); ?></p>
 <p class="nw-note nw-note--16">GST included. 7-day money-back guarantee.</p>
 <form method="post" data-once><?php $form('pay'); ?><button class="nw-btn nw-btn--big">Pay <?php echo esc_html(nirog_wow_rupees($price)); ?> and join</button></form>
-<?php nirog_wow_places_html(); ?>
+<?php nirog_wow_places_html(); nirog_privacy_notice('wow'); ?>
 <?php else : ?>
 <h2 class="nw-h3">This is no longer open.</h2><p class="nw-text">You can still join WoW by yourself.</p><a class="nw-btn" href="<?php echo esc_url(home_url('/wow/join/')); ?>">Join WoW</a>
 <?php endif; ?>
@@ -99,7 +102,7 @@ get_header(); ?>
 <?php if ($owes && 'refund_requested' !== $status) : ?>
 <div class="nw-list nw-full">
 <div class="nw-row nw-soft-row"><h2 class="nw-h4">Invite someone else</h2><p class="nw-p">If the place fills, nobody pays anything more.</p><?php if ($accepts) : ?><p class="nw-p" style="padding-top: 12px"><a class="nw-btn" href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share on WhatsApp</a></p><?php endif; ?></div>
-<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. We will not ask again.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form></div>
+<div class="nw-row nw-soft-row"><h2 class="nw-h4">Pay the difference of <?php echo esc_html(nirog_wow_rupees($owes)); ?></h2><p class="nw-p">Carry on as you are. We will not ask again.</p><form method="post" data-once style="padding-top: 12px"><?php $form('difference'); ?><button class="nw-btn nw-btn--ghost">Pay <?php echo esc_html(nirog_wow_rupees($owes)); ?></button></form><?php nirog_privacy_notice('short'); ?></div>
 <?php if ($can_refund) : ?><div class="nw-row nw-soft-row"><h2 class="nw-h4">Take a full refund</h2><p class="nw-p">We will not ask why. <a href="#refund">Ask for my refund</a></p></div><?php endif; ?>
 </div>
 <?php endif; ?>
@@ -140,7 +143,7 @@ get_header(); ?>
 <details class="nw-faq nw-full"><summary class="nw-faq__q">Pay for more places</summary><form method="post" class="nw-form" data-once style="padding-bottom: 20px"><?php $form('more'); ?>
 <div><label for="c-more" class="nw-label">How many more?</label><select id="c-more" name="more" class="nw-input"><?php for ($n = 1; $n <= $can_pay_more; $n++) : ?><option value="<?php echo $n; ?>"><?php echo esc_html((1 === $n ? 'One more place' : $n . ' more places') . ', ' . nirog_wow_rupees(nirog_wow_more_price($circle, $n))); ?></option><?php endfor; ?></select></div>
 <p class="nw-text">From three places the price is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 3))); ?> each, and from five it is <?php echo esc_html(nirog_wow_rupees(nirog_wow_each((int) nirog_wow_get($circle, 'base'), 5))); ?> each, for every place. What you have paid is already taken off.</p>
-<button class="nw-btn nw-btn--ghost">Pay and add them</button></form></details>
+<button class="nw-btn nw-btn--ghost">Pay and add them</button><?php nirog_privacy_notice('short'); ?></form></details>
 <?php endif; ?>
 <?php elseif ('active' === $status && nirog_wow_can_start_circle($id)) :
   $base = (int) nirog_wow_get($id, 'base'); $each3 = nirog_wow_each($base, 3); $each5 = nirog_wow_each($base, 5); ?>

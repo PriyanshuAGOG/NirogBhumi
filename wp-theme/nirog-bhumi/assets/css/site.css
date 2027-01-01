@@ -40,6 +40,7 @@
 .nw-wrap{max-width:1152px;margin:0 auto}
 .nw-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px 80px;align-items:start}
 .nw-split--middle{align-items:center}
+.nw-split--one{grid-template-columns:minmax(0,860px)}
 .nw-stack{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .nw-actions{display:flex;flex-wrap:wrap;gap:14px}
 .nw-full{width:100%}
@@ -113,7 +114,8 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 .nw-video{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
 .nw-video img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:2px}
 .nw-video__label{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:16px;background:var(--paper);color:var(--ink);padding:14px 24px 14px 18px;border-radius:2px;font:500 19px/24px var(--sans)}
-.nw-video-frame{width:100%;aspect-ratio:16/9;background:#1f3024;border-radius:2px;overflow:hidden}
+.nw-video__sound{position:absolute;left:16px;top:16px;border:0;border-radius:2px;background:var(--paper);color:var(--ink);padding:12px 20px;font:500 18px/24px var(--sans);cursor:pointer}
+.nw-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#1f3024;border-radius:2px;overflow:hidden}
 .nw-video-frame iframe,.nw-video-frame video{display:block;width:100%;height:100%;border:0}
 
 /* Philosophy: the sun slider */

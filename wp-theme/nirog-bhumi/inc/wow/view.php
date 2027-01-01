@@ -52,7 +52,7 @@ function nirog_wow_detail_fields($email_label = 'Email, for your receipt and log
 
 function nirog_wow_declaration_fields() {
   ?>
-  <div><label class="nw-check"><input type="checkbox" name="health" value="1" required class="nw-check__box"<?php checked(nirog_wow_form_value('health')); ?>><span>I am 18 or older and I am not pregnant. If I have a health condition, I will keep my doctor informed and will not change any medicine on my own. If this is not true for you, please <a href="<?php echo esc_url(nb_whatsapp_url('Namaste. I have a question before I join WoW. ')); ?>">write to us</a> first.</span></label><?php echo nirog_wow_error_html('health'); ?></div>
+  <div><label class="nw-check"><input type="checkbox" name="health" value="1" required class="nw-check__box"<?php checked(nirog_wow_form_value('health')); ?>><span>I am 18 or older and I am not pregnant (for females). If I have a health condition, I will keep my doctor informed and will not change any medicine or diet on my own.</span></label><?php echo nirog_wow_error_html('health'); ?></div>
   <div><label class="nw-check"><input type="checkbox" name="terms" value="1" required class="nw-check__box"<?php checked(nirog_wow_form_value('terms')); ?>><span>I agree to the <a href="<?php echo esc_url(home_url('/terms-and-conditions/')); ?>">terms</a>, <a href="<?php echo esc_url(home_url('/cancellation-refund-policy/')); ?>">refund</a> and <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">privacy policies</a>, and to receive programme messages on WhatsApp.</span></label><?php echo nirog_wow_error_html('terms'); ?></div>
   <?php
 }

@@ -24,12 +24,13 @@ get_header(); ?>
 <section class="nw-sec nw-sec--short">
 <div class="nw-wrap nw-split">
 <div class="nw-stack"><h2 class="nw-h2">Is it your stomach that is hungry, or your mind creating food noise?</h2><p class="nw-lead">Learn to tell them apart, and food can be your friend again. That is where better metabolic health begins.</p><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div>
+<div><h3 class="nw-h3 nw-h3--big" style="padding-bottom: 14px">Have you been there?</h3>
 <div class="nw-list ph-says" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: 25px; line-height: 36px">
 <p class="nw-row">You have tried diet after diet, and each one has failed you.</p>
 <p class="nw-row">You eat well all day, then snack your way through the evening.</p>
 <p class="nw-row">You enjoy something, and then feel guilty about it.</p>
 <p class="nw-row">You crave for food when you are tired, bored or upset, and only notice later.</p>
-</div>
+</div></div>
 </div>
 </section>
 <section class="nw-sec nw-sec--short" style="padding-top: 0">
@@ -46,7 +47,7 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--short nw-sec--soft">
 <div class="nw-wrap" style="display: flex; flex-direction: column; gap: 44px">
-<div class="nw-stack" style="gap: 14px"><h2 class="nw-h2">Three simple practices, every day</h2><p class="nw-lead">No diet chart. These three practices change how you relate to food.</p></div>
+<div class="nw-stack" style="gap: 14px"><h2 class="nw-h2">Three simple practices, every day</h2><p class="nw-lead">No diet chart. These three practices could change how you relate to food.</p></div>
 <div class="ph-practices" style="display: flex; flex-wrap: wrap; gap: 40px 56px">
 <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px"><img src="<?php echo nb_img('practice-meditation.jpg'); ?>" width="900" height="1100" alt="" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 0 8px -15px" loading="lazy" decoding="async"><h3 class="nw-h3">Meditation</h3><p class="nw-p">You sit and observe your breath, beginning with only two minutes. It helps you notice a craving before you act on it.</p></div><div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px"><img src="<?php echo nb_img('practice-yoga.jpg'); ?>" width="900" height="1100" alt="" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 0 8px -15px" loading="lazy" decoding="async"><h3 class="nw-h3">Yoga</h3><p class="nw-p">Gentle postures and breathing practices, for the body and the mind. This helps calm the mind and reduce hunger hormones.</p></div><div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px"><img src="<?php echo nb_img('practice-journalling.jpg'); ?>" width="900" height="1100" alt="" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 0 8px -15px" loading="lazy" decoding="async"><h3 class="nw-h3">Journalling</h3><p class="nw-p">Ten quiet minutes to write, draw or doodle. You begin to see your own patterns with food, without blame.</p></div>
 </div>
@@ -99,7 +100,7 @@ get_header(); ?>
 </div>
 </section>
 <section class="nw-sec nw-sec--short">
-<div class="nw-wrap nw-split">
+<div class="nw-wrap nw-split nw-split--one">
 <div class="nw-stack ph-split-head"><h2 class="nw-h2">Before you join</h2><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a><a href="<?php echo esc_url(nb_whatsapp_url()); ?>" class="nw-link">Ask us on WhatsApp</a></div>
 <div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('wow'), true); nirog_faqs_all_link(); ?></div>
 </div>

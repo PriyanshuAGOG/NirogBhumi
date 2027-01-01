@@ -78,7 +78,8 @@
     var count = join.elements.people, most = Number(join.dataset.most);
     var tier = function (n) { return n >= 5 ? 5 : (n >= 3 ? 3 : 1); };
     var settle = function () { count.value = Math.min(most, Math.max(2, Math.round(Number(count.value)) || 2)); };
-    var paint = function () {
+    var keep = 'nb-join';
+    var paint = function (event) {
       var circle = join.elements.who.value === 'circle';
       var people = circle ? Math.min(most, Math.max(2, Math.round(Number(count.value)) || 2)) : 1;
       var all = circle && join.elements.pay.value === 'all';
@@ -98,14 +99,29 @@
       set('save', rupees(full - now));
       set('who', !circle ? 'One place' : (all ? 'A Circle of ' + people + ', all places' : 'Your place in a Circle of ' + people));
       $$('[data-save-row]').forEach(function (row) { row.hidden = full <= now; });
+      // Remember the choice (never a name or number) for someone who comes back with the Back button.
+      if (event) { try { sessionStorage.setItem(keep, JSON.stringify({ circle: circle, people: people, all: all })); } catch (e) {} }
     };
-    var step = function (by) { settle(); count.value = Math.min(most, Math.max(2, Number(count.value) + by)); paint(); };
+    var step = function (by) { settle(); count.value = Math.min(most, Math.max(2, Number(count.value) + by)); paint(true); };
     $('[data-less]').addEventListener('click', function () { step(-1); });
     $('[data-more]').addEventListener('click', function () { step(1); });
-    count.addEventListener('blur', function () { settle(); paint(); });
+    count.addEventListener('blur', function () { settle(); paint(true); });
     join.addEventListener('input', paint);
     join.addEventListener('change', paint);
+    join.addEventListener('submit', function () { paint(true); });
     paint();
+    window.addEventListener('pageshow', function (event) {
+      var visit = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, was = null;
+      if (!event.persisted && visit && visit.type === 'back_forward') {
+        try { was = JSON.parse(sessionStorage.getItem(keep)); } catch (e) {}
+        if (was) {
+          join.elements.who.value = was.circle ? 'circle' : 'me';
+          join.elements.pay.value = was.all ? 'all' : 'each';
+          if (was.circle) { count.value = was.people; }
+        }
+      }
+      paint(); // The browser may have filled the boxes again by itself.
+    });
   }
 
   // Never send a payment form twice.
@@ -162,28 +178,60 @@
     });
   }
 
-  // The WoW video loads only when someone asks for it.
+  // A link to one question, such as /faqs/#circle, opens it.
+  var openAsked = function () {
+    var asked = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (asked && asked.classList.contains('nw-faq')) { asked.open = true; asked.scrollIntoView(); }
+  };
+  openAsked();
+  window.addEventListener('hashchange', openAsked);
+
+  // The WoW video loads only when someone asks for it: here, or with a link to /wow/#watch.
+  // Some browsers do not let a page begin with sound. Then it begins silently, with a button for the sound.
   var video = $('[data-wow-video]');
   if (video) {
-    video.addEventListener('click', function () {
+    var play = function (arrived) {
+      if (!video) { return; }
       var url = video.dataset.wowVideo, frame = document.createElement('div'), player;
       var yt = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/), vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      var quiet = arrived && !(navigator.userActivation && navigator.userActivation.hasBeenActive);
       frame.className = 'nw-video-frame';
       if (yt || vimeo) {
         player = document.createElement('iframe');
-        player.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&rel=0' : 'https://player.vimeo.com/video/' + vimeo[1] + '?autoplay=1';
+        player.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&playsinline=1&rel=0' + (quiet ? '&mute=1' : '') : 'https://player.vimeo.com/video/' + vimeo[1] + '?autoplay=1' + (quiet ? '&muted=1' : '');
         player.allow = 'autoplay; fullscreen; picture-in-picture';
         player.allowFullscreen = true;
       } else {
         player = document.createElement('video');
-        player.src = url; player.controls = true; player.autoplay = true; player.playsInline = true;
+        player.src = url; player.controls = true; player.playsInline = true;
         player.poster = $('img', video).currentSrc;
       }
       player.title = 'What WoW is';
       frame.appendChild(player);
       video.replaceWith(frame);
-      player.focus();
-    });
+      video = null;
+      player.focus({ preventScroll: true });
+      if (!player.play) { return; }
+      player.play().catch(function (error) {
+        if (error.name !== 'NotAllowedError') { return; }
+        var sound = document.createElement('button');
+        sound.type = 'button'; sound.className = 'nw-video__sound'; sound.textContent = 'Tap for sound';
+        sound.addEventListener('click', function () { player.muted = false; player.currentTime = 0; player.play(); });
+        player.addEventListener('volumechange', function () { if (!player.muted) { sound.remove(); } });
+        player.muted = true;
+        frame.appendChild(sound);
+        player.play().catch(function () { player.muted = false; sound.remove(); });
+      });
+    };
+    var arrive = function () {
+      if (location.hash !== '#watch' || !video) { return; }
+      history.replaceState(history.state, '', location.pathname + location.search); // So that a refresh does not start it again.
+      video.scrollIntoView({ block: 'nearest' });
+      play(true);
+    };
+    video.addEventListener('click', function () { play(false); });
+    window.addEventListener('hashchange', arrive);
+    arrive();
   }
 
   // Philosophy: scrolling takes the sun from morning to night. The picture stays in view

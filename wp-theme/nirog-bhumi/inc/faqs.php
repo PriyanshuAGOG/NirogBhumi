@@ -18,6 +18,7 @@ function nirog_faq_list() {
   $list = [
     'metabolic' => [
       'title' => 'Metabolic health and food',
+      'later' => true,
       'questions' => [
         'metabolic' => ['What is metabolic health?', ['It is how well your body turns food into energy. Doctors usually look at blood sugar, blood pressure, cholesterol and other blood fats, and the size of your waist.']],
         'food-first' => ['Why do you begin with food?', ['Food is the first thing that affects your metabolic health, and you meet it several times a day. Sleep, movement and rest matter too, and they become easier when food is no longer a struggle.']],
@@ -32,13 +33,12 @@ function nirog_faq_list() {
         'yoga' => ['I have never done yoga. Can I join?', ['Yes. The practice begins gently. Start small, stay consistent, easy does it.']],
         'failed' => ['I have failed at every diet. Why would this work?', ['WoW does not ask for more willpower. Meditation helps you observe your hunger and cravings, and that awareness helps you choose well. If it is still not for you, cancel within 7 days of the beginning of the programme for a full refund.']],
         'anything' => ['Can I really eat anything?', ['No food is forbidden. Meditation increases awareness, which in turn gives you the skill to eat right.']],
-        'weight' => ['Will I lose weight?', ['Some people may, but it is not the aim and we do not promise it. We believe that as your awareness grows, you gain more control over how you eat, and over time this may help your weight. Results differ from person to person.']],
+        'weight' => ['Will I lose weight?', ['Some people may, but it is not the aim and we do not promise it. We believe that as your awareness grows, you gain more control over how you eat, and over time this may help reduce weight. Results differ from person to person.']],
         'ailment' => ['Can I join if I have diabetes or any other ailment?', ['Yes, you can join with diabetes or any other health condition. The only exception is pregnancy, so please do not join if you are pregnant. Some yoga poses are not safe with certain conditions, and we will tell you which ones to leave out. Please speak to your doctor before you change your diet or any medicine.']],
-        'not-for' => ['Who is WoW not for?', ['WoW is not a treatment for any disease or health condition. So keep your doctor informed before changing your diet. Never change your medicine on your own. If you are pregnant, please do not join.']],
         'weeks-1-4' => ['What happens in weeks 1 to 4?', ['Every morning, a recorded lesson guides you through the practice, step by step. Every evening, a short video helps what you learnt settle in and strengthens your resolve.']],
         'weeks-5-8' => ['What happens in weeks 5 to 8?', ['You practise what you learnt in the first four weeks, so that it becomes a part of who you are. Every evening, a short video strengthens your resolve. And a weekly check-in makes sure you feel supported.']],
         'begin' => ['When does it begin?', [$begins]],
-        'guarantee' => ['How does the 7-day money-back guarantee work?', ['Your seven days begin on the first day of the programme, or on the day you join if lessons have already begun. If you wish to cancel in that time, press one button on your own WoW page and we return your full fee.']],
+        'guarantee' => ['How does the 7-day money-back guarantee work?', ['Your seven days begin on the first day of the programme, or on the day you join if lessons have already begun. If you wish to cancel in that time, press the “Ask for a refund” button on your own WoW page and we return your full fee.']],
         'circle' => ['What is a WoW Circle?', ['Two or more people who join together comprise a WoW Circle, and there is no fixed number. Making a change all by oneself can be overwhelming. As a part of a Circle, that task becomes much easier. Each person gets ' . (int) nirog_wow_setting('circle3') . '% off in a Circle of three or four, and ' . (int) nirog_wow_setting('circle5') . '% off in a Circle of five or more. Two people pay the single price each. You can pay for everyone, or each person can pay their own share, and more friends can join until lessons begin.']],
       ],
     ],
@@ -55,6 +55,7 @@ function nirog_faq_list() {
     ],
     'safety' => [
       'title' => 'Safety, Medicine & Medical Supervision',
+      'later' => true,
       'questions' => [
         'safety-1' => ['Can I stop my medicines after joining?', ['No. Please do not stop or change any medicine suddenly, including diabetes medicines and insulin. If your health improves, medication changes must be discussed with and prescribed by your treating doctor.']],
         'safety-2' => ['Is Nirog Bhumi a replacement for my doctor?', ['No. Nirog Bhumi does not replace your doctor, diabetologist, diagnosis, emergency care or medical treatment. We provide education, lifestyle guidance, structured programs, habit support and natural health practices.']],
@@ -74,6 +75,7 @@ function nirog_faq_list() {
     ],
     'lifestyle' => [
       'title' => 'Lifestyle, Food & Yoga',
+      'later' => true,
       'questions' => [
         'lifestyle-1' => ['Is the program only about diet?', ['No. We work on food, movement, yoga, sleep, stress, digestion, habits, connection with nature, habit tracking and community support. The whole metabolic environment must improve.']],
         'lifestyle-2' => ['What kind of diet does Nirog Bhumi recommend?', ['Nirog Bhumi recommends fibre-rich, plant-based whole foods eaten as close to their natural form as possible, while reducing ultra-processed foods, refined carbohydrates, added sugars, fried foods and processed substitutes.']],
@@ -83,6 +85,7 @@ function nirog_faq_list() {
     ],
     'results' => [
       'title' => 'Results, Tracking & Commitment',
+      'later' => true,
       'questions' => [
         'results-1' => ['How soon can I see results?', ['Some people may notice early changes in energy, digestion, sleep or cravings within days or weeks. Deeper metabolic change takes time. The goal is sustainable improvement.']],
         'progress' => ['How will progress be tracked?', ['Progress may be tracked through blood sugar readings, HbA1c, weight, waist, habits, food discipline, sleep, movement, stress, digestion and energy.'], 'later'],
@@ -92,6 +95,7 @@ function nirog_faq_list() {
     ],
     'unsure' => [
       'title' => 'Still unsure?',
+      'later' => true,
       'questions' => [
         'unsure-1' => ['I am interested but confused. What should I do first?', ['Watch the short video on the WoW page. If you are still unsure, send us a message on WhatsApp and a person from our team will reply.']],
         'unsure-2' => ['Is this emergency care?', ['No. If you have very high or very low blood sugar, chest pain, breathlessness, fainting, severe weakness, confusion, infection or urgent symptoms, contact your doctor or emergency medical services immediately.']],
@@ -113,7 +117,7 @@ function nirog_faq_groups() {
 /** The questions shown on a page before "Read all FAQs". */
 function nirog_faq_top($page) {
   $top = [
-    'home' => [['metabolic', 'metabolic'], ['wow', 'diet'], ['wow', 'ailment'], ['wow', 'guarantee']],
+    'home' => [['wow', 'what'], ['wow', 'diet'], ['wow', 'ailment'], ['wow', 'guarantee']],
     'wow' => [['wow', 'time'], ['wow', 'yoga'], ['wow', 'failed'], ['wow', 'ailment'], ['wow', 'guarantee']],
     'consultation' => [['consultation', 'session'], ['consultation', 'ready'], ['remission', 'promise'], ['safety', 'insulin'], ['consultation', 'reschedule']],
   ];
@@ -126,8 +130,8 @@ function nirog_faq_top($page) {
 }
 
 function nirog_faqs_html($questions, $first_open = false) {
-  foreach ($questions as [$question, $answers]) {
-    echo '<details class="nw-faq"' . ($first_open ? ' open' : '') . '><summary class="nw-faq__q">' . esc_html($question) . '</summary>';
+  foreach ($questions as $key => [$question, $answers]) {
+    echo '<details class="nw-faq"' . (is_string($key) ? ' id="' . esc_attr($key) . '"' : '') . ($first_open ? ' open' : '') . '><summary class="nw-faq__q">' . esc_html($question) . '</summary>';
     foreach ($answers as $answer) {
       echo '<p class="nw-faq__a">' . esc_html($answer) . '</p>';
     }

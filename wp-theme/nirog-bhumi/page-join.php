@@ -40,10 +40,10 @@ get_header(); ?>
 <label class="nw-check" style="padding: 16px 0; border-bottom: 1px solid #d8d0c0; font-size: 18px; line-height: 30px"><input type="radio" name="pay" value="each"<?php checked('all' !== $pay); ?> class="nw-check__box" style="margin-top: 5px"><span><strong class="nw-strong">Each of us pays our own, <span data-each><?php echo esc_html(nirog_wow_rupees($each)); ?></span></strong><br>You pay yours now, then share one link with the others.</span></label>
 <label class="nw-check" style="padding: 16px 0; border-bottom: 1px solid #d8d0c0; font-size: 18px; line-height: 30px"><input type="radio" name="pay" value="all"<?php checked('all' === $pay); ?> class="nw-check__box" style="margin-top: 5px"><span><strong class="nw-strong">I will pay for all of us, <span data-all><?php echo esc_html(nirog_wow_rupees($each * $count)); ?></span></strong><br>All <span data-size><?php echo $count; ?></span> places are held at once. A lovely gift for family.</span></label>
 </div>
-<p class="nw-note nw-note--16" style="margin-top: 16px">The Circle price is for people who go through WoW together. If your Circle is smaller after the first week, you can invite another friend, pay the small difference, or take a full refund. <a href="<?php echo esc_url(home_url('/cancellation-refund-policy/')); ?>">How it works</a></p>
+<p class="nw-note nw-note--16" style="margin-top: 16px">The Circle price is for people who go through WoW together. If your Circle is smaller after the first week, due to a Circle mate withdrawing from WoW, you can invite another friend, pay the small difference, or take a full <a href="<?php echo esc_url(home_url('/cancellation-refund-policy/')); ?>">refund</a>. <a href="<?php echo esc_url(home_url('/faqs/#circle')); ?>">How does the Circle work?</a></p>
 </fieldset>
 <div class="nw-form"><h2 class="nw-h3">Your details</h2><?php nirog_wow_detail_fields(); ?></div>
-<div style="display: flex; flex-direction: column; gap: 16px"><?php nirog_wow_declaration_fields(); ?></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><?php nirog_wow_declaration_fields(); nirog_privacy_notice('wow'); ?></div>
 <div class="ph-only ph-total"><p><span>To pay now</span><strong data-now><?php echo esc_html(nirog_wow_rupees($now)); ?></strong></p><p data-save-row<?php echo $full > $now ? '' : ' hidden'; ?>><span>You save</span><span data-save><?php echo esc_html(nirog_wow_rupees($full - $now)); ?></span></p></div>
 <button type="submit" class="nw-btn nw-btn--big">Pay <span data-now><?php echo esc_html(nirog_wow_rupees($now)); ?></span> and join</button>
 </form>
@@ -58,7 +58,6 @@ get_header(); ?>
 </div>
 <?php if ($start && $start > time()) : ?><div><h2 class="nw-h4">We begin on <?php echo esc_html(nirog_wow_date($start)); ?></h2></div><?php endif; ?>
 <div><h2 class="nw-h4">7-day money-back guarantee</h2><p class="nw-small">If you feel that WoW is not for you, we return your full fee if you cancel within 7 days of the beginning of the programme.</p></div>
-<div><h2 class="nw-h4">What happens next</h2><p class="nw-small">You get an email and a WhatsApp message with your login and the group link. <?php echo esc_html(nirog_wow_begins(nirog_wow_joining_batch())); ?></p></div>
 </aside>
 </div>
 <?php endif; ?>

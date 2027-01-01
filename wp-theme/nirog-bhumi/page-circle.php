@@ -43,7 +43,7 @@ foreach ($taken as $id) : ?>
 <p class="nw-row nw-row--ends nw-soft-row"><span>One more friend</span><span>Waiting to join</span></p>
 <?php endfor; ?>
 </div>
-<a href="<?php echo esc_url(home_url('/wow/')); ?>" class="nw-link">First, watch what WoW is</a>
+<a href="<?php echo esc_url(home_url('/wow/#watch')); ?>" class="nw-link">First, watch what WoW is</a>
 </div>
 <div class="nw-card">
 <form method="post" class="nw-form" data-once>
@@ -53,9 +53,9 @@ foreach ($taken as $id) : ?>
 <?php else : ?>
 <div><h2 class="nw-h3 nw-h3--big">Your Circle price is <?php echo esc_html(nirog_wow_rupees($price)); ?></h2><p class="nw-p"><?php if ($price < $regular) : ?><s class="nw-muted"><?php echo esc_html(nirog_wow_rupees($regular)); ?></s> <strong class="nw-strong"><?php echo (int) round((1 - $price / $regular) * 100); ?>% off</strong> <?php endif; ?>GST included.</p></div>
 <?php endif; ?>
-<?php nirog_wow_form_alert(); nirog_wow_detail_fields('Email'); nirog_wow_declaration_fields(); ?>
+<?php nirog_wow_form_alert(); nirog_wow_detail_fields('Email'); nirog_wow_declaration_fields(); nirog_privacy_notice($gift ? 'gift' : 'wow'); ?>
 <button type="submit" class="nw-btn nw-btn--big"><?php echo $gift ? 'Take my place' : 'Pay ' . esc_html(nirog_wow_rupees($price)) . ' and join ' . esc_html($name); ?></button>
-<p class="nw-small"><strong class="nw-strong">7-day money-back guarantee,</strong> counted from the first lesson.<?php if (!$gift) : ?> The Circle price is for people who go through WoW together. <a href="<?php echo esc_url(home_url('/cancellation-refund-policy/')); ?>">How it works</a><?php endif; ?></p>
+<p class="nw-small"><strong class="nw-strong">7-day money-back guarantee,</strong> counted from the first lesson.<?php if (!$gift) : ?> The Circle price is for people who go through WoW together. <a href="<?php echo esc_url(home_url('/faqs/#circle')); ?>">How does the Circle work?</a><?php endif; ?></p>
 </form>
 <?php if ($invite) : ?><form method="post" style="padding-top: 12px"><input type="hidden" name="nb_wow_do" value="decline"><input type="hidden" name="i" value="<?php echo esc_attr($key); ?>"><?php wp_nonce_field('nb_wow_decline', 'nb_wow_nonce', false); ?><button class="nw-plain-button">Not this time, thank you</button></form><?php endif; ?>
 </div>

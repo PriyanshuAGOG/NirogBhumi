@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
   exit;
 }
 
-const NIROG_SITE_VERSION = '1.6.1';
+const NIROG_SITE_VERSION = '1.6.2';
 
 /* -------------------------------------------------------------------------
  * Helpers
@@ -27,17 +27,23 @@ function nb_img_size($file) {
   return $sizes[$file];
 }
 
-/** The newest articles, for the cards on the homepage. */
+/** Articles for the cards on the homepage: these three first, then the newest. The plate article stays on Learn only. */
 function nirog_site_articles($count) {
   $say = [
     'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health' => 'Caring for yourself without the harsh inner voice.',
     'can-meditation-help-us-eat-real-food' => 'What ultra-processed food does, and how awareness helps.',
     'the-most-ignored-medicine-for-diabetes-sleep' => 'Why sleep matters as much as food and movement.',
     'is-fibre-the-superfood-for-reversing-type-2-diabetes' => 'How whole plant foods help you reach enough fibre.',
-    'the-indian-diabetes-reversal-plate-a-practical-guide-to-glucose-balance' => 'A practical guide to building an everyday meal.',
   ];
+  $first = ['can-meditation-help-us-eat-real-food', 'beyond-self-blame-a-kinder-more-practical-way-to-care-for-your-health', 'is-fibre-the-superfood-for-reversing-type-2-diabetes'];
+  $place = function ($post) use ($first) {
+    $at = array_search($post->post_name, $first, true);
+    return false === $at ? count($first) : $at;
+  };
+  $posts = array_filter(get_posts(['post_type' => 'nb_education_post', 'post_status' => 'publish', 'numberposts' => 50]), function ($post) { return 0 !== strpos($post->post_name, 'the-indian-diabetes-reversal-plate'); });
+  usort($posts, function ($a, $b) use ($place) { return $place($a) <=> $place($b); });
   $articles = [];
-  foreach (get_posts(['post_type' => 'nb_education_post', 'post_status' => 'publish', 'numberposts' => $count + 5]) as $post) {
+  foreach ($posts as $post) {
     $title = get_the_title($post);
     if (!isset($articles[$title]) && count($articles) < $count) {
       $topics = wp_get_post_terms($post->ID, 'nb_education_topic', ['fields' => 'names']);
@@ -46,10 +52,39 @@ function nirog_site_articles($count) {
       $articles[$title] = ['title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'), 'url' => get_permalink($post), 'topic' => $topic, 'say' => $say[$post->post_name] ?? wp_trim_words(wp_strip_all_tags(get_the_excerpt($post)), 16)];
     }
   }
-  // Articles about food and good health come before the ones about diabetes.
-  usort($articles, function ($a, $b) { return (false !== stripos($a['title'], 'diabetes')) <=> (false !== stripos($b['title'], 'diabetes')); });
   return $articles;
 }
+
+/**
+ * The notice the Digital Personal Data Protection Act, 2023 asks for, shown
+ * beside every payment: what we take, why, and what the person can do about it.
+ * 'short' is for people who have already joined and read the whole of it.
+ */
+function nirog_privacy_notice($for) {
+  $link = function ($url, $text) { return '<a href="' . esc_url($url) . '">' . esc_html($text) . '</a>'; };
+  $policy = home_url('/privacy-policy/');
+  if ('short' === $for) {
+    echo '<p class="nb-privacy">We use your details only as our ' . $link($policy, 'privacy notice') . ' says, under the Digital Personal Data Protection Act, 2023.</p>';
+    return;
+  }
+  $what = 'consultation' === $for
+    ? 'We take your name, contact and billing details, and the health details you chose to share. We use them to hold your session, prepare for it, send your receipt and messages about it, and keep the records the law asks for.'
+    : 'We take your name, WhatsApp number, email and health declaration. We use them to give you your place and lessons, send ' . ('gift' === $for ? '' : 'your receipt and ') . 'programme messages, support you, and keep the records the law asks for.';
+  $pay = 'gift' === $for ? '' : ' Your payment is taken by our payment partner. We never store your card number or UPI PIN.';
+  $mail = 'priyanshu@nirogbhumi.com';
+  echo '<div class="nb-privacy"><p><strong>Your details and your privacy.</strong> ' . esc_html($what . $pay) . '</p>'
+    . '<p>Under the Digital Personal Data Protection Act, 2023, you can ask to see, correct or delete your details, or withdraw your consent, at any time. Write to our Grievance Officer, Priyanshu Agarwal, at ' . $link('mailto:' . $mail, $mail) . ' or ' . $link('tel:+919588810249', '+91 95888 10249') . '. If you withdraw it, we may not be able to continue the ' . ('consultation' === $for ? 'consultation' : 'programme') . ' for you. If our answer does not settle the matter, you can complain to the Data Protection Board of India. Read our full ' . $link($policy, 'privacy policy') . '.</p></div>';
+}
+
+/** WooCommerce's own checkout and payment page, used by consultations. */
+add_action('init', function () {
+  remove_action('woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text', 20);
+  add_action('woocommerce_checkout_terms_and_conditions', function () {
+    $order = is_wc_endpoint_url('order-pay') ? wc_get_order(absint(get_query_var('order-pay'))) : null;
+    $consultation = $order ? nirog_bhumi_order_has_consultation_product($order) : nirog_bhumi_cart_is_consultation_only();
+    nirog_privacy_notice($order && $order->get_meta('_nb_wow') ? 'wow' : ($consultation ? 'consultation' : 'short'));
+  }, 20);
+});
 
 /** Pages drawn in the new design, which use none of the older styles. */
 function nirog_site_is_new_page() {
@@ -241,7 +276,7 @@ add_filter('rank_math/sitemap/entry', function ($entry, $type, $object) {
 
 function nirog_site_seo() {
   if (is_front_page()) {
-    return ['Nirog Bhumi: good metabolic health begins with food', 'We help you care for your metabolic health, naturally. Begin with food in WoW, our eight-week online programme with no forbidden foods.'];
+    return ['Nirog Bhumi: eat well, and enjoy it too', 'Learn how to eat well without any restrictive diets, with the help of yoga, meditation and journalling, in our eight-week WoW programme.'];
   }
   $pages = [
     'wow' => ['WoW: an eight-week online programme to make friends with food', 'No forbidden foods and no calorie counting. Meditation, yoga and journalling for eight weeks, with a 7-day money-back guarantee.'],
@@ -251,7 +286,7 @@ function nirog_site_seo() {
     'our-philosophy' => ['Our philosophy: keep it simple | Nirog Bhumi', 'Eat real food. Move. Sleep on time. Rest. Good health is simple but not easy, and that is where we help.'],
     'founder-story' => ['Gautam Khandelwal’s story | Nirog Bhumi', 'He grew up loving food, and overeating it. How his own health led Gautam Khandelwal to begin Nirog Bhumi.'],
     'education' => ['Learn about food, sleep and movement | Nirog Bhumi', 'Short reading on cravings, food, sleep and movement, from Nirog Bhumi and from other trusted sources.'],
-    'faqs' => ['FAQs about WoW and metabolic health | Nirog Bhumi', 'Honest answers about the WoW programme, food, medicines and safety.'],
+    'faqs' => ['FAQs about WoW | Nirog Bhumi', 'Honest answers about the WoW programme: time, yoga, food, Circles and the 7-day money-back guarantee.'],
     'cancellation-refund-policy' => ['Refunds, in plain words | Nirog Bhumi', 'WoW comes with a full refund within seven days of the first lesson. How refunds work for Circles and consultations.'],
     'careers' => ['Careers | Nirog Bhumi', 'Send us your résumé. We are a small team in Jaipur, working online.'],
   ];
