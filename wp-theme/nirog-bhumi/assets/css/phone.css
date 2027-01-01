@@ -180,7 +180,10 @@ html.nw-menu-open .nw-sticky{visibility:hidden}
 .nw .ph-kiss__art{flex:1 1 100%!important}
 .nw .ph-flip>.nw-stack{order:-1}
 .nw .nw-day__sky{height:300px}
-.nw .nw-day [aria-live]{margin-top:16px!important;min-height:92px!important}
+@media (min-height:480px){.nw .nw-day.is-scroll{--top:60px;height:340vh;height:340svh}.nw .is-scroll .nw-day__sky{flex-basis:380px;height:auto}}
+.nw .nw-day__hint{margin:12px 0 8px;font-size:16px;line-height:24px}
+.nw .nw-day__words{margin-top:12px;min-height:128px}
+.nw .nw-day__words .nw-h3{font-size:24px!important;line-height:30px!important}
 .nw .nw-day [data-day-say]{font-size:18px!important;line-height:26px!important}
 .nw .nw-day__steps button{font-size:16px}
 .nw-p-faqs>section{padding-top:32px!important;padding-bottom:0!important}

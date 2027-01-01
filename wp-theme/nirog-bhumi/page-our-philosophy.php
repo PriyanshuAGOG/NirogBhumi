@@ -17,18 +17,19 @@ get_header(); ?>
 <section class="nw-sec nw-sec--mid nw-sec--soft">
 <div class="nw-wrap" style="display: flex; flex-direction: column; align-items: flex-start; gap: 32px">
 <div class="nw-stack" style="gap: 14px"><h2 class="nw-h2">Nature has already made the timetable. Simply follow it.</h2><p class="nw-lead">Your body has its own clock, called the circadian rhythm. It keeps time with the sun. Morning light wakes it up, and darkness tells it to rest.</p></div>
-<div class="nw-full nw-day" data-day-slider>
+<div class="nw-full nw-day" data-day>
+<div class="nw-day__pin" data-day-pin>
 <div class="nw-day__sky" data-sky>
 <div class="nw-day__hill" data-hill></div>
 <img src="<?php echo nb_img('day-sunrise.webp'); ?>" width="960" height="780" alt="A man stretches at sunrise beside a rooster" class="nw-day__scene is-on" data-scene loading="lazy" decoding="async"><img src="<?php echo nb_img('day-midday.webp'); ?>" width="960" height="780" alt="A man eats a mango under a mango tree" class="nw-day__scene" data-scene loading="lazy" decoding="async"><img src="<?php echo nb_img('day-evening.webp'); ?>" width="960" height="780" alt="Two friends and a dog go for an evening walk" class="nw-day__scene" data-scene loading="lazy" decoding="async"><img src="<?php echo nb_img('day-night.webp'); ?>" width="960" height="780" alt="A man fast asleep in bed" class="nw-day__scene" data-scene loading="lazy" decoding="async">
 <img src="<?php echo nb_img('sun.webp'); ?>" width="450" height="450" alt="" class="nw-day__sun" data-sun loading="lazy" decoding="async"><img src="<?php echo nb_img('moon.webp'); ?>" width="330" height="360" alt="" class="nw-day__moon" data-moon loading="lazy" decoding="async">
 </div>
-<p style="margin: 20px 0 0; font-weight: 500">Drag the slider to take the sun from morning to night.</p>
-<input type="range" min="0" max="100" step="1" value="9" aria-label="Move the sun across the day" aria-valuetext="Sunrise" data-day-range>
+<p class="nw-day__hint">Scroll to take the sun from morning to night.</p>
 <div class="nw-day__steps">
-<button type="button" data-day="9" aria-pressed="true">Sunrise</button><button type="button" data-day="38" aria-pressed="false">Midday</button><button type="button" data-day="68" aria-pressed="false">Evening</button><button type="button" data-day="92" aria-pressed="false">Night</button>
+<button type="button" data-day-at="9" aria-pressed="true">Sunrise</button><button type="button" data-day-at="38" aria-pressed="false">Midday</button><button type="button" data-day-at="66" aria-pressed="false">Evening</button><button type="button" data-day-at="94" aria-pressed="false">Night</button>
 </div>
-<div aria-live="polite" style="margin-top: 24px; min-height: 104px"><h3 class="nw-h3" style="font-size: clamp(26px, 2.8vw, 36px); line-height: 1.3" data-day-head>Wake up with the sun.</h3><p style="margin: 6px 0 0; font-size: 20px; line-height: 32px" data-day-say>Step outside for a few minutes of morning light.</p></div>
+<div class="nw-day__words" aria-live="polite"><h3 class="nw-h3" style="font-size: clamp(26px, 2.8vw, 36px); line-height: 1.3" data-day-head>Wake up with the sun.</h3><p style="margin: 6px 0 0; font-size: 20px; line-height: 32px" data-day-say>Step outside for a few minutes of morning light.</p></div>
+</div>
 </div>
 </div>
 </section>

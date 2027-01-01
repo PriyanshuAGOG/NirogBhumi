@@ -186,18 +186,19 @@
     });
   }
 
-  // Philosophy: take the sun from morning to night.
-  var day = $('[data-day-slider]');
+  // Philosophy: scrolling takes the sun from morning to night. The picture stays in view
+  // while its tall box goes by. The four buttons jump to a time of day.
+  var day = $('[data-day]');
   if (day) {
     var texts = [
-      ['Sunrise', 'Wake up with the sun.', 'Step outside for a few minutes of morning light.', '#f8d9bd', '#bccb8c'],
-      ['Midday', 'Eat your main meal while the sun is high.', 'Keep it fresh, local and close to the way it grew.', '#cfe7f0', '#a9c46c'],
-      ['Evening', 'Go out into the light and move.', 'Fresh air is free, and the dog agrees.', '#f5c596', '#a8b56c'],
-      ['Night', 'When the day ends, let it end, and sleep.', 'An early night makes an early morning easy.', '#8391c4', '#7f9474']
+      ['Wake up with the sun.', 'Step outside for a few minutes of morning light.', '#f8d9bd', '#bccb8c'],
+      ['Eat your main meal while the sun is high.', 'Keep it fresh, local and close to the way it grew.', '#cfe7f0', '#a9c46c'],
+      ['Go out into the light and move.', 'Fresh air is free, and the dog agrees.', '#f5c596', '#a8b56c'],
+      ['When the day ends, let it end, and sleep.', 'An early night makes an early morning easy.', '#8391c4', '#7f9474']
     ];
-    var range = $('[data-day-range]', day), sun = $('[data-sun]', day), scenes = $$('[data-scene]', day), buttons = $$('[data-day]', day), last = 0;
-    var move = function () {
-      var t = Number(range.value), i = t < 24 ? 0 : t < 52 ? 1 : t < 80 ? 2 : 3, u = Math.min(1, t / 80);
+    var pin = $('[data-day-pin]', day), sun = $('[data-sun]', day), scenes = $$('[data-scene]', day), buttons = $$('[data-day-at]', day), last = 0, waiting = false;
+    var show = function (t) {
+      var i = t < 24 ? 0 : t < 52 ? 1 : t < 80 ? 2 : 3, u = Math.min(1, t / 80);
       sun.style.left = (9 + u * 82) + '%';
       sun.style.top = (i === 3 ? 125 : 60 - Math.sin(Math.PI * u) * 42) + '%';
       sun.style.opacity = i === 3 ? 0 : 1;
@@ -206,13 +207,30 @@
       last = i;
       scenes.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
       buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
-      $('[data-sky]', day).style.backgroundColor = texts[i][3];
-      $('[data-hill]', day).style.backgroundColor = texts[i][4];
-      $('[data-day-head]', day).textContent = texts[i][1];
-      $('[data-day-say]', day).textContent = texts[i][2];
-      range.setAttribute('aria-valuetext', texts[i][0]);
+      $('[data-sky]', day).style.backgroundColor = texts[i][2];
+      $('[data-hill]', day).style.backgroundColor = texts[i][3];
+      $('[data-day-head]', day).textContent = texts[i][0];
+      $('[data-day-say]', day).textContent = texts[i][1];
     };
-    range.addEventListener('input', move);
-    buttons.forEach(function (b) { b.addEventListener('click', function () { range.value = b.dataset.day; move(); }); });
+    day.classList.add('is-scroll');
+    // How far the page moves while the picture stays still. None on very short screens.
+    var travel = function () { return day.offsetHeight - pin.offsetHeight; };
+    var stop = function () { return parseFloat(getComputedStyle(pin).top) || 0; };
+    var follow = function () {
+      waiting = false;
+      var room = travel();
+      if (room > 50) { show(Math.max(0, Math.min(100, (stop() - day.getBoundingClientRect().top) / room * 100))); }
+    };
+    var ask = function () { if (!waiting) { waiting = true; requestAnimationFrame(follow); } };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    follow();
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var at = Number(b.dataset.dayAt), room = travel();
+        if (room <= 50) { show(at); return; }
+        window.scrollTo({ top: window.scrollY + day.getBoundingClientRect().top - stop() + room * at / 100, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    });
   }
 }());
