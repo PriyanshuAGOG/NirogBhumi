@@ -135,7 +135,6 @@ get_header(); ?>
 <?php if ($back = nirog_wow_coming_back($id)) : ?><p class="nw-alert nw-alert--good">Your Circle has brought your price down. If all of you stay, we return <?php echo esc_html(nirog_wow_rupees($back)); ?> to you after the first week of lessons.</p><?php endif; ?>
 <?php if ($accepts && 'refund_requested' !== $status) : ?>
 <?php if ($gift) : ?><p class="nw-text">Share this link so that the others can add their details. They pay nothing.</p><?php endif; ?>
-<a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>" class="nw-btn">Share on WhatsApp</a>
 <p class="nw-p nw-full" style="box-sizing: border-box; border: 1px solid #7d877b; padding: 12px 18px; border-radius: 2px; overflow-wrap: anywhere" data-copy-text><?php echo esc_html(nirog_wow_circle_url($circle)); ?></p>
 <button type="button" class="nw-plain-button" data-copy>Copy the link</button>
 <?php endif; ?>
@@ -166,7 +165,7 @@ get_header(); ?>
   delete_transient('nirog_wow_told_' . $id);
   $invites = nirog_wow_invites($circle); ?>
 <section class="nw-sec nw-sec--short" id="invite" style="border-bottom: 1px solid #d8d0c0"><div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Invite people to your Circle</h2><p class="nw-text">Write their name and email, and we will send them a kind invitation from you. We write once, and you can send one reminder. We do not use their email for anything else.</p><p class="nw-text">Prefer WhatsApp? <a href="<?php echo nirog_wow_link(nirog_wow_share_url($circle)); ?>">Share your link there</a>. Anyone in your Circle can invite others too.</p></div>
+<div class="nw-stack"><h2 class="nw-h2">Invite people to your Circle</h2><p class="nw-text">Write their name and email, and we will send them a kind invitation from you. We write once, and you can send one reminder. We do not use their email for anything else.</p><p class="nw-text">Anyone in your Circle can invite others too.</p></div>
 <div class="nw-stack">
 <?php if ($told) : ?><p class="nw-alert<?php echo 'good' === $told[0] ? ' nw-alert--good' : ''; ?>" role="status"><?php echo esc_html($told[1]); ?></p><?php endif; ?>
 <form method="post" class="nw-form nw-full" data-once><?php $form('invite'); ?>
