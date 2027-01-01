@@ -23,14 +23,14 @@ get_header(); ?>
 </section>
 <section class="nw-sec nw-sec--short">
 <div class="nw-wrap nw-split">
-<div class="nw-stack"><h2 class="nw-h2">Is it your stomach that is hungry, or your mind creating food noise?</h2><p class="nw-lead">Learn to tell them apart, and food can be your friend again. That is where better metabolic health begins.</p><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div>
+<div class="nw-stack"><h2 class="nw-h2">Is it your stomach that is hungry, or your mind creating food noise?</h2><p class="nw-lead">Learn to tell them apart, and food can be your friend again. That is where better metabolic health begins.</p></div>
 <div><h3 class="nw-ask"><span>Have you been there?<svg aria-hidden="true" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M4 11C50 3 130 2 196 8" fill="none" stroke="#f2ac33" stroke-width="5" stroke-linecap="round"/></svg></span></h3>
 <div class="nw-list ph-says" style="font-family: 'Tiro Devanagari Hindi', Georgia, serif; font-size: 25px; line-height: 36px">
 <p class="nw-row">You have tried diet after diet, and each one has failed you.</p>
 <p class="nw-row">You eat well all day, then snack your way through the evening.</p>
 <p class="nw-row">You enjoy something, and then feel guilty about it.</p>
 <p class="nw-row">You crave for food when you are tired, bored or upset, and only notice later.</p>
-</div></div>
+</div><div class="nw-actions" style="margin-top: 28px"><a href="<?php echo esc_url(home_url('/wow/join/')); ?>" class="nw-btn">Join WoW</a></div></div>
 </div>
 </section>
 <section class="nw-sec nw-sec--short" style="padding-top: 0">
