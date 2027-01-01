@@ -424,7 +424,8 @@ function nirog_bhumi_consultation_checkout_fields($fields) {
   if (!nirog_bhumi_cart_is_consultation_only()) {
     return $fields;
   }
-  $allowed = ['billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone'];
+  // The address is asked for here, before payment, because the invoice needs it.
+  $allowed = ['billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone', 'billing_country', 'billing_state', 'billing_address_1', 'billing_city', 'billing_postcode'];
   foreach (array_keys($fields['billing'] ?? []) as $key) {
     if (!in_array($key, $allowed, true)) {
       unset($fields['billing'][$key]);
@@ -446,11 +447,42 @@ function nirog_bhumi_consultation_checkout_fields($fields) {
   }
   if (isset($fields['billing']['billing_phone'])) {
     $fields['billing']['billing_phone']['label'] = __('Phone / WhatsApp', 'nirog-bhumi');
-    $fields['billing']['billing_phone']['priority'] = 40;
+    $fields['billing']['billing_phone']['priority'] = 35;
   }
+  $fields['billing']['billing_gstin'] = ['type' => 'text', 'label' => __('GSTIN, for businesses', 'nirog-bhumi'), 'required' => false, 'class' => ['form-row-wide'], 'maxlength' => 20, 'priority' => 100];
   return $fields;
 }
 add_filter('woocommerce_checkout_fields', 'nirog_bhumi_consultation_checkout_fields', 30);
+
+/** On the consultation checkout the state comes straight after the country. */
+function nirog_bhumi_consultation_address_order($fields) {
+  if (function_exists('WC') && WC()->cart && nirog_bhumi_cart_is_consultation_only() && isset($fields['state'])) {
+    $fields['state']['priority'] = 45;
+  }
+  return $fields;
+}
+add_filter('woocommerce_default_address_fields', 'nirog_bhumi_consultation_address_order', 30);
+
+function nirog_bhumi_consultation_billing_consent() {
+  if (nirog_bhumi_cart_is_consultation_only()) {
+    nirog_consent_html('your name, email, phone, address and, if you give one, your GSTIN', 'to take payment, make your invoice, charge the right tax and hold your consultation', 'billing_data_consent');
+  }
+}
+add_action('woocommerce_checkout_after_customer_details', 'nirog_bhumi_consultation_billing_consent');
+
+function nirog_bhumi_consultation_billing_check() {
+  if (!nirog_bhumi_cart_is_consultation_only()) {
+    return;
+  }
+  if (empty($_POST['billing_data_consent'])) {
+    wc_add_notice(__('Please tick the box so that we may use these details for your booking and invoice.', 'nirog-bhumi'), 'error');
+  }
+  $gstin = strtoupper(preg_replace('/\s+/', '', sanitize_text_field(wp_unslash($_POST['billing_gstin'] ?? ''))));
+  if ('' !== $gstin && !preg_match('/^[0-9]{2}[A-Z0-9]{13}$/', $gstin)) {
+    wc_add_notice(__('A GSTIN has 15 letters and numbers. Please check it, or leave it empty.', 'nirog-bhumi'), 'error');
+  }
+}
+add_action('woocommerce_checkout_process', 'nirog_bhumi_consultation_billing_check');
 
 function nirog_bhumi_consultation_coupons_enabled($enabled) {
   if (!$enabled) {
@@ -1299,6 +1331,10 @@ function nirog_bhumi_handle_consultation_form() {
   ];
 
   foreach ($fields as $key => $value) {
+    // Billing details come from the checkout. A form without them leaves them be.
+    if ((0 === strpos($key, 'billing_') || 'customer_gstin' === $key) && !isset($_POST[$key])) {
+      continue;
+    }
     update_post_meta($post_id, $key, $value);
   }
   if (!$is_update && !get_post_meta($post_id, 'payment_status', true)) {
@@ -1461,6 +1497,29 @@ function nirog_bhumi_attach_consultation_entry_to_order($order, $data) {
   $entry_id = nirog_bhumi_consultation_cookie_entry();
   if ($entry_id) {
     $order->update_meta_data('_nb_consultation_entry_id', $entry_id);
+    nirog_bhumi_save_consultation_billing($entry_id, $order);
+  }
+}
+
+/** Copies the checkout address to the booking, where its invoice reads it. */
+function nirog_bhumi_save_consultation_billing($entry_id, $order) {
+  $country = $order->get_billing_country() ?: 'IN';
+  $state = $order->get_billing_state();
+  $states = (array) (WC()->countries->get_states($country) ?: []);
+  $codes = nirog_bhumi_india_gst_state_codes();
+  $gstin = strtoupper(preg_replace('/\s+/', '', sanitize_text_field(wp_unslash($_POST['billing_gstin'] ?? ''))));
+  $order->update_meta_data('_nb_customer_gstin', $gstin);
+  $values = [
+    'billing_address' => $order->get_billing_address_1(),
+    'billing_city' => $order->get_billing_city(),
+    'billing_state' => html_entity_decode($states[$state] ?? $state, ENT_QUOTES, 'UTF-8'),
+    'billing_state_code' => 'IN' === $country ? ($codes[$state] ?? '') : '97',
+    'billing_postcode' => $order->get_billing_postcode(),
+    'billing_country' => html_entity_decode(WC()->countries->get_countries()[$country] ?? $country, ENT_QUOTES, 'UTF-8'),
+    'customer_gstin' => $gstin,
+  ];
+  foreach ($values as $key => $value) {
+    update_post_meta($entry_id, $key, $value);
   }
 }
 add_action('woocommerce_checkout_create_order', 'nirog_bhumi_attach_consultation_entry_to_order', 10, 2);

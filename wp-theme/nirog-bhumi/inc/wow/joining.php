@@ -531,7 +531,7 @@ function nirog_wow_submit_billing() {
   }
   $values['bill_gstin'] = strtoupper(preg_replace('/\s+/', '', $values['bill_gstin']));
   $india = 'IN' === $values['bill_country'];
-  $states = WC()->countries->get_states('IN');
+  $states = (array) (WC()->countries->get_states($values['bill_country']) ?: []);
   $errors = [];
   if ('' === $values['bill_name']) {
     $errors['bill_name'] = 'Please write the name for the invoice.';
@@ -545,11 +545,12 @@ function nirog_wow_submit_billing() {
   if (!isset(WC()->countries->get_countries()[$values['bill_country']])) {
     $errors['bill_country'] = 'Please choose your country.';
   }
-  if ($india && !isset($states[$values['bill_state']])) {
+  if ($states && !isset($states[$values['bill_state']])) {
     $errors['bill_state'] = 'Please choose your state.';
   }
-  if ($india ? !preg_match('/^[1-9][0-9]{5}$/', str_replace(' ', '', $values['bill_postcode'])) : '' === $values['bill_postcode']) {
-    $errors['bill_postcode'] = $india ? 'Please write your six-digit PIN code.' : 'Please write your postal code.';
+  // Some countries have no postal codes, so only India's is required.
+  if ($india && !preg_match('/^[1-9][0-9]{5}$/', str_replace(' ', '', $values['bill_postcode']))) {
+    $errors['bill_postcode'] = 'Please write your six-digit PIN code.';
   }
   if ('' !== $values['bill_gstin'] && !preg_match('/^[0-9]{2}[A-Z0-9]{13}$/', $values['bill_gstin'])) {
     $errors['bill_gstin'] = 'A GSTIN has 15 letters and numbers. Please check it, or leave this empty.';
@@ -567,7 +568,7 @@ function nirog_wow_submit_billing() {
   $order->set_billing_address_1($values['bill_address']);
   $order->set_billing_city($values['bill_city']);
   $order->set_billing_country($values['bill_country']);
-  $order->set_billing_state($india ? $values['bill_state'] : '');
+  $order->set_billing_state($values['bill_state']);
   $order->set_billing_postcode($india ? str_replace(' ', '', $values['bill_postcode']) : $values['bill_postcode']);
   $order->update_meta_data('_nb_customer_gstin', $values['bill_gstin']);
   $order->update_meta_data('_nb_billing_consent_at', time());

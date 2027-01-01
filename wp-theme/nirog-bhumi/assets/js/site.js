@@ -282,3 +282,32 @@
     });
   }
 }());
+
+// Billing details: the state list follows the chosen country.
+(function () {
+  var country = document.querySelector('[data-bill-country]');
+  var box = document.querySelector('[data-bill-states]');
+  if (!country || !box) return;
+  var all = JSON.parse(box.getAttribute('data-bill-states'));
+  var list = box.querySelector('[data-state-list]'), text = box.querySelector('[data-state-text]');
+  var label = box.querySelector('[data-state-label]');
+  var pin = document.getElementById('b-postcode'), pinLabel = document.querySelector('[data-postcode-label]');
+  var shown = country.value;
+  function update() {
+    if (country.value === shown) return;
+    shown = country.value;
+    var states = all[shown], india = shown === 'IN';
+    list.length = 1;
+    Object.keys(states || {}).forEach(function (code) { list.add(new Option(states[code], code)); });
+    list.value = '';
+    text.value = '';
+    list.hidden = list.disabled = !states;
+    list.required = !!states;
+    text.hidden = text.disabled = !!states;
+    label.textContent = states ? 'State' : 'State or region (optional)';
+    pin.required = india;
+    pinLabel.textContent = india ? 'PIN code' : 'Postal code (optional)';
+  }
+  country.addEventListener('change', update);
+  country.addEventListener('input', update);
+})();

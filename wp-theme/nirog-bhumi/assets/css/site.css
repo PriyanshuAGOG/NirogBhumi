@@ -224,3 +224,8 @@ textarea.nw-input{border:1px solid #7d877b;padding:10px 12px;font-size:18px;line
 
 /* Lists and boxes on WoW forms are the same width. */
 .nw-p-place .nw-card .nw-input { width: 100%; box-sizing: border-box; }
+.nw-p-place .nw-card .nw-input[hidden] { display: none; }
+
+/* Checkout: the country and state lists are as tall as the other boxes. */
+body.woocommerce-checkout .select2-container .select2-selection--single { height: 52px; display: flex; align-items: center; }
+body.woocommerce-checkout .select2-container .select2-selection--single .select2-selection__arrow { height: 50px; }

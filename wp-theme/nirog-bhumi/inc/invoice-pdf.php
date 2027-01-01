@@ -176,7 +176,7 @@ function nirog_bhumi_consultation_invoice_data($post_id) {
     'phone' => trim(get_post_meta($post_id, 'country_code', true) . ' ' . get_post_meta($post_id, 'phone', true)),
     'address' => get_post_meta($post_id, 'billing_address', true),
     'city' => get_post_meta($post_id, 'billing_city', true),
-    'state' => get_post_meta($post_id, 'billing_state', true) ?: ($settings['invoice_state'] ?? 'Rajasthan'),
+    'state' => get_post_meta($post_id, 'billing_state', true) ?: (strcasecmp($country, 'India') === 0 ? ($settings['invoice_state'] ?? 'Rajasthan') : $country),
     'state_code' => str_pad($state_code ?: $supplier_code, 2, '0', STR_PAD_LEFT),
     'postcode' => get_post_meta($post_id, 'billing_postcode', true),
     'country' => $country,
@@ -240,22 +240,22 @@ function nirog_bhumi_render_invoice_pdf($data) {
   $ops .= nirog_bhumi_pdf_text(462, 164, 8.5, $data['business_state'] . ' (' . $data['business_state_code'] . ')', 'F1', $ink);
 
   $location_lines = [];
-  foreach (nirog_bhumi_pdf_wrap($data['address'], 49) as $line) {
+  foreach (array_slice(nirog_bhumi_pdf_wrap($data['address'], 62), 0, 3) as $line) {
     if ($line !== '') $location_lines[] = $line;
   }
   $city_line = trim(trim($data['city'] . ', ' . $data['state'] . ' - ' . $data['postcode']), ', -');
-  foreach (nirog_bhumi_pdf_wrap($city_line, 49) as $line) {
+  foreach (nirog_bhumi_pdf_wrap($city_line, 62) as $line) {
     if ($line !== '') $location_lines[] = $line;
   }
-  $location_lines = array_slice($location_lines, 0, 2);
+  $location_lines = array_slice($location_lines, 0, 4);
   $bill_detail = $location_lines;
   if ($data['phone'] !== '') $bill_detail[] = 'Phone: ' . $data['phone'];
   if ($data['email'] !== '') $bill_detail[] = 'Email: ' . $data['email'];
   $bill_detail[] = 'GSTIN: ' . $data['customer_gstin'];
 
   $bill_box_top = 194;
-  $bill_rows_top = 248;
-  $bill_step = 12;
+  $bill_rows_top = 245;
+  $bill_step = 11;
   $bill_box_height = ($bill_rows_top - $bill_box_top) + (count($bill_detail) * $bill_step) + 8;
   $ops .= nirog_bhumi_pdf_rect(38, $bill_box_top, 326, $bill_box_height, $paper);
   $ops .= nirog_bhumi_pdf_text(52, 214, 7.5, 'BILLED TO', 'F2', $muted);
@@ -313,6 +313,9 @@ function nirog_bhumi_render_invoice_pdf($data) {
   $ops .= nirog_bhumi_pdf_rect(38, $words_top, 519, 42, '0.933 0.91 0.85', '0.933 0.91 0.85');
   $ops .= nirog_bhumi_pdf_text(52, $words_top + 25, 7.5, 'AMOUNT IN WORDS', 'F2', $muted);
   $ops .= nirog_bhumi_pdf_text(150, $words_top + 25, 9, nirog_bhumi_amount_in_words($data['total']), 'F3', $ink);
+
+  // CGST Rule 46(p): every tax invoice says whether reverse charge applies.
+  $ops .= nirog_bhumi_pdf_text(40, $words_top + 62, 8.5, 'Tax payable on reverse charge basis: No', 'F1', $ink);
 
   $footer_divider_top = max(650, $words_top + 90);
   $ops .= nirog_bhumi_pdf_line(38, $footer_divider_top, 557, $footer_divider_top, .6, '0.82 0.79 0.72');

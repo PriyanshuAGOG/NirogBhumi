@@ -2,7 +2,7 @@
 /**
  * Static Nirog Bhumi template generated from pages/consultation-calendar.html.
  *
- * Also carries the fuller health/lifestyle form (age, billing, health
+ * Also carries the fuller health/lifestyle form (age, health
  * details, medication, lifestyle). It only appears here - reachable only
  * once nirog_bhumi_protect_consultation_flow() has confirmed the payment is
  * verified - framed as something that helps Gautam prepare, not flagged as
@@ -22,7 +22,7 @@ if (!$nb_calendar_entry_id && function_exists('nirog_bhumi_consultation_cookie_e
 $nb_details_saved = isset($_GET['details_saved']) && $_GET['details_saved'] === '1';
 $nb_details = [];
 if ($nb_calendar_entry_id) {
-  $nb_details_keys = ['name', 'email', 'country_code', 'phone', 'age', 'billing_address', 'billing_city', 'billing_state_code', 'billing_postcode', 'billing_country', 'customer_gstin', 'concern', 'fasting', 'postmeal', 'hba1c', 'bp', 'height', 'body', 'medicines', 'conditions', 'food', 'lifestyle', 'goal', 'followup_consent'];
+  $nb_details_keys = ['name', 'email', 'country_code', 'phone', 'age', 'concern', 'fasting', 'postmeal', 'hba1c', 'bp', 'height', 'body', 'medicines', 'conditions', 'food', 'lifestyle', 'goal', 'followup_consent'];
   foreach ($nb_details_keys as $nb_key) {
     $nb_details[$nb_key] = (string) get_post_meta($nb_calendar_entry_id, $nb_key, true);
   }
@@ -56,24 +56,10 @@ if ($nb_calcom_embed) {
     <input type="hidden" name="consultation_disclaimer" value="yes">
     <input type="hidden" name="contact_data_consent" value="yes">
     <?php wp_nonce_field('nirog_consultation_submit', 'nirog_consultation_nonce'); ?>
-    <div class="step-progress"><span data-step-count>Step 1 of 3</span><b></b></div>
-    <fieldset data-step-panel><legend>A few more details</legend><div>
-      <label>Age<input name="age" inputmode="numeric" autocomplete="bday" value="<?php echo esc_attr($nb_details['age']); ?>"></label>
-      <label class="wide">Billing address<input name="billing_address" autocomplete="street-address" value="<?php echo esc_attr($nb_details['billing_address']); ?>"></label>
-      <label>City<input name="billing_city" autocomplete="address-level2" value="<?php echo esc_attr($nb_details['billing_city']); ?>"></label>
-      <label>State<select name="billing_state_code" autocomplete="address-level1"><?php
-        $nb_states = ['08' => 'Rajasthan (08)', '01' => 'Jammu and Kashmir (01)', '02' => 'Himachal Pradesh (02)', '03' => 'Punjab (03)', '04' => 'Chandigarh (04)', '05' => 'Uttarakhand (05)', '06' => 'Haryana (06)', '07' => 'Delhi (07)', '09' => 'Uttar Pradesh (09)', '10' => 'Bihar (10)', '11' => 'Sikkim (11)', '12' => 'Arunachal Pradesh (12)', '13' => 'Nagaland (13)', '14' => 'Manipur (14)', '15' => 'Mizoram (15)', '16' => 'Tripura (16)', '17' => 'Meghalaya (17)', '18' => 'Assam (18)', '19' => 'West Bengal (19)', '20' => 'Jharkhand (20)', '21' => 'Odisha (21)', '22' => 'Chhattisgarh (22)', '23' => 'Madhya Pradesh (23)', '24' => 'Gujarat (24)', '26' => 'Dadra and Nagar Haveli and Daman and Diu (26)', '27' => 'Maharashtra (27)', '29' => 'Karnataka (29)', '30' => 'Goa (30)', '31' => 'Lakshadweep (31)', '32' => 'Kerala (32)', '33' => 'Tamil Nadu (33)', '34' => 'Puducherry (34)', '35' => 'Andaman and Nicobar Islands (35)', '36' => 'Telangana (36)', '37' => 'Andhra Pradesh (37)', '38' => 'Ladakh (38)', '97' => 'Other / outside India'];
-        $nb_selected_state = $nb_details['billing_state_code'] ?: '08';
-        foreach ($nb_states as $nb_code => $nb_label) {
-          echo '<option value="' . esc_attr($nb_code) . '"' . selected($nb_selected_state, $nb_code, false) . '>' . esc_html($nb_label) . '</option>';
-        }
-      ?></select></label>
-      <input type="hidden" name="billing_state" value="<?php echo esc_attr(get_post_meta($nb_calendar_entry_id, 'billing_state', true) ?: 'Rajasthan'); ?>">
-      <label>Postal code<input name="billing_postcode" autocomplete="postal-code" value="<?php echo esc_attr($nb_details['billing_postcode']); ?>"></label>
-      <label>Country<input name="billing_country" autocomplete="country-name" value="<?php echo esc_attr($nb_details['billing_country'] ?: 'India'); ?>"></label>
-    </div></fieldset>
-    <div data-step-panel hidden class="step-panel-group">
+    <div class="step-progress"><span data-step-count>Step 1 of 2</span><b></b></div>
+    <div data-step-panel class="step-panel-group">
       <fieldset><legend>Health details</legend><div>
+        <label>Age<input name="age" inputmode="numeric" value="<?php echo esc_attr($nb_details['age']); ?>"></label>
         <label>Primary concern<select name="concern"><?php
           foreach (['Type 2 diabetes', 'Pre-diabetes', 'Insulin resistance', 'Weight and sugar control', 'General consultation'] as $nb_concern_option) {
             echo '<option' . selected($nb_details['concern'], $nb_concern_option, false) . '>' . esc_html($nb_concern_option) . '</option>';
