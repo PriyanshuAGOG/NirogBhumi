@@ -13,6 +13,7 @@ $form = function ($do) use ($id) {
   echo '<input type="hidden" name="nb_wow_do" value="' . esc_attr($do) . '"><input type="hidden" name="k" value="' . esc_attr(nirog_wow_get($id, 'token')) . '">';
   wp_nonce_field('nb_wow_' . $do, 'nb_wow_nonce', false);
 };
+$billing = $id && isset($_GET['step']) && 'billing' === $_GET['step'] ? nirog_wow_billing_order($id, isset($_GET['o']) ? absint($_GET['o']) : 0) : null;
 // A payment can take a few seconds to be confirmed after someone returns.
 $confirming = $id && 'pending' === $status && $order && $order->has_status(['pending', 'on-hold']) && isset($_GET['welcome']) && time() - (int) nirog_wow_get($id, 'pay_started') < 20 * MINUTE_IN_SECONDS;
 if ($confirming) {
@@ -35,6 +36,29 @@ get_header(); ?>
 <button class="nw-btn">Send me the link</button></form>
 <?php endif; ?>
 </div></div></section>
+
+<?php elseif ($billing) :
+  $errors = nirog_wow_form_state()['errors'];
+  $bad = function ($field) use ($errors) {
+    return isset($errors[$field]) ? ' aria-invalid="true" aria-describedby="e-' . $field . '"' : '';
+  };
+  $value = function ($key, $default = '') { return esc_attr(nirog_wow_form_value($key, $default)); };
+  $country = nirog_wow_form_value('bill_country', 'IN');
+  $total = nirog_wow_rupees($billing->get_total()); ?>
+<section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-split">
+<div class="nw-stack"><h1 class="nw-h1">Billing details</h1><p class="nw-lead">One last step. These go on your invoice.</p><p class="nw-price__now nw-p"><?php echo esc_html($total); ?></p><p class="nw-note nw-note--16">GST included. Nothing has been charged yet.</p></div>
+<form method="post" class="nw-card nw-stack" data-once><?php $form('billing'); nirog_wow_form_alert(); ?><input type="hidden" name="o" value="<?php echo (int) $billing->get_id(); ?>">
+<div><label for="b-name" class="nw-label">Name on the invoice</label><input id="b-name" name="bill_name" type="text" autocomplete="name" required maxlength="80" class="nw-input" value="<?php echo $value('bill_name', nirog_wow_get($id, 'name')); ?>"<?php echo $bad('bill_name'); ?>><?php echo nirog_wow_error_html('bill_name'); ?></div>
+<div><label for="b-address" class="nw-label">Address</label><input id="b-address" name="bill_address" type="text" autocomplete="street-address" required maxlength="160" class="nw-input" value="<?php echo $value('bill_address'); ?>"<?php echo $bad('bill_address'); ?>><?php echo nirog_wow_error_html('bill_address'); ?></div>
+<div><label for="b-city" class="nw-label">City</label><input id="b-city" name="bill_city" type="text" autocomplete="address-level2" required maxlength="60" class="nw-input" value="<?php echo $value('bill_city'); ?>"<?php echo $bad('bill_city'); ?>><?php echo nirog_wow_error_html('bill_city'); ?></div>
+<div><label for="b-state" class="nw-label">State (if you live in India)</label><select id="b-state" name="bill_state" autocomplete="address-level1" class="nw-input"<?php echo $bad('bill_state'); ?>><option value="">Choose your state</option><?php foreach (WC()->countries->get_states('IN') as $code => $name) : ?><option value="<?php echo esc_attr($code); ?>"<?php selected(nirog_wow_form_value('bill_state'), $code); ?>><?php echo esc_html($name); ?></option><?php endforeach; ?></select><?php echo nirog_wow_error_html('bill_state'); ?></div>
+<div><label for="b-postcode" class="nw-label">PIN code</label><input id="b-postcode" name="bill_postcode" type="text" autocomplete="postal-code" required maxlength="12" class="nw-input" value="<?php echo $value('bill_postcode'); ?>"<?php echo $bad('bill_postcode'); ?>><?php echo nirog_wow_error_html('bill_postcode'); ?></div>
+<div><label for="b-country" class="nw-label">Country</label><select id="b-country" name="bill_country" autocomplete="country" required class="nw-input"<?php echo $bad('bill_country'); ?>><?php foreach (WC()->countries->get_countries() as $code => $name) : ?><option value="<?php echo esc_attr($code); ?>"<?php selected($country, $code); ?>><?php echo esc_html($name); ?></option><?php endforeach; ?></select><?php echo nirog_wow_error_html('bill_country'); ?></div>
+<div><label for="b-gstin" class="nw-label">GSTIN (optional, for businesses)</label><input id="b-gstin" name="bill_gstin" type="text" autocomplete="off" maxlength="20" class="nw-input" value="<?php echo $value('bill_gstin'); ?>"<?php echo $bad('bill_gstin'); ?>><?php echo nirog_wow_error_html('bill_gstin'); ?></div>
+<div><?php nirog_consent_html('your name, address and, if you give one, your GSTIN', 'to make your invoice, charge the right tax and keep our accounts'); echo nirog_wow_error_html('consent'); ?></div>
+<button class="nw-btn nw-btn--big">Continue to pay <?php echo esc_html($total); ?></button>
+</form>
+</div></section>
 
 <?php elseif ($confirming) : ?>
 <section class="nw-sec nw-sec--soft"><div class="nw-wrap nw-stack" style="min-height: 380px; justify-content: center" role="status"><h1 class="nw-h1">We are confirming your payment.</h1><p class="nw-lead">This usually takes a few seconds. The page will refresh by itself.</p><p class="nw-text">If money has left your account, please do not pay again. We will email you as soon as it is confirmed.</p><a class="nw-link" href="<?php echo esc_url(nirog_wow_place_url($id)); ?>">I did not finish paying</a></div></section>

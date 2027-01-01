@@ -131,6 +131,8 @@ function nirog_bhumi_india_gst_state_codes() {
     'DD' => '26', 'MH' => '27', 'KA' => '29', 'GA' => '30', 'LD' => '31',
     'KL' => '32', 'TN' => '33', 'PY' => '34', 'AN' => '35', 'TG' => '36',
     'AP' => '37',
+    // The codes WooCommerce itself uses where they differ from those above.
+    'OD' => '21', 'TS' => '36', 'UK' => '05', 'LA' => '38', 'DH' => '26',
   ];
 }
 

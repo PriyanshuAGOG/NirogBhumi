@@ -118,6 +118,8 @@ function nirog_wow_handle_forms() {
     nirog_wow_decline_invite($circle, isset($_POST['i']) ? sanitize_key(wp_unslash($_POST['i'])) : '');
     wp_safe_redirect(add_query_arg('no', 1, nirog_wow_circle_url($circle)));
     exit;
+  } elseif ('billing' === $do) {
+    nirog_wow_submit_billing();
   } elseif ('find' === $do) {
     nirog_wow_submit_find();
   } else {
@@ -397,6 +399,14 @@ function nirog_wow_create_order($member, $kind, $each, $places, $more = 0) {
   $order->set_billing_email(nirog_wow_get($member, 'email'));
   $order->set_billing_phone('+91' === nirog_wow_get($member, 'code') ? nirog_wow_get($member, 'phone') : nirog_wow_get($member, 'code') . nirog_wow_get($member, 'phone'));
   $order->set_billing_country('IN');
+  // Billing details given once are used again for later payments.
+  $earlier = wc_get_order((int) nirog_wow_get($member, 'order'));
+  if ($earlier && $earlier->get_billing_address_1()) {
+    foreach (['first_name', 'last_name', 'address_1', 'city', 'state', 'postcode', 'country'] as $field) {
+      $order->{'set_billing_' . $field}($earlier->{'get_billing_' . $field}());
+    }
+    $order->update_meta_data('_nb_customer_gstin', $earlier->get_meta('_nb_customer_gstin'));
+  }
   $order->set_currency('INR');
   $order->update_meta_data('_nb_wow', $kind);
   $order->update_meta_data('_nb_wow_member', $member);
@@ -468,6 +478,11 @@ function nirog_wow_refresh_unpaid_order($member) {
  */
 function nirog_wow_pay($member, $order) {
   setcookie('nb_wow_place', nirog_wow_get($member, 'token'), time() + 60 * DAY_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), true);
+  // The invoice needs an address, so it is asked for once before paying.
+  if (!$order->get_billing_address_1()) {
+    wp_safe_redirect(nirog_wow_billing_url($member, $order));
+    exit;
+  }
   nirog_wow_set($member, ['pay_started' => time()]);
   $fallback = $order->get_checkout_payment_url();
 
@@ -492,6 +507,87 @@ function nirog_wow_pay($member, $order) {
   wp_safe_redirect($fallback);
   exit;
 }
+
+function nirog_wow_billing_url($member, $order) {
+  return nirog_wow_place_url($member, ['step' => 'billing', 'o' => $order->get_id()]);
+}
+
+/** The order a person may still add billing details to and pay, or null. */
+function nirog_wow_billing_order($member, $order_id) {
+  $order = $order_id ? wc_get_order((int) $order_id) : null;
+  return $member && nirog_wow_is_order($order) && (int) $order->get_meta('_nb_wow_member') === (int) $member && $order->has_status(['pending', 'failed']) ? $order : null;
+}
+
+/** Saves the details for the invoice, then sends the person to pay. */
+function nirog_wow_submit_billing() {
+  $member = nirog_wow_member_by_token(isset($_POST['k']) ? sanitize_text_field(wp_unslash($_POST['k'])) : '');
+  $order = nirog_wow_billing_order($member, isset($_POST['o']) ? absint($_POST['o']) : 0);
+  if (!$order) {
+    return;
+  }
+  $values = [];
+  foreach (['bill_name', 'bill_address', 'bill_city', 'bill_state', 'bill_postcode', 'bill_country', 'bill_gstin'] as $key) {
+    $values[$key] = isset($_POST[$key]) && is_string($_POST[$key]) ? trim(sanitize_text_field(wp_unslash($_POST[$key]))) : '';
+  }
+  $values['bill_gstin'] = strtoupper(preg_replace('/\s+/', '', $values['bill_gstin']));
+  $india = 'IN' === $values['bill_country'];
+  $states = WC()->countries->get_states('IN');
+  $errors = [];
+  if ('' === $values['bill_name']) {
+    $errors['bill_name'] = 'Please write the name for the invoice.';
+  }
+  if ('' === $values['bill_address']) {
+    $errors['bill_address'] = 'Please write your address.';
+  }
+  if ('' === $values['bill_city']) {
+    $errors['bill_city'] = 'Please write your city.';
+  }
+  if (!isset(WC()->countries->get_countries()[$values['bill_country']])) {
+    $errors['bill_country'] = 'Please choose your country.';
+  }
+  if ($india && !isset($states[$values['bill_state']])) {
+    $errors['bill_state'] = 'Please choose your state.';
+  }
+  if ($india ? !preg_match('/^[1-9][0-9]{5}$/', str_replace(' ', '', $values['bill_postcode'])) : '' === $values['bill_postcode']) {
+    $errors['bill_postcode'] = $india ? 'Please write your six-digit PIN code.' : 'Please write your postal code.';
+  }
+  if ('' !== $values['bill_gstin'] && !preg_match('/^[0-9]{2}[A-Z0-9]{13}$/', $values['bill_gstin'])) {
+    $errors['bill_gstin'] = 'A GSTIN has 15 letters and numbers. Please check it, or leave this empty.';
+  }
+  if (empty($_POST['data_consent'])) {
+    $errors['consent'] = 'Please tick the box so that we may use these details for your invoice.';
+  }
+  if ($errors) {
+    nirog_wow_form_state(['errors' => $errors, 'values' => $values]);
+    return;
+  }
+  $parts = preg_split('/\s+/', $values['bill_name'], 2);
+  $order->set_billing_first_name($parts[0]);
+  $order->set_billing_last_name($parts[1] ?? '');
+  $order->set_billing_address_1($values['bill_address']);
+  $order->set_billing_city($values['bill_city']);
+  $order->set_billing_country($values['bill_country']);
+  $order->set_billing_state($india ? $values['bill_state'] : '');
+  $order->set_billing_postcode($india ? str_replace(' ', '', $values['bill_postcode']) : $values['bill_postcode']);
+  $order->update_meta_data('_nb_customer_gstin', $values['bill_gstin']);
+  $order->update_meta_data('_nb_billing_consent_at', time());
+  $order->save();
+  nirog_wow_pay($member, $order);
+}
+
+/** WooCommerce's own payment page asks for no address, so send people to ours first. */
+function nirog_wow_billing_before_order_pay() {
+  if (!function_exists('is_wc_endpoint_url') || !is_wc_endpoint_url('order-pay') || 'GET' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+    return;
+  }
+  $order = wc_get_order(absint(get_query_var('order-pay')));
+  $key = isset($_GET['key']) ? sanitize_text_field(wp_unslash($_GET['key'])) : '';
+  if (nirog_wow_is_order($order) && !$order->get_billing_address_1() && $order->has_status(['pending', 'failed']) && hash_equals($order->get_order_key(), $key)) {
+    wp_safe_redirect(nirog_wow_billing_url((int) $order->get_meta('_nb_wow_member'), $order));
+    exit;
+  }
+}
+add_action('template_redirect', 'nirog_wow_billing_before_order_pay', 5);
 
 /** After payment, people land on their own WoW page, not the shop's. */
 function nirog_wow_after_payment_page() {
