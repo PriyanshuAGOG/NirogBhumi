@@ -34,14 +34,8 @@ get_header(); ?>
 <a href="<?php echo esc_url(home_url('/wow/#watch')); ?>" aria-label="Watch the WoW video" class="ph-cover" style="position: relative; display: block"><img src="<?php echo nb_img('wow-video-cover-2.jpg'); ?>" srcset="<?php echo nb_img('wow-video-cover-2-800.jpg'); ?> 800w, <?php echo nb_img('wow-video-cover-2.jpg'); ?> 1600w" sizes="(max-width: 1040px) 100vw, 560px" width="1600" height="900" alt="WoW. Let us make friends with food again. Gautam smiles beside a plate of vegetables, paneer and roti." style="display: block; width: 100%; height: auto; border-radius: 2px" loading="lazy" decoding="async"><span aria-hidden="true" style="position: absolute; left: 20px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; background: #f8f6ef; display: flex; align-items: center; justify-content: center"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M4 2v24l20-12z" fill="#314936"></path></svg></span></a>
 </div>
 </section>
-<section class="nw-sec">
-<div class="nw-wrap nw-split nw-split--one">
-<div class="nw-stack ph-split-head"><h2 class="nw-h2">Frequently asked Questions</h2></div>
-<div class="nw-list"><?php nirog_faqs_html(nirog_faq_top('home'), true); ?><?php nirog_faqs_all_link(); ?></div>
-</div>
-</section>
 <?php $nb_articles = nirog_site_articles(); if ($nb_articles) : ?>
-<section class="nw-sec nw-sec--soft nw-cards" data-cards aria-labelledby="nw-learn-more">
+<section class="nw-sec nw-cards" data-cards aria-labelledby="nw-learn-more">
 <div class="nw-wrap">
 <div class="nw-cards__head"><div class="nw-stack" style="gap: 14px"><h2 class="nw-h2" id="nw-learn-more">Learn more</h2><p class="nw-lead">Short reading on food, sleep and movement, in plain words.</p></div><div class="nw-cards__nav" hidden><button type="button" data-cards-back aria-label="Earlier articles"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 11H4M10 5l-6 6 6 6"/></svg></button><button type="button" data-cards-next aria-label="More articles"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11h14M12 5l6 6-6 6"/></svg></button></div></div>
 <ul class="nw-cards__row" data-cards-row>
